@@ -23,6 +23,7 @@ import {
 } from "#src/auth/account-session-storage.js";
 import { CLEAR_QUERIES_EVENT_NAME } from "#src/data-fetching/query-cache-events.js";
 import {
+  completePendingSignIn,
   initializeAuthStorage,
   signInWithApple,
   signInWithGoogle,
@@ -158,6 +159,7 @@ async function loadConnection(): Promise<AccountAuthConnection> {
     },
   });
   Sentry.addIntegration(clientSupabaseIntegration(client));
+  await completePendingSignIn(client);
   const { storage } = platformStorage;
   const { testAccount } = config;
   const signInMethods: SignInMethod[] = [];
