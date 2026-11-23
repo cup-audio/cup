@@ -300,103 +300,69 @@ test("an Apple sign-in through Hide My Email is a user of its own that the admin
   }
 });
 
-test("stands in for Apple: validates a web sign-in's refresh token with the linked Apple subject, then revokes it", async () => {
+test("a native Apple sign-in exchanges the sheet's identity token and raw nonce for an Apple session", async () => {
   const authProvider = await startAuthProvider();
   try {
-    const apple = await signInWithProvider("apple", authProvider.origin);
-    const refreshToken = apple.provider_refresh_token ?? "";
-    const user = await adminUser(authProvider.origin, String(claimsOf(apple.access_token)["sub"]));
+    const { origin } = authProvider;
+    const apple = await appleCredential(hash("the nonce"), origin);
 
-    const validated = await postToApple(authProvider.origin, "/auth/token", {
-      grant_type: "refresh_token",
-      refresh_token: refreshToken,
-    });
-    expect(validated.status).toBe(200);
-    expect(claimsOf(await idTokenOf(validated))["sub"]).toBe(appleSubjectOf(user));
-    const revoked = await postToApple(authProvider.origin, "/auth/revoke", {
-      token: refreshToken,
-      token_type_hint: "refresh_token",
-    });
-    expect(revoked.status).toBe(200);
-
-    expect(authProvider.appleRequests()).toStrictEqual([
-      {
-        path: "/auth/token",
-        clientId: "audio.cup.app.web",
-        grantType: "refresh_token",
-        token: refreshToken,
-        atMs: expect.any(Number),
-      },
-      {
-        path: "/auth/revoke",
-        clientId: "audio.cup.app.web",
-        tokenTypeHint: "refresh_token",
-        token: refreshToken,
-        atMs: expect.any(Number),
-      },
-    ]);
-    const afterRevocation = await postToApple(authProvider.origin, "/auth/token", {
-      grant_type: "refresh_token",
-      refresh_token: refreshToken,
-    });
-    expect(afterRevocation.status).toBe(400);
-  } finally {
-    await authProvider.close();
-  }
-});
-
-test("refuses Apple requests whose client secret the test Worker's key did not sign", async () => {
-  const authProvider = await startAuthProvider();
-  try {
-    const apple = await signInWithProvider("apple", authProvider.origin);
-    const forgedKey = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" }).privateKey;
-
-    const response = await postToApple(
-      authProvider.origin,
-      "/auth/token",
-      { grant_type: "refresh_token", refresh_token: apple.provider_refresh_token ?? "" },
-      forgedKey,
+    const session = await sessionOf(
+      await exchangeIdToken(apple.identityToken, "the nonce", origin, "apple"),
     );
 
-    expect(response.status).toBe(400);
-    expect(await response.json()).toStrictEqual({ error: "invalid_client" });
+    expect(claimsOf(apple.identityToken)).toMatchObject({
+      iss: "https://appleid.apple.com",
+      aud: "audio.cup.app",
+      nonce: hash("the nonce"),
+      email: "reader@example.test",
+    });
+    expect(apple.authorizationCode).toEqual(expect.any(String));
+    expect(claimsOf(session.access_token)).toMatchObject({
+      email: "reader@example.test",
+      app_metadata: { provider: "apple", providers: ["apple"] },
+      amr: [{ method: "id_token" }],
+    });
   } finally {
     await authProvider.close();
   }
 });
 
-test("lets a test make Apple fail a step or answer with another Apple Account's subject", async () => {
+test("a native Apple sign-in issues its identity token for the email a test sets", async () => {
   const authProvider = await startAuthProvider();
   try {
-    const apple = await signInWithProvider("apple", authProvider.origin);
-    const validate = () =>
-      postToApple(authProvider.origin, "/auth/token", {
-        grant_type: "refresh_token",
-        refresh_token: apple.provider_refresh_token ?? "",
-      });
-    const revoke = () =>
-      postToApple(authProvider.origin, "/auth/revoke", {
-        token: apple.provider_refresh_token ?? "",
-        token_type_hint: "refresh_token",
-      });
+    authProvider.setAppleEmail("qa-relay@privaterelay.appleid.com");
+    const { origin } = authProvider;
+    const apple = await appleCredential(hash("the nonce"), origin);
 
-    authProvider.setAppleFailure("/auth/token");
-    expect((await validate()).status).toBe(400);
-    authProvider.setAppleFailure("/auth/revoke");
-    expect((await validate()).status).toBe(200);
-    expect((await revoke()).status).toBe(503);
-    authProvider.setAppleFailure(undefined);
-    authProvider.setAppleTokenSubject("000999.other-apple.0789");
-    expect(claimsOf(await idTokenOf(await validate()))["sub"]).toBe("000999.other-apple.0789");
-    expect(authProvider.appleRequests().map(({ path }) => path)).toStrictEqual([
-      "/auth/token",
-      "/auth/token",
-      "/auth/revoke",
-      "/auth/token",
-    ]);
+    const session = await sessionOf(
+      await exchangeIdToken(apple.identityToken, "the nonce", origin, "apple"),
+    );
+
+    expect(claimsOf(session.access_token)).toMatchObject({
+      email: "qa-relay@privaterelay.appleid.com",
+    });
   } finally {
     await authProvider.close();
   }
+});
+
+test("rejects a native Apple sign-in whose raw nonce does not hash to the identity token's", async () => {
+  const { identityToken } = await appleCredential(hash("the nonce"));
+
+  const response = await exchangeIdToken(identityToken, "another nonce", undefined, "apple");
+
+  expect(response.status).toBe(400);
+});
+
+test("rejects an Apple identity token exchanged as Google's, and Google's as Apple's", async () => {
+  const { identityToken } = await appleCredential(hash("the nonce"));
+  const googleToken = await googleIdToken(hash("the nonce"));
+
+  const asGoogle = await exchangeIdToken(identityToken, "the nonce", undefined, "google");
+  const asApple = await exchangeIdToken(googleToken, "the nonce", undefined, "apple");
+
+  expect(asGoogle.status).toBe(400);
+  expect(asApple.status).toBe(400);
 });
 
 test("issues access tokens for 300 seconds by default", async () => {
@@ -527,15 +493,37 @@ async function googleIdToken(
   return body["idToken"];
 }
 
+async function appleCredential(
+  hashedNonce: string,
+  origin = startedAuthProvider().origin,
+): Promise<{ identityToken: string; authorizationCode: string }> {
+  const response = await fetch(`${origin}/qa/apple-credential`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nonce: hashedNonce }),
+  });
+  expect(response.status).toBe(200);
+  const body: unknown = await response.json();
+  if (
+    !isRecord(body) ||
+    typeof body["identityToken"] !== "string" ||
+    typeof body["authorizationCode"] !== "string"
+  ) {
+    throw new Error("The fake auth provider returned no Apple credential.");
+  }
+  return { identityToken: body["identityToken"], authorizationCode: body["authorizationCode"] };
+}
+
 function exchangeIdToken(
   idToken: string,
   nonce: string,
   origin = startedAuthProvider().origin,
+  provider: "google" | "apple" = "google",
 ): Promise<Response> {
   return fetch(`${origin}/auth/v1/token?grant_type=id_token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ provider: "google", id_token: idToken, nonce }),
+    body: JSON.stringify({ provider, id_token: idToken, nonce }),
   });
 }
 

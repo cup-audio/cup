@@ -135,6 +135,12 @@ The Android OAuth client must be registered for package `audio.cup.app`.
 On 2026-10-26, after the allow-list apply, the operator signed in with Google on <https://cup.audio/app> and was returned to the starting page. Native Android sign-in remains unverified.
 The Supabase provider preserves masked OAuth secrets in state, so a no-change plan does not prove the secret works or detect an out-of-band secret change.
 
+## Apple sign-in configuration
+
+Terraform enables Supabase's Apple provider in the [Supabase configuration](production/supabase.tf) ([spec #519](https://github.com/cup-audio/cup/issues/519)). Its client ID is the Services ID `audio.cup.app.web`, whose return URL in the Apple Developer account is the Supabase callback shown above; it must come first, because Supabase's web OAuth flow uses only the first client ID. The additional client ID `audio.cup.app`, the App ID, is the audience of the identity tokens that native iOS sign-in exchanges. The web flow asks Apple for the email scope only and no name. Apple returns to the same callback and Supabase to the redirect allow-list above, so Apple needs no new allow-list entry.
+
+The configuration deliberately leaves out `external_apple_secret`, the client secret Supabase sends Apple's token requests with: the [Apple client secret](#apple-client-secret) root owns that key alone and rotates it monthly. Automatic linking by verified email stays as hosted Supabase does it, and manual linking (`security_manual_linking_enabled`) stays off, so an Apple sign-in with a Google user's email lands in that user. As of this change, the Apple provider is configured but not applied.
+
 ## Apple client secret
 
 The [apple-client-secret root](apple-client-secret/main.tf) writes one Supabase auth setting, `external_apple_secret`, the client secret Supabase's Apple provider sends to Apple for web and Android sign-in. The monthly [rotation workflow](../docs/production-configuration.md#apple-client-secret-rotation) signs a new secret with [`tooling/apple-client-secret`](../tooling/apple-client-secret/README.md) and applies this root with it as `TF_VAR_apple_client_secret`; [ADR 0118](../docs/adr/0118-rotate-supabases-apple-client-secret-from-a-scheduled-github-actions-workflow.md) records why. The root needs no other variable, and the Supabase provider reads `SUPABASE_ACCESS_TOKEN`.

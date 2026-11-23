@@ -21,13 +21,7 @@ export const signInWithGoogle =
       ? ios.signInWithGoogle
       : web.signInWithGoogle;
 export const signInWithApple =
-  platform === "android"
-    ? android.signInWithApple
-    : platform === "web"
-      ? web.signInWithApple
-      : undefined;
-export const completePendingSignIn =
-  platform === "android" ? android.completePendingSignIn : async () => {};
+  platform === "ios" ? ios.signInWithApple : platform === "web" ? web.signInWithApple : undefined;
 export const watchAppState =
   platform === "android"
     ? android.watchAppState
