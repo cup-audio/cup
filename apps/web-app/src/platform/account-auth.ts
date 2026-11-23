@@ -30,11 +30,14 @@ export const takeCompletedAppleSignIn =
       ? web.takeCompletedAppleSignIn
       : () => false;
 export const appleCredentialOf =
-  platform === "ios"
-    ? ios.appleCredentialOf
-    : platform === "web"
-      ? web.appleCredentialOf
-      : () => undefined;
+  platform === "android"
+    ? android.appleCredentialOf
+    : platform === "ios"
+      ? ios.appleCredentialOf
+      : platform === "web"
+        ? web.appleCredentialOf
+        : () => undefined;
+export const watchAppleCredential = platform === "web" ? web.watchAppleCredential : () => {};
 export const watchAppState =
   platform === "android"
     ? android.watchAppState

@@ -210,7 +210,10 @@ async function startAppleSignIn(page: Page, { fresh = false } = {}): Promise<voi
         },
         exchangeCodeForSession: async (code: string) => {
           record.exchangedCodes.push(code);
-          return { data: {}, error: null };
+          return {
+            data: { session: { provider_refresh_token: `apple-refresh-token-for-${code}` } },
+            error: null,
+          };
         },
       },
     };
@@ -431,7 +434,10 @@ test("a callback Android delivered while Cup was not running is exchanged on sta
             code,
             pendingConversion: window.sessionStorage.getItem("cup_pending_conversion"),
           });
-          return { data: {}, error: null };
+          return {
+            data: { session: { provider_refresh_token: "the-delivered-refresh-token" } },
+            error: null,
+          };
         },
       },
     };
@@ -444,4 +450,55 @@ test("a callback Android delivered while Cup was not running is exchanged on sta
   expect(exchanges).toEqual([
     { code: "the-delivered-code", pendingConversion: "the submitted request" },
   ]);
+  expect(await takeCompletedAppleSignIn(page)).toEqual([true, false]);
+  expect(await heldAppleCredential(page)).toEqual({
+    provider: "apple",
+    refreshToken: "the-delivered-refresh-token",
+  });
 });
+
+test("a completed Apple sign-in is reported once, holding the refresh token its code exchange returned", async ({
+  page,
+}) => {
+  await startAppleSignIn(page);
+  expect(await takeCompletedAppleSignIn(page)).toEqual([false, false]);
+
+  await finishAuthentication(page, { url: "audio.cup.app://auth/callback?code=the-code" });
+  await expect
+    .poll(() => appleSignInRecord(page).then((record) => record.outcome))
+    .toEqual({ status: "resolved" });
+
+  expect(await takeCompletedAppleSignIn(page)).toEqual([true, false]);
+  expect(await heldAppleCredential(page)).toEqual({
+    provider: "apple",
+    refreshToken: "apple-refresh-token-for-the-code",
+  });
+});
+
+test("a cancelled Apple sign-in is not reported as completed", async ({ page }) => {
+  await startAppleSignIn(page);
+
+  await finishAuthentication(page, { code: "CANCELED", message: "Sign-in was cancelled." });
+  await expect
+    .poll(() => appleSignInRecord(page).then((record) => record.outcome?.status))
+    .toBe("rejected");
+
+  expect(await takeCompletedAppleSignIn(page)).toEqual([false, false]);
+  expect(await heldAppleCredential(page)).toBeUndefined();
+});
+
+function heldAppleCredential(page: Page): Promise<unknown> {
+  return page.evaluate(async () => {
+    const modulePath = "/src/platform/account-auth.android.ts";
+    const module = await import(modulePath);
+    return module.appleCredentialOf();
+  });
+}
+
+function takeCompletedAppleSignIn(page: Page): Promise<boolean[]> {
+  return page.evaluate(async () => {
+    const modulePath = "/src/platform/account-auth.android.ts";
+    const module = await import(modulePath);
+    return [module.takeCompletedAppleSignIn(), module.takeCompletedAppleSignIn()];
+  });
+}
