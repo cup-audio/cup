@@ -35,3 +35,47 @@ export const ConfirmDeletionPending = accountStory({
   confirmation: "delete",
   handlers: [http.post("/api/account/deletion", () => delay("infinite"))],
 });
+export const ConfirmAppleDeletion = accountStory({
+  path: "/recent/account",
+  confirmation: "delete",
+  acceptedMethods: ["apple"],
+  confirmationSignInMethod: null,
+});
+export const ConfirmAppleDeletionFails = accountStory({
+  path: "/recent/account",
+  confirmation: "delete",
+  acceptedMethods: ["apple"],
+  handlers: [
+    http.post("/api/account/deletion", () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: "apple-confirmation-failed",
+            message: "Apple could not confirm.",
+            traceId: "0123456789abcdef0123456789abcdef",
+          },
+        },
+        { status: 503 },
+      ),
+    ),
+  ],
+});
+export const ConfirmAppleDeletionWithOtherAppleAccount = accountStory({
+  path: "/recent/account",
+  confirmation: "delete",
+  acceptedMethods: ["apple"],
+  handlers: [
+    http.post("/api/account/deletion", () =>
+      HttpResponse.json(
+        {
+          error: {
+            code: "apple-account-mismatch",
+            message: "Another Apple Account.",
+            traceId: "0123456789abcdef0123456789abcdef",
+          },
+        },
+        { status: 409 },
+      ),
+    ),
+  ],
+});
