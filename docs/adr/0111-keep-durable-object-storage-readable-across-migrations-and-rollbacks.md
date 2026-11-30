@@ -8,7 +8,7 @@ The account, conversion grant and registry Durable Objects each keep SQLite stor
 - **Readers tolerate every stored shape.** Parsing a stored row or JSON value accepts the older shapes that may still exist, maps retired values to current ones, and restores the exact stored shape where a replay compares fingerprints. These reading shims stay for as long as rows of the older shape can exist.
 - **Shared tables reach each store through its own migrations.** The duration ledger and rate-limit tables are shared definitions, but each store's schema re-exports them, so each store's migration history creates and changes its own copy.
 
-The package guides list the shims each store keeps: [accounts](../../libs/accounts/README.md#reading-older-rows), [conversion grants](../../libs/conversion-grants/README.md#reading-older-rows) and [registry](../../libs/registry/README.md#reading-older-rows).
+The package READMEs list the shims each store keeps: [accounts](../../libs/accounts/README.md#reading-older-rows), [conversion grants](../../libs/conversion-grants/README.md#reading-older-rows) and [registry](../../libs/registry/README.md#reading-older-rows).
 
 ## Consequences
 

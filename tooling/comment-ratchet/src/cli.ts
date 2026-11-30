@@ -12,7 +12,7 @@ import { checkRatchet } from "#src/ratchet.ts";
 import { scanRepository } from "#src/repository.ts";
 
 const POLICY =
-  "Code comments are banned (ADR 0037). Say it in code, move a decision into an ADR, or file an issue for the hack; `/delete-comment` walks through it.";
+  "Code comments are banned (ADR 0037). Say it in code, move a decision into an ADR, the package README or an architecture page, or file an issue for the hack; `/delete-comment` walks through it.";
 
 export async function runCli(args: string[]): Promise<number> {
   let exitCode = 0;

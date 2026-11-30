@@ -659,6 +659,9 @@ importers:
       '@cup/config-oxlint':
         specifier: workspace:*
         version: link:../../tooling/config-oxlint
+      '@cup/env-setup':
+        specifier: workspace:*
+        version: link:../../tooling/env-setup
       '@cup/source-maps':
         specifier: workspace:*
         version: link:../../tooling/source-maps

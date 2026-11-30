@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { TEST_ACCOUNT } from "#src/auth-provider.ts";
+import { REQUEST_LOG_PREFIX } from "#src/request-log.ts";
 
 export type TestWorkerScenario =
   | "success"
@@ -53,8 +54,6 @@ type StartTestWorkerOptions = RestartOptions & {
   sentryTunnelDsns?: string;
   https?: { keyPath: string; certPath: string };
 };
-
-const REQUEST_LOG_PREFIX = "[test-worker:request] ";
 
 const PACKAGE_ROOT = path.resolve(import.meta.dirname, "..");
 
