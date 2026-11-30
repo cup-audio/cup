@@ -8,7 +8,7 @@ Cup's code has no comments. Each kind's knowledge has one home instead:
 
 - A tautology or a stale comment is deleted.
 - An excuse is deleted, and the hack it excused becomes a Linear issue to fix.
-- A decision record moves into an ADR, one per decision, and the comment is deleted.
+- A decision record is deleted, and its reason moves to the one place that fits: an ADR when the decision passes the ADR test (hard to reverse, surprising without context, a real trade-off), otherwise the package `README.md` or the architecture page next to the code.
 
 Comments a tool reads (lint, type-check and formatter directives, migration statement breakpoints, JSDoc types in `// @ts-check` JavaScript) are not documentation and stay.
 
@@ -22,7 +22,7 @@ The [comment ratchet](../../tooling/comment-ratchet/README.md) enforces the ban:
 
 ## Consequences
 
-- Names, types, tests and the structure of the code carry what comments used to explain; a reason the code cannot show goes into an ADR, a package `README.md`, or an architecture page.
+- Names, types, tests and the structure of the code carry what comments used to explain; a reason the code cannot show goes into an ADR only when it passes the ADR test, and otherwise into a package `README.md` or an architecture page.
 - The wiki schema's rule that identifiers and test mechanics belong in code no longer offers code comments as their home.
 - Editing the words of an allowed comment makes it a new comment, so a touched comment is deleted rather than updated.
 - `.patricktree-stack` is a separate repository and keeps its own conventions; the ratchet does not scan it.
