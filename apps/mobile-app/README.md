@@ -20,6 +20,13 @@ To sync an already built web bundle:
 pnpm --filter '@cup/mobile-app' native:sync
 ```
 
+### Package scripts
+
+- The package is CommonJS, because Capacitor loads `capacitor.config.ts` as CommonJS, so every command script in [`scripts/`](scripts/) is an `.mts` file to run as an ES module.
+- Any command that packs or uploads the web build empties it first through [`web-build-output.mts`](scripts/web-build-output.mts), for the Turbo restore behaviour above. It keeps the declaration output and its build info, so TypeScript's incremental build keeps working.
+- [`android-sdk.mts`](scripts/android-sdk.mts), exported as `@cup/mobile-app/android-sdk`, is the one SDK lookup that these scripts and the mobile E2E suite share. The scripts pass the SDK to Gradle as `ANDROID_HOME`, so no `local.properties` is needed.
+- [`test-jvm.mts`](scripts/test-jvm.mts) runs `cap update android`, not `cap sync`: it writes the Gradle projects of Capacitor's plugins, which the app's build includes, without copying the web bundle. It still needs the web bundle to exist, so the package's `turbo:test` depends on `^turbo:build`, and it creates the assets folder that only the copy would otherwise create. `turbo:test` hashes the Git-ignored `android/local.properties`, from which Gradle reads `sdk.dir`, and passes `ANDROID_HOME`, `ANDROID_SDK_ROOT` and `JAVA_HOME` through.
+
 ## Android locally
 
 Install Android Studio with SDK platform 36 and Java 21. Set `JAVA_HOME` to a Java 21 installation; Android Studio on macOS includes one at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`.
@@ -73,6 +80,14 @@ adb shell am start -n audio.cup.app/.MainActivity --es cupTestApiOrigin http://l
 ```
 
 JS events go through the test Worker's telemetry tunnel, which must allowlist the DSN in `SENTRY_TUNNEL_DSNS`; native events go straight to the DSN, so its port needs `adb reverse` too.
+
+### Debug hook rules
+
+- Every hook the mobile E2E suite uses lives in the debug source set on Android or under `#if DEBUG` on iOS, and accepts only loopback values; a malformed value stops the app, so a debug build pointed anywhere else never reaches production. The [bundle safety check](#bundle-safety-check) refuses every class of the debug source set in a release bundle.
+- [`DebugApplication`](android/app/src/debug/java/audio/cup/app/DebugApplication.java) registers the hooks before the activity's `onCreate`, and the sign-in fake after it: Capacitor registers the plugins it finds after those registered before `onCreate`, so only a later registration replaces the real `GoogleSignIn` plugin. The fake reads the test origin from the launch intent when it loads, because a later intent, such as a share, carries none.
+- `TestApiOriginPlugin` crashes the app when it cannot apply the origin, because Capacitor logs and ignores an exception from a plugin's `load()`, and the app would then talk to production.
+- `FocusProbePlugin`'s receiver is exported, because adb broadcasts come from the shell, and is registered only with a test origin. `CupTestRendererCrash` answers its call before it crashes the renderer, because the page that called it dies with the renderer.
+- On iOS, [`MainViewController`](ios/App/App/MainViewController.swift) adds the document-start script in `capacitorDidLoad`, because Capacitor replaces the WebView configuration's content controller while preparing the WebView. It writes both values into a string literal unescaped, which their strict validation makes safe.
 
 ## Release builds
 
@@ -147,6 +162,15 @@ The internal testing track holds one release, so a build cut from a feature bran
 
 Agents run `android:release` without `--skip-upload` only when the operator asks for an upload in the session, because an upload replaces every tester's build. `--skip-upload` uploads nothing, so agents may run it freely.
 
+### Release script rules
+
+- `android:release` deletes the previous bundle and merged manifest before Gradle runs, so a stale one cannot pass for this build's.
+- The Gradle task `GenerateSentryDebugMetaTask` computes the ProGuard UUID as `sentry-cli proguard uuid` does: a UUIDv5 of the mapping file's bytes in the namespace that is the UUIDv5 of `guardsquare.com` in the DNS namespace. It must stay equal to `sentry-cli`'s, or Sentry cannot match the uploaded mapping file to an event.
+- [`bundle-zip.mts`](scripts/release/bundle-zip.mts) reads only what Gradle's bundles use: stored or deflated entries, no ZIP64, no encryption. It finds an entry's data through its local header's name and extra field lengths, which can differ from the central directory's.
+- [`android-upload-key-create.mts`](scripts/android-upload-key-create.mts) generates a hex password, which needs no quoting in `security -i` and has no leading dash, and passes it to `security -i` on stdin, so it never appears in a process list. It writes the keystore first and deletes it when storing the password fails, so a retry passes the existence check. It runs `keytool` with `-J-Duser.language=en`, because the fingerprint labels it parses are localized.
+- [`upload-key.mts`](scripts/release/upload-key.mts) reads exit status 44 of `security find-generic-password` as no item; any other failure, such as a locked Keychain, stops the script. Its existence check passes neither `-w` nor `-g`, so `security` never prints the password.
+- A failure to abandon the Play edit only warns, since the failing step's error is the one the operator needs and an uncommitted edit expires on its own. Impersonating the uploader needs the source credentials' `cloud-platform` scope.
+
 ### First upload, by hand
 
 Google requires the first bundle of an app to be uploaded in the Play Console; that upload enrolls the app in Play App Signing ([#356](https://github.com/cup-audio/cup/issues/356)). It is a one-time step for the operator, done for Cup on 2026-11-18 ([#447](https://github.com/cup-audio/cup/issues/447)), and needs the [Play developer account and the app record](../../docs/production-configuration.md#google-play-developer-account-and-app-record):
@@ -199,6 +223,13 @@ xcrun simctl launch <simulator> audio.cup.app -cupTestApiOrigin http://localhost
 ### iOS sign-in
 
 The iOS app signs in with Google through Supabase's OAuth flow in an `ASWebAuthenticationSession`, a system browser sheet over Cup, not natively as on Android ([ADR 0019](../../docs/adr/0019-sign-in-on-ios-through-supabase-oauth-in-a-system-browser-sheet.md)). The app's own [`WebAuthenticationPlugin`](ios/App/App/WebAuthenticationPlugin.swift), registered in `MainViewController`, opens the authorization URL and returns the `audio.cup.app://auth/callback` URL the sheet ends at; the web app exchanges its code. Before the sheet opens, iOS asks whether Cup may use the auth provider's site to sign in. The plugin opens only HTTPS URLs; a debug build also opens `http://localhost`, the mobile E2E suite's fake auth provider. The Capacitor configuration leaves the Google sign-in plugin out of the iOS app.
+
+## Native plugins
+
+- Cup's own plugins, `AndroidShare`, `CrashReporting`, `WebViewProcessLoss`, `CupMediaPlayback` and `WebAuthentication`, are not npm packages, so Capacitor does not find them: [`MainActivity`](android/app/src/main/java/audio/cup/app/MainActivity.java) and `MainViewController`'s `capacitorDidLoad` register them by hand.
+- The iOS app links only the npm plugins that `ios.includePlugins` in [`capacitor.config.ts`](capacitor.config.ts) lists, which keeps the Google sign-in SDK out of it. A plugin the iOS app needs must be listed there, or `cap sync` leaves it out.
+- A share or link that cold-starts Cup waits until the web app listens: the Android share plugin notifies with Capacitor's retain flag, and on iOS Capacitor's `SceneDelegateProxy` delivers a cold start's URL once the bridge has loaded its plugins.
+- `WebAuthenticationPlugin` holds the running `ASWebAuthenticationSession`, because the session ends when nothing holds it.
 
 ## Safe area
 
@@ -271,8 +302,8 @@ The account settings show a "Send crash reports" switch in the shells only, on b
 
 The WebView renders the page in a process of its own, the renderer on Android and the WebContent process on iOS, which can crash or which the system can kill to reclaim memory. Each shell brings the page back, records the loss natively, and the reloaded web app reports it once to Sentry as a JS event through the telemetry tunnel ([observability](../../docs/architecture/observability-clients.md#what-the-shells-send)). The `WebViewProcessLoss` plugin's `takeLoss()` hands the web app the recorded loss and forgets it; `initializeTelemetry` takes it at every start in a shell, also when telemetry is off, so a loss is never reported in a later start. There is no restart notice and no automatic resume: playback stops, at the last saved listening position.
 
-- **Android.** Without help, Android ends Cup's whole process with its renderer. `MainActivity` registers a Capacitor `WebViewListener` from [`WebViewProcessLoss`](android/app/src/main/java/audio/cup/app/WebViewProcessLoss.java), whose `onRenderProcessGone` records in Cup's own SharedPreferences whether the renderer crashed or the system killed it, its `rendererPriorityAtExit`, and whether the activity was started (foreground). It then removes the dead WebView from the view hierarchy, destroys it, recreates the activity and returns `true`, so Cup's process lives on and the web app reloads at its start URL, on Recents for a signed-in listener. The debug build's `CupTestRendererCrash` plugin, registered with a test API origin, loads `chrome://crash` in the WebView, so the [mobile E2E telemetry test](../../qa/mobile-e2e/README.md#telemetry) can crash the renderer.
-- **iOS.** WebKit tells the WebView's navigation delegate, Capacitor's, which resets the bridge and reloads the page. [`MainViewController`](ios/App/App/MainViewController.swift) puts `WebContentTerminationObserver` in its place: on `webViewWebContentProcessDidTerminate` it records in Cup's own `UserDefaults` whether the app was in the background, and then calls Capacitor's handler. Every other delegate call reaches Capacitor's delegate through Objective-C message forwarding, so methods Capacitor adds later keep working. The privacy manifest declares the `UserDefaults` access with reason `CA92.1`.
+- **Android.** Without help, Android ends Cup's whole process with its renderer. `MainActivity` registers a Capacitor `WebViewListener` from [`WebViewProcessLoss`](android/app/src/main/java/audio/cup/app/WebViewProcessLoss.java), whose `onRenderProcessGone` records in Cup's own SharedPreferences whether the renderer crashed or the system killed it, its `rendererPriorityAtExit`, and whether the activity was started (foreground). It then removes the dead WebView from the view hierarchy, destroys it, recreates the activity and returns `true`, so Cup's process lives on and the web app reloads at its start URL, on Recents for a signed-in listener. Android's guidance is that a WebView whose renderer is gone must never be used again, and Capacitor's bridge would otherwise keep calling it. The record is written synchronously, because the recreated activity's web app reads it at once. The debug build's `CupTestRendererCrash` plugin, registered with a test API origin, loads `chrome://crash` in the WebView, so the [mobile E2E telemetry test](../../qa/mobile-e2e/README.md#telemetry) can crash the renderer.
+- **iOS.** WebKit tells the WebView's navigation delegate, Capacitor's, which resets the bridge and reloads the page. [`MainViewController`](ios/App/App/MainViewController.swift) puts `WebContentTerminationObserver` in its place: on `webViewWebContentProcessDidTerminate` it records in Cup's own `UserDefaults` whether the app was in the background, and then calls Capacitor's handler. Every other delegate call reaches Capacitor's delegate through Objective-C message forwarding, so methods Capacitor adds later keep working. Capacitor sets its delegate while preparing the WebView, so the observer is put in place in `capacitorDidLoad`, and the view controller holds the observer, because the WebView holds its navigation delegate weakly. The privacy manifest declares the `UserDefaults` access with reason `CA92.1`.
 
 ### iOS WebContent check
 
@@ -342,3 +373,15 @@ adb shell am broadcast -p audio.cup.app -a audio.cup.app.FOCUS_PROBE --es focus 
 ```
 
 With the test origin, debug builds also read two integer launch arguments into `PlaybackTimings` (`TestPlaybackTimings`, debug sources only): `cupTestSignedUrlLifetimeSeconds`, how long the plugin treats signed URLs as valid instead of 24 hours, and `cupTestForegroundGraceSeconds`, Media3's foreground grace instead of 10 minutes, set with `setForegroundServiceTimeoutMs`.
+
+### Native playback rules
+
+- `PlaybackEngine` runs on the main thread, and `PositionSaves` on one thread, which also receives the write callbacks. [`PositionUrlWriter`](android/app/src/main/java/audio/cup/app/PositionUrlWriter.java) writes on one background thread, so saves leave in order, and sends the custom request header the position route's mutation check requires, since it sends no `Origin`.
+- `PositionSaves`, `ListeningPositions`, `EndedSession` and `SignedUrlExpiry` are plain Java that mirror the web player's [`playback-session.ts`](../web-app/src/app/player/playback-session.ts), [`position-saves-machine.ts`](../web-app/src/app/player/position-saves-machine.ts) and [`audiobook-timeline.ts`](../web-app/src/app/player/audiobook-timeline.ts), and their JVM tests mirror the web player's cases: a change to the save rules changes both sides.
+- Every `4xx` answer to a save but `401` and `429` refuses it for good, as in the web player. A `401`, an expired position URL, is retried, and the next writes use the URL the page's next renewal brings.
+- The plugin treats signed URLs as valid for 24 hours after the page received them, the least the server guarantees ([signed media URL](../../docs/architecture/authentication.md#signed-media-url)). The expiry alarm is non-wakeup and inexact, so it needs no exact-alarm permission, and a paused session on a sleeping device ends some time after its URLs expired.
+- A track URL the server refuses (`401` or `403`) never works again, so the engine's `TrackLoadErrorPolicy` stops ExoPlayer's default retries, which would play on from the buffer and fail minutes later, and the engine ends the session.
+- Paused for a transient focus loss, such as a call, ExoPlayer still wants to play; only its playback suppression reason says it is silent. So a swipe from recents keeps a session that wants to play ([`TaskRemoval`](android/app/src/main/java/audio/cup/app/TaskRemoval.java)), where Media3's default decides by the foreground, which a call ends and whose grace keeps a paused session. The service runs Media3's default only for a session that ends.
+- Close is a custom session command, because `SessionPlayer` handles stop as pause. The service offers Media3's default session commands plus Close to every controller, System UI's included, and keeps the builder's default player commands, since the default result's would drop play, pause and the skips. Swiping the notification away after the grace arrives as stop, which would bring the notification back, so the service ends the session instead.
+- A service the system starts without a player, because Cup's process died or the session closed before the service was created, stops at once.
+- `MediaPlaybackPlugin` reads numbers as `Number` and rounds them, because JavaScript numbers arrive as integers, longs or doubles and `PluginCall.getDouble` reads no long, such as an epoch time.

@@ -1,6 +1,6 @@
 # Flaky swipe from recents in the Android playback test
 
-> Historical research, incorporated 2026-11-25. It is the evidence for the stop order in `MediaPlaybackService` and the repeated swipe in `removeFromRecents()` that [cup-audio/cup#534](https://github.com/cup-audio/cup/pull/534) introduced. [ADR 0068](../adr/0068-drive-android-system-ui-and-the-webview-the-way-a-listener-does.md) records the swipe decision.
+> Historical research, incorporated 2026-11-25. It is the evidence for the stop order in `MediaPlaybackService` and the repeated swipe in `removeFromRecents()` that [cup-audio/cup#534](https://github.com/cup-audio/cup/pull/534) introduced. [ADR 0068](https://github.com/cup-audio/cup/blob/5e69a94e3810c6f8f9fcdc0da6531ad9823f7c7f/docs/adr/0068-drive-android-system-ui-and-the-webview-the-way-a-listener-does.md) records the swipe decision.
 
 Research dates: 2026-11-24 to 2026-11-25, on the suite's emulator (AVD `cup-mobile-e2e-api36-ram4g`, `system-images;android-36;google_apis;arm64-v8a`, Android Emulator 37.3.10, Media3 1.11.1), against `main` at `28c81ccf`.
 
