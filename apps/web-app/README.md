@@ -7,6 +7,12 @@
 - initializes native listeners and renders the app from `src/bootstrap.tsx`
 - builds the shared SPA bundle consumed by `apps/cloudflare-worker` and `apps/mobile-app`
 
+## Guides
+
+- [Screen rules](docs/screens.md): accessibility, design rules and the browser behaviour the screens and the sheet rely on
+- [Navigation and data rules](docs/navigation-and-data.md): router and history, starting a conversion, failures, deleting a conversion and the account session
+- [Web player rules](docs/player.md): the media element behaviour the player relies on and the player host's details
+
 ## Development
 
 From the repo root:
@@ -40,6 +46,8 @@ The router uses `/app` as its base path. Generated JavaScript, CSS, and fonts li
 
 [Web application screens](../../docs/architecture/web-app.md) describes the routes and navigation and the Recents layout.
 
+TanStack Router's Vite plugin writes the route tree with `.js` extensions on its imports ([`vite.shared.ts`](vite.shared.ts)): the app typechecks with `moduleResolution: node16`, which cannot resolve extensionless imports, and the generated tree carries `@ts-nocheck`, so unresolved route imports would silently turn every route type into `any`.
+
 The shared bundle includes a CSP nonce placeholder. The API server replaces it with a fresh nonce per HTML response; Capacitor serves the same bundle locally without the server's CSP header.
 
 ## Manual verification checklist
@@ -71,6 +79,8 @@ pnpm --filter '@cup/web-app' test:components --update-snapshots
 These baselines come from the implementation, so they cannot show that a screen matches its design. The [fidelity check](../../qa/fidelity-check/README.md) compares a story with the design's image.
 
 Each run builds the gallery into `playwright-output/gallery` (`build:gallery`, about 1 s) and serves the build with Vite's preview server on a port the operating system assigns (`webServer` in [`playwright.config.ts`](playwright.config.ts)). It never attaches to a gallery that is already running, so runs in several checkouts do not interfere with each other or with an interactive gallery. The build uses React's development build, so tests still see React's warnings and Strict Mode's double renders. A test that imports a source module into the page by its path, such as `import("/src/platform/share-intake.ts")`, gets the instance the stories use: the build emits every source module under its own path, and the preview server answers the `.ts` path with it ([`ui-gallery/vite.config.ts`](ui-gallery/vite.config.ts)).
+
+A story that needs a router creates it on first mount, not when its module is evaluated, because the gallery evaluates every story module, also for other stories, and a router created then takes over theirs ([detail top bar story](src/app/components/detail-top-bar.story.tsx)).
 
 Explore the stories with `pnpm --filter '@cup/web-app' dev:gallery`, which serves the gallery at <http://127.0.0.1:3100/ui-gallery/index.html>.
 

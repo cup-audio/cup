@@ -13,7 +13,7 @@ A conversion first prepares the narration document without generating speech, th
 - **A failed segment releases only its own reservation.** Completed segments stay stored and charged, and Retry synthesizes the failed ones again.
 - **Synthesis continues, and is charged, when the reader leaves.** There is no cancellation control.
 - **Expiry or revocation of a grant** lets already reserved synthesis finish and blocks the new reservation a retry needs.
-- **The saved listening position is a synchronization unit and an offset within its audio**; the whole-audiobook position is derived. [ADR 0052](0052-save-listening-positions-on-the-device-or-server-and-in-the-cached-audiobook.md) describes where it is saved.
+- **The saved listening position is a synchronization unit and an offset within its audio**; the whole-audiobook position is derived. [Playback](../architecture/playback.md#listening-positions) describes where it is saved.
 - **No exports.** The standalone MP3 download and EPUB 3 export were removed; Cup's own reader is the only way to listen.
 
 ## Considered options

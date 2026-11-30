@@ -1,6 +1,6 @@
 # Playback
 
-The web player plays an audiobook's [narration track](../GLOSSARY.md#narration-track), restores and saves the listener's listening position, and drives the system's media controls. In the Android app a native ExoPlayer plays the track instead, driven by the same player host. The [conversion](conversion.md#delivery-and-lifecycle) page describes how the track is joined from segments and served, and [authentication](authentication.md#signed-media-url) how its signed URL authorizes and renews.
+The web player plays an audiobook's [narration track](../GLOSSARY.md#narration-track), restores and saves the listener's listening position, and drives the system's media controls. In the Android app a native ExoPlayer plays the track instead, driven by the same player host. The [conversion](conversion.md#delivery-and-lifecycle) page describes how the track is joined from segments and served, and [authentication](authentication.md#signed-media-url) how its signed URL authorizes and renews. The web app's [player rules](../../apps/web-app/docs/player.md) hold the browser behaviour the player relies on.
 
 ## The web player
 
@@ -55,7 +55,7 @@ stateDiagram-v2
   }
 ```
 
-Leaving `renewingTrackUrl` cancels a renewal, so one that arrives after Pause, an unload or another load plays nothing. An audiobook whose listening session would be refused fails the tap without leaving `loaded`. [ADR 0034](../adr/0034-model-the-player-host-and-position-saves-as-xstate-machines.md) and [ADR 0041](../adr/0041-renew-track-urls-and-scope-listening-positions-in-the-player-host.md) hold the rest: how `loading` keeps Play within the tap's gesture, and why a failing port is reported instead of stopping the host.
+Leaving `renewingTrackUrl` cancels a renewal, so one that arrives after Pause, an unload or another load plays nothing. An audiobook whose listening session would be refused fails the tap without leaving `loaded`. [ADR 0034](../adr/0034-model-the-player-host-and-position-saves-as-xstate-machines.md) holds the rest: how `loading` keeps Play within the tap's gesture, and why a failing port is reported instead of stopping the host.
 
 ## Listening positions
 
