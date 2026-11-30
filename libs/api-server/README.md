@@ -1,6 +1,6 @@
 # API server
 
-[`createApiServer`](src/api-server.ts) is the Worker's only HTTP edge: it serves the web app's assets, the listener and operator APIs and the telemetry tunnel, and calls the Durable Objects that own accounts, grants and the registry. The [package guide](AGENTS.md) describes its folders and import directions; [authentication](../../docs/architecture/authentication.md), [observability](../../docs/architecture/observability.md) and the [telemetry tunnel](../../docs/architecture/observability-clients.md#telemetry-tunnel) describe the surrounding behaviour. These are the rules the middleware and handlers rely on.
+[`createApiServer`](src/api-server.ts) is the Worker's only HTTP edge: it serves the web app's assets, the listener and operator APIs and the telemetry tunnel, and calls the Durable Objects that own accounts, grants and the registry. The [agent instructions](AGENTS.md) describe its folders and import directions; [authentication](../../docs/architecture/authentication.md), [observability](../../docs/architecture/observability.md) and the [telemetry tunnel](../../docs/architecture/observability-clients.md#telemetry-tunnel) describe the surrounding behaviour. These are the rules the middleware and handlers rely on.
 
 ## Request trust and ownership
 

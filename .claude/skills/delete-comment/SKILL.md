@@ -1,6 +1,6 @@
 ---
 name: delete-comment
-description: Audit the code comments the comment ratchet still allows, delete them, and move what they knew into ADRs, package guides and Linear issues.
+description: Audit the code comments the comment ratchet still allows, delete them, and move what they knew into ADRs, package READMEs, architecture pages and Linear issues.
 disable-model-invocation: true
 argument-hint: "[paths or packages; default: the files with the most baseline comment lines]"
 ---
