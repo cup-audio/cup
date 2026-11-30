@@ -11,7 +11,7 @@ The web app and the shells' JS send their telemetry to Sentry. Sent directly, it
 
 ## Considered options
 
-- **Sending straight to Sentry.** Ad blockers would drop part of the telemetry, and Sentry would receive every listener's IP address; its organisation setting would only keep the address from being stored.
+- **Sending straight to Sentry.** Ad blockers would drop part of the telemetry, and Sentry would receive every listener's IP address.
 - **Relying on `handleTunnelRequest`'s own allowlist.** It accepts the Worker's own DSN too, so the tunnel would forward envelopes for `cup-worker` from anyone.
 
 ## Consequences
