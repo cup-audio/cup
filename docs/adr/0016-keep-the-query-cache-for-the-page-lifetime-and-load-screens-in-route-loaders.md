@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep the query cache for the page lifetime and load screens in route loaders
 
 Moving around the web app showed loading states the listener had no reason to see: going back from a detail view to Recents showed "Loading tracks…", reopening an audiobook showed its skeleton again, and a first visit dropped the previous screen into a skeleton at once. Both revisit symptoms came from the query client's `gcTime: 0`, which dropped a screen's data as soon as it unmounted, and only the trial route had a loader, so the router's preloading fetched nothing elsewhere ([cup-audio/cup#144](https://github.com/cup-audio/cup/issues/144)). The map [cup-audio/cup#143](https://github.com/cup-audio/cup/issues/143) (2026-10-29) decided one loading model for every screen, with three rules, in the browser and in the Capacitor shells alike:

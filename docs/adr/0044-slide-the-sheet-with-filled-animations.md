@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Slide the sheet with filled animations, not transitions
 
 The [sheet](../../apps/web-app/src/app/design-system/sheet.tsx), which holds the Add a Track form, is a Base UI drawer that slides in and away and closes on a pull down. [cup-audio/cup#283](https://github.com/cup-audio/cup/pull/283) added the slide and the pull, and [cup-audio/cup#313](https://github.com/cup-audio/cup/pull/313) stopped the sheet flashing back on the last frame of its slide in WebKit. These decisions were recorded from code comments on 2026-11-23.

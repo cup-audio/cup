@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Derive synthesis from the speech configuration a stored manifest records
 
 A conversion keeps synthesizing segments long after it was prepared, through retries and resumed runs, and the speech policy changed several times: the narration language arrived with policy 5 ([cup-audio/cup#220](https://github.com/cup-audio/cup/pull/220)), the Sonic time-stretch with policy 6 ([cup-audio/cup#281](https://github.com/cup-audio/cup/pull/281), [ADR 0023](0023-time-stretch-narration-audio-after-synthesis-with-sonic.md)), and overlap and cut came and went as policy 7 ([cup-audio/cup#352](https://github.com/cup-audio/cup/pull/352), Linear CUP-58, [ADR 0028](0028-withdraw-overlap-and-cut.md)). ElevenLabs Eleven v3 was added as a second provider in commit `17c579ea`. These decisions were recorded from code comments on 2026-11-23.

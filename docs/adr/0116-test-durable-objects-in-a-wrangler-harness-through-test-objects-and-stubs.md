@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Test Durable Objects in a Wrangler harness through test objects and stubs
 
 The account, grant, registry and deletion coordinator Durable Objects are tested in a Wrangler test harness ([registry tests](../../libs/registry/test/worker.ts)), and the API server's handlers in plain Vitest. The harness, the platform and Sentry each behave in ways that would make tests racy, slow or blind unless the tests are shaped around them. These choices came from the account lifecycle work, the Resend stub in [cup-audio/cup#37](https://github.com/cup-audio/cup/pull/37), the ledger tests in [cup-audio/cup#52](https://github.com/cup-audio/cup/pull/52), the operator inspection shapes in [cup-audio/cup#29](https://github.com/cup-audio/cup/pull/29), Sentry reporting in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422), and narration document rendering in [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502). They were recorded from code comments on 2026-11-23. The [Resend stub](../../qa/resend-stub/README.md) and the [Sentry stub](../../qa/sentry-stub/README.md) document the stubs.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Inject the mobile E2E suite's hooks into debug builds from launch arguments
 
 [ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md) made the debug build the test build: the mobile E2E suite launches it with the test Worker's origin as a launch argument, only debug native code reads it, and release builds carry none of it. The hooks grew with the suite: a fake Google sign-in in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211), an audio focus probe and shortened media session timings with the native Android player in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401), and a Sentry stub DSN and a renderer crash with native crash reporting in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). The [bundle safety check](0065-shrink-android-release-bundles-with-r8-and-check-them-before-upload.md) keeps them out of release bundles. These decisions were recorded from code comments on 2026-11-23; the mobile app README's "Debug launch arguments" and "iOS debug launch arguments" sections list the arguments.

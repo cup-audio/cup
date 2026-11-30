@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep Durable Object storage readable across migrations and rollbacks
 
 The account, conversion grant and registry Durable Objects each keep SQLite storage whose schema is generated with Drizzle ([ADR 0004](0004-preserve-only-grants-during-drizzle-transition.md)). Stored rows outlive the code that wrote them, a deploy can be rolled back to code from before a migration, and Durable Object SQLite limits the shape of statements. These rules came from the account lifecycle work, shared grant rate events in [cup-audio/cup#16](https://github.com/cup-audio/cup/pull/16), the shared duration ledger in [cup-audio/cup#17](https://github.com/cup-audio/cup/pull/17), the operator inspection shapes in [cup-audio/cup#29](https://github.com/cup-audio/cup/pull/29), cover images in [cup-audio/cup#5](https://github.com/cup-audio/cup/pull/5), conversion deletion in [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138), and the stuck checks in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). They were recorded from code comments on 2026-11-23. [Durable Object storage](../architecture/durable-object-storage.md) describes the schemas, and the [migration generator](../../tooling/drizzle-migrations/README.md) how migrations are made.

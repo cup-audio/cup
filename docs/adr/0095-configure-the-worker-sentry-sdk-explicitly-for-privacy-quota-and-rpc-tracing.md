@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Configure the Worker's Sentry SDK explicitly for privacy, quota and RPC tracing
 
 [ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md) chose `@sentry/cloudflare` for the Worker, its Durable Objects and its Workflows, and the rule that nothing is sent outside production. The SDK's defaults are permissive and some of its behaviours are Cloudflare-specific, so the [Worker Sentry options](../../libs/telemetry.cloudflare/src/worker-sentry-options.ts) set every option that matters explicitly. They were decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

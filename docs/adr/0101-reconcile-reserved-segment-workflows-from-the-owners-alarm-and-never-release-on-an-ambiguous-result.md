@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Reconcile reserved segment Workflows from the owner's alarm, and never release on an ambiguous result
 
 Each audio segment is synthesized by its own Cloudflare Workflow instance, and the owner holds a duration reservation for the segment until synthesis reports an outcome ([ADR 0008](0008-synthesize-the-whole-narration-document.md)). Dispatching and checking these instances talks to the Workflows platform, whose calls can fail, time out or answer ambiguously. The dispatch and reconciliation in [`@cup/conversion-contracts`](../../libs/conversion-contracts/src/index.ts) date from commit 7f62af1a (prepare articles before progressive speech synthesis) and commit 1e83af24 (synthesize the whole narration document, 2026-10-11); the attempt count came with [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

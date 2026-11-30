@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Adapt sign-in and session storage to each platform's quirks
 
 The web app signs in and keeps the account session through one platform adapter per runtime: the web, the Android shell and the iOS shell. Google Play services, Supabase, the iOS Keychain and Capacitor each behave in ways the adapters must absorb. [cup-audio/cup#230](https://github.com/cup-audio/cup/pull/230) made a cancelled Android sign-in a cancellation, [cup-audio/cup#227](https://github.com/cup-audio/cup/pull/227) (CUP-60) moved iOS sign-in to a system browser sheet ([ADR 0019](0019-sign-in-on-ios-through-supabase-oauth-in-a-system-browser-sheet.md)), [cup-audio/cup#256](https://github.com/cup-audio/cup/pull/256) (CUP-44) set the Keychain accessibility and ignored `chooseAccount` on Android, the commit "feat(accounts): add social signup and account lifecycle" added the fresh-authentication check, and "feat(mobile-app): add iOS sharing and Universal Links" and [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) added share intake. The [authentication architecture](../architecture/authentication.md) describes the resulting behaviour. These decisions were recorded from code comments on 2026-11-23.

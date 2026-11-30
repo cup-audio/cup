@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Save listening positions natively by the web player's rules
 
 [ADR 0029](0029-play-the-narration-track-in-the-android-app-with-a-native-media3-exoplayer.md) made the Android plugin the only writer of the listening position in the app, through a signed position URL, by the web player's rules including the CUP-71 retry ([#424](https://github.com/cup-audio/cup/issues/424), [#425](https://github.com/cup-audio/cup/issues/425)). The native code had to reproduce those rules, keep the position of a session that ended without the page, and decide when the signed URLs stop working. This was implemented in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (spec [#392](https://github.com/cup-audio/cup/issues/392), Linear CUP-41, ticket [#434](https://github.com/cup-audio/cup/issues/434)). These decisions were recorded from code comments on 2026-11-23.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Build LAME and Sonic as narrow, reproducible WebAssembly modules
 
 The Worker encodes narration audio to MP3 with LAME, built into the [MP3 encoding library](../../libs/mp3-encoding/) since Cup's first release (commit `0ffeabca`), and time-stretches it with Sonic in the [time-stretching library](../../libs/time-stretching/) since [cup-audio/cup#281](https://github.com/cup-audio/cup/pull/281) ([ADR 0023](0023-time-stretch-narration-audio-after-synthesis-with-sonic.md)). Both are third-party C code compiled to WebAssembly from downloaded sources and called from JavaScript through a small C bridge. These decisions were recorded from code comments on 2026-11-23.

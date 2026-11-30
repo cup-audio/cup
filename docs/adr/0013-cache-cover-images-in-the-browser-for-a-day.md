@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Cache cover images in the browser for a day
 
 The redesigned Recents screen shows each ready audiobook's cover on its card ([cup-audio/cup#89](https://github.com/cup-audio/cup/issues/89)). Cover images were served `private, no-store` through a [signed media URL](../architecture/authentication.md#signed-media-url) whose token changed on every response, because it carried the exact issue time. Every poll, page load and app start therefore produced new URLs, and browsers downloaded every cover again: covers popped in on each app start, and the detail view re-downloaded its cover on every 1-second poll. [cup-audio/cup#83](https://github.com/cup-audio/cup/issues/83) compared the options, and [cup-audio/cup#86](https://github.com/cup-audio/cup/issues/86) (2026-10-27) chose one. [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) (commit `8cccf1e`) implemented it.
@@ -22,13 +18,10 @@ This works without client JavaScript: the browser's HTTP cache serves an `<img>`
 - **Never-expiring cover tokens.** Rejected: a leaked URL would stay a bearer credential for as long as the principal keeps access, and the token would need to differ from the narration track's.
 - **A route authorized by a request header.** Rejected: `<img>` cannot send headers.
 
-## Relationship to existing decisions
-
-This partially supersedes [ADR 0007](0007-require-active-grant-access-for-trial-audiobooks.md) for cover responses only: a browser may now show a cover from its cache without asking the Worker. It also replaces the 24-hour token lifetime that [ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md) records with the UTC-day issue time and 48-hour lifetime above; the player's 12-hour renewal of ADR 0011 still holds, because every URL stays valid for at least 24 hours after it is handed out.
-
 ## Consequences
 
 - The first cover load after UTC midnight downloads each cover again. A running page keeps showing the old image until the new URL has loaded.
 - After revocation, grant expiry or account deletion, a device's browser cache keeps a cover for up to a day. The UI cannot show it, because cover URLs come only from access-checked audiobook and history responses.
-- A leftover signed URL stays usable for up to 48 hours by a principal that still has access, instead of 24.
+- A leftover signed URL stays usable for up to 48 hours by a principal that still has access, instead of the 24 hours after issuance that signed URLs had before.
+- The player renews a track URL after 12 hours, which still works because every URL stays valid for at least 24 hours after it is handed out.
 - [`signed-media-url.test.ts`](../../libs/api-server/test/signed-media-url.test.ts) covers the identical URLs within a UTC day, the 48-hour lifetime with a fake clock, the cover caching headers, and the access checks of uncached requests.

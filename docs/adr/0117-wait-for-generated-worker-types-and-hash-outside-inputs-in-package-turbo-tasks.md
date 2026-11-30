@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Wait for generated Worker types and hash outside inputs in package Turbo tasks
 
 [cup-audio/cup#22](https://github.com/cup-audio/cup/pull/22) stopped committing Worker types (`worker-configuration.d.ts`), which Wrangler now generates from each package's configuration, and commit 917158c6 made Turbo hash the files tests read outside their package. The shared duration ledger from [cup-audio/cup#17](https://github.com/cup-audio/cup/pull/17) compiles against Durable Object runtime types without being a Worker itself. These decisions were recorded from code comments on 2026-11-23.

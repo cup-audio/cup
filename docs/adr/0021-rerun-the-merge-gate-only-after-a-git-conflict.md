@@ -1,10 +1,6 @@
----
-status: accepted
----
-
 # Rerun the merge gate only after a git conflict
 
-[ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) let the agent squash-merge only if `origin/main` had not moved since the merge gate's fetch, so that `main` received exactly the tree that passed. With two approved pull requests in flight, both rebased and ran the merge gate, one merged, and the other had to rebase and rerun although the two changes were unrelated. That rerun runs the app E2E suite fresh and misses the Turbo cache after the rebase, so the operator waited minutes, merges raced each other, and every rerun cost another fetch, rebase, gate and comment cycle. The map [cup-audio/cup#258](https://github.com/cup-audio/cup/issues/258) decided the replacement in [#260](https://github.com/cup-audio/cup/issues/260) and [#270](https://github.com/cup-audio/cup/issues/270), the spec [#271](https://github.com/cup-audio/cup/issues/271) described it, and [#272](https://github.com/cup-audio/cup/pull/272) implemented it.
+Until this decision, the validation gates of [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) let the agent squash-merge only if `origin/main` had not moved since the merge gate's fetch, so that `main` received exactly the tree that passed. With two approved pull requests in flight, both rebased and ran the merge gate, one merged, and the other had to rebase and rerun although the two changes were unrelated. That rerun runs the app E2E suite fresh and misses the Turbo cache after the rebase, so the operator waited minutes, merges raced each other, and every rerun cost another fetch, rebase, gate and comment cycle. The map [cup-audio/cup#258](https://github.com/cup-audio/cup/issues/258) decided the replacement in [#260](https://github.com/cup-audio/cup/issues/260) and [#270](https://github.com/cup-audio/cup/issues/270), the spec [#271](https://github.com/cup-audio/cup/issues/271) described it, and [#272](https://github.com/cup-audio/cup/pull/272) implemented it.
 
 ## Decision
 
@@ -13,7 +9,7 @@ status: accepted
 - **After a conflict, the full merge gate reruns.** The agent fetches, rebases, resolves the conflict and reruns the whole merge gate; no earlier pass carries over to the new head. The resolution follows the rule for fixes after approval: back to the operator if it can change behaviour, otherwise pushed and listed in the passing run's comment.
 - **No check runs on `main` after merging.** Code that merges cleanly but breaks on `main` surfaces at the next gate that runs on top of it: another pull request's review or merge gate, or the deploy gate. A gate failure that also reproduces on `origin/main` gets its own fix pull request, not a fix inside the pull request that hit it.
 
-This partially supersedes [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md)'s approval decision for the moved-`main` rule only. Approval as agent discipline, the three gates, their evidence and the cache trust stand.
+This replaces the exact-tree rule only. Approval as agent discipline, the three gates, their evidence and the cache trust stay as [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) describes them.
 
 ## Considered options
 

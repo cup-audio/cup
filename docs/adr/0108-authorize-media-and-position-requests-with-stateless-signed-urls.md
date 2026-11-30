@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Authorize media and position requests with stateless signed URLs
 
 The web player, the Android and iOS apps and the native players load the narration track and the cover image with plain `<audio>` and `<img>` elements, which cannot send the listener's bearer token, and the apps save the listening position from players that do not hold the listener's session. The listener API therefore hands out signed media URLs and signed position URLs. These decisions were introduced with the single narration track in [cup-audio/cup#73](https://github.com/cup-audio/cup/pull/73), refined with the daily cover cache in [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) ([ADR 0013](0013-cache-cover-images-in-the-browser-for-a-day.md)), extended with position URLs for the native Android player in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (CUP-41, CUP-71), and with the cross-origin embed policy in [cup-audio/cup#256](https://github.com/cup-audio/cup/pull/256) (CUP-44). They were recorded from code comments on 2026-11-23. [Authentication](../architecture/authentication.md) and [playback](../architecture/playback.md) describe the current behaviour.

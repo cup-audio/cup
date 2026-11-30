@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep IP addresses, locations, credentials and device identifiers out of telemetry
 
 Cup's telemetry identifies a listener by an opaque account ID at most. [ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md) enforces privacy in Cup's hooks and again in Sentry's organisation scrubbing rules, and [ADR 0031](0031-capture-native-crashes-in-the-shells-without-consent-keeping-no-installation-id-on-the-device.md) keeps the native SDKs' installation ID off the device. Sentry's SDKs add identifying data in several places Cup does not control directly, so each privacy hook removes it. These rules were decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

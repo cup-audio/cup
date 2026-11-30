@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Renew track URLs by their age on the client and scope listening positions to the loaded account
 
 The [player host](../../apps/web-app/src/app/player/player-host.ts) keeps one audiobook loaded while the listener navigates, and its lifecycle is the XState machine that [ADR 0034](0034-model-the-player-host-and-position-saves-as-xstate-machines.md) describes. Two questions it must answer are not covered there: when a signed narration track URL ([ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md), lifetime changed by [ADR 0013](0013-cache-cover-images-in-the-browser-for-a-day.md)) is too old to play, and whose listening position a loaded audiobook reads and writes. The rules grew in [cup-audio/cup#9](https://github.com/cup-audio/cup/pull/9) (the player host owns the reader's playback rules), [cup-audio/cup#10](https://github.com/cup-audio/cup/pull/10) (one playback session in front of both players), [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138) (deleting a conversion forever), [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (native Android player and its takeover) and [cup-audio/cup#460](https://github.com/cup-audio/cup/pull/460) (the machines). These decisions were recorded from code comments on 2026-11-23.

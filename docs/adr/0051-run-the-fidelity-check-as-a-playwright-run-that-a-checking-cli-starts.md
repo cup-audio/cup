@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run the fidelity check as a Playwright run that a checking CLI starts
 
 The fidelity check compares a screen of the web app with the design's image. It needs the gallery server, the Docker browser and the component tests' `mount` fixture, which only Playwright's test runner provides, yet it is a command an operator types with options. [cup-audio/cup#175](https://github.com/cup-audio/cup/pull/175) added it. These decisions were recorded from code comments on 2026-11-23.

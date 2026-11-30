@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Shape the app E2E suite around browser and Playwright behaviour
 
 The app E2E suite runs the production build against the real Worker in Chromium and WebKit ([#198](https://github.com/cup-audio/cup/pull/198)) and was made faster and replayable in [#312](https://github.com/cup-audio/cup/pull/312). Several of its choices answer engine, Playwright or Vite behaviour rather than app behaviour; others rely on properties of the deterministic fakes. They come from those changes, from the single narration track ([#73](https://github.com/cup-audio/cup/pull/73)) and from navigating without loading flashes ([#165](https://github.com/cup-audio/cup/pull/165)). These decisions were recorded from code comments on 2026-11-23.

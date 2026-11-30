@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Own each run's devices, processes and failure artifacts on the host
 
 [ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md) has each mobile E2E run boot its own devices and servers on the developer's Mac and never attach to another run's, and [ADR 0026](0026-replay-mobile-e2e-passes-per-platform-and-run-both-platforms-in-parallel.md) runs Android and iOS as two cached Turbo tasks at once. Runs can therefore overlap across checkouts, can be killed halfway, and share one Mac's caches. The suite landed in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211); removing what killed runs left behind came in [cup-audio/cup#229](https://github.com/cup-audio/cup/pull/229); the parallel runner and Quick Boot snapshot saving came with the validation gates in [cup-audio/cup#255](https://github.com/cup-audio/cup/pull/255); the cached Turbo tasks in [cup-audio/cup#312](https://github.com/cup-audio/cup/pull/312). These decisions were recorded from code comments on 2026-11-23.

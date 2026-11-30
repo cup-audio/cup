@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Report caught errors by their root cause and send only Cup's own error messages
 
 A dependency's error message can embed data that must never reach telemetry, such as the SQL parameters in a Drizzle query error, and a plain `Error` is no safer than any other foreign class. [ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md) states the consequence that foreign error messages never leave the Worker; this record keeps how the code enforces it. It was decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

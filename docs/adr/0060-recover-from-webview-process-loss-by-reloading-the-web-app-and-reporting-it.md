@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Recover from WebView process loss by reloading the web app and reporting it
 
 The shells run the whole web app in one WebView whose content runs in a separate process: Android WebView's renderer process and WKWebView's WebContent process. When that process dies, Android by default ends Cup's whole process with the renderer. Neither platform's loss reaches the web app's own error handling, because the page that would report it is gone. This was decided and built with production error reporting in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (from [#403](https://github.com/cup-audio/cup/issues/403)). These decisions were recorded from code comments on 2026-11-23; the mobile app README's "WebView process loss" section describes the behaviour.

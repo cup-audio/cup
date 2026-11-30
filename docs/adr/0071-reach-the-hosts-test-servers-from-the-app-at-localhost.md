@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Reach the host's test servers from the app at localhost
 
 Each mobile E2E test starts its own test Worker, fake auth provider and, for telemetry tests, Sentry stub on the Mac, on ports the operating system assigns ([ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md)). The app on the emulator or simulator has to reach them, and the debug build allows plain HTTP only to `localhost`. The approach landed with the suite in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211); the Sentry stub joined in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) ([cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403)). These decisions were recorded from code comments on 2026-11-23.

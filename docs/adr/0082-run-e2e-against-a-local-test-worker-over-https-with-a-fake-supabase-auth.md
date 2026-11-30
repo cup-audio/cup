@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run E2E suites against a local test Worker over HTTPS with a fake Supabase Auth
 
 The web and mobile E2E suites need the real Worker and a real sign-in flow, but no Google traffic, no real speech provider and no mail. The test Worker harness and its fake auth provider grew with the app E2E suite in WebKit ([#198](https://github.com/cup-audio/cup/pull/198)), the mobile E2E suite ([#211](https://github.com/cup-audio/cup/pull/211)), iOS sign-in through a system browser sheet ([#227](https://github.com/cup-audio/cup/pull/227)), sign-in from the home page ([#256](https://github.com/cup-audio/cup/pull/256)), the Resend stub ([#37](https://github.com/cup-audio/cup/pull/37)), Sentry reporting ([#422](https://github.com/cup-audio/cup/pull/422), issue [#403](https://github.com/cup-audio/cup/issues/403)), the native Android media player ([#401](https://github.com/cup-audio/cup/pull/401), issue [#392](https://github.com/cup-audio/cup/issues/392)) and the faster validation gates ([#312](https://github.com/cup-audio/cup/pull/312)). These decisions were recorded from code comments on 2026-11-23.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Alert on stuck conversions, stuck deletions and stopped Workflows from the owners' alarms
 
 A conversion whose preparation or synthesis stops making progress, a conversion or account deletion that never finishes, and a Workflow instance that stops without recording its outcome all fail silently unless something reports them. [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (squashing #403) added these reports to the alarms of the account and conversion grant Durable Objects and of the registry's deletion coordinator, building on the last started phase from [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101). These decisions were recorded from code comments on 2026-11-23. [Conversion](../architecture/conversion.md), [conversion deletion](../architecture/conversion-deletion.md) and [observability operations](../architecture/observability-operations.md) describe the checks.

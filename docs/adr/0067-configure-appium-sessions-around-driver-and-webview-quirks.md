@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Configure Appium sessions around driver and WebView quirks
 
 [ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md) chose Appium through WebdriverIO, with the UiAutomator2 and XCUITest drivers pinned exactly. How the suite installs Appium's drivers and opens its sessions was shaped by how Appium, its drivers, Chromedriver, Vitest and Android's adbd behave on a developer's Mac. These choices landed with the suite in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211) (spec [cup-audio/cup#199](https://github.com/cup-audio/cup/issues/199)); the driver installation lock came with the parallel platforms in [cup-audio/cup#255](https://github.com/cup-audio/cup/pull/255). These decisions were recorded from code comments on 2026-11-23.

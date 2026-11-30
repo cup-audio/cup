@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Configure the router and history for Recents and the Capacitor shells
 
 The web app runs in browsers and, unchanged, in the Android and iOS Capacitor shells. [`createAppRouter`](../../apps/web-app/src/app/global-providers.tsx) and the helpers that leave a screen for Recents carry several non-obvious settings. They were introduced by [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) (the Recents redesign, with the Add dialog route), [cup-audio/cup#116](https://github.com/cup-audio/cup/pull/116) (dialog routes over Recents), the change that made the document scroll instead of the shell's `<main>` (commit 8ee8896d), [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) (navigate without loading flashes), [cup-audio/cup#168](https://github.com/cup-audio/cup/pull/168) (cover transition) and [cup-audio/cup#196](https://github.com/cup-audio/cup/pull/196) (render routes in the iOS app's `capacitor://` WebView). Pending timing and viewport preloading are [ADR 0016](0016-keep-the-query-cache-for-the-page-lifetime-and-load-screens-in-route-loaders.md)'s. These decisions were recorded from code comments on 2026-11-23.

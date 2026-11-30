@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Present the narration document in step with segmentation
 
 [ADR 0035](0035-render-the-narration-document-on-request-from-the-stored-narration-source-material-with-versioned-frozen-segmentation.md) splits rendering into frozen, versioned segmentation and presentation that may change at any time, and renders on every request that carries the narration document. Presentation must still mark exactly the text segmentation assigned to each unit, so the reader can highlight it, and must survive how a browser parses the HTML. It was implemented in [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502), for [cup-audio/cup#496](https://github.com/cup-audio/cup/issues/496); the presentation rules are described in [rendering the narration document](../architecture/conversion.md#rendering-the-narration-document). These decisions were recorded from code comments on 2026-11-23.

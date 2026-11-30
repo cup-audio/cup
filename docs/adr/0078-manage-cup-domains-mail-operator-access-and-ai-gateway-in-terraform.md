@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Manage Cup's domains, mail, operator access and AI Gateway in Terraform
 
 `terraform/production` holds Cup's Cloudflare resources and the Google Play uploader. The Cloudflare resources were adopted in [#188](https://github.com/cup-audio/cup/pull/188), which also dropped the Resend provider; mail forwarding grew in [#428](https://github.com/cup-audio/cup/pull/428) (support@), [#453](https://github.com/cup-audio/cup/pull/453) (github@) and [#507](https://github.com/cup-audio/cup/pull/507) (gcp@ and admin@, CUP-35); the Cloud Identity domain verification came with CUP-35; the uploader came with Android test builds through Google Play's internal testing track ([#449](https://github.com/cup-audio/cup/pull/449), CUP-80, [ADR 0033](0033-ship-android-test-builds-from-the-operators-mac-to-google-plays-internal-testing-track.md)). These decisions were recorded from code comments on 2026-11-23.

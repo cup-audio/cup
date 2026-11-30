@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Save listening positions on the device or server and in the cached audiobook
 
 Playback saves the listening position every few seconds. Listeners without an account have no server-side position, the Android app's native player saves positions itself, and an audiobook opened again before its refetch returns must still load at the latest position. The commit "feat(playback)!: prepare articles before progressive speech synthesis" introduced device-local positions, [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) the cache handling of saves, and [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (issue [cup-audio/cup#392](https://github.com/cup-audio/cup/issues/392), CUP-41, CUP-71) the native player's positions. These decisions were recorded from code comments on 2026-11-23.

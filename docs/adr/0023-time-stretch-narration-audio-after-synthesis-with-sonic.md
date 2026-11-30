@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Time-stretch narration audio after synthesis with Sonic
 
 Listeners found Cup's narration a little slow: every audiobook was narrated at the natural pace of Gemini 3.8 Flash-Lite TTS for the voice Charon, and nothing sped it up. The map [cup-audio/cup#263](https://github.com/cup-audio/cup/issues/263) decided how to narrate faster in [#264](https://github.com/cup-audio/cup/issues/264), [#266](https://github.com/cup-audio/cup/issues/266) and [#273](https://github.com/cup-audio/cup/issues/273), the spec [#275](https://github.com/cup-audio/cup/issues/275) described it, and [#276](https://github.com/cup-audio/cup/issues/276) and [#277](https://github.com/cup-audio/cup/issues/277) implemented it.

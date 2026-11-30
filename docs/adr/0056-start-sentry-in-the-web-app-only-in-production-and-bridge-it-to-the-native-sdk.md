@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Start Sentry in the web app only in production and bridge it to the native SDK
 
 [ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md) chose Sentry's own SDKs, and [ADR 0031](0031-capture-native-crashes-in-the-shells-without-consent-keeping-no-installation-id-on-the-device.md) native crash capture in the shells with a "Send crash reports" switch. The web app runs in a browser and inside both shells, where the Capacitor SDK starts the browser SDK next to a native SDK, so how and when Sentry starts in the web app needed rules of its own. [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (issue [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403)) implemented them, and [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211) (CUP-60) added the debug shell's test origin. These decisions were recorded from code comments on 2026-11-23.

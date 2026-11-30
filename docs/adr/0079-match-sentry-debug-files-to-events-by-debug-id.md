@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Match Sentry debug files to events by debug ID
 
 Production errors are symbolicated from source maps and native debug files ([ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md), [ADR 0031](0031-capture-native-crashes-in-the-shells-without-consent-keeping-no-installation-id-on-the-device.md)). The tooling in `tooling/source-maps` came with Sentry reporting ([#422](https://github.com/cup-audio/cup/pull/422), issue [#403](https://github.com/cup-audio/cup/issues/403)) and was extended for Android builds shipped through Google Play ([#449](https://github.com/cup-audio/cup/pull/449), CUP-80). These decisions were recorded from code comments on 2026-11-23.

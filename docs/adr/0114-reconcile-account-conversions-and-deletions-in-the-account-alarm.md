@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Reconcile account conversions and conversion deletions in the account alarm
 
 The [account Durable Object](../../libs/accounts/src/durable-object/account-durable-object.ts) starts preparation and synthesis Workflows, writes to R2 through artifact writers, and deletes conversions ([ADR 0015](0015-fence-conversion-deletion-with-a-durable-marker-on-the-account-conversion-row.md)). Any of these can stop partway when the object is evicted, a Workflow or R2 call fails, or two requests interleave. The account therefore persists intent first and lets its alarm finish the work. The rules were introduced with the account lifecycle and the preparation Workflow, whole-document synthesis ([ADR 0008](0008-synthesize-the-whole-narration-document.md)), conversion deletion in [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138), the faster deletion response in [cup-audio/cup#166](https://github.com/cup-audio/cup/pull/166) (CUP-48), Sentry reporting in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422), and Workflow termination warnings in [cup-audio/cup#490](https://github.com/cup-audio/cup/pull/490). They were recorded from code comments on 2026-11-23. [Conversion](../architecture/conversion.md) and [conversion deletion](../architecture/conversion-deletion.md) describe the flows.

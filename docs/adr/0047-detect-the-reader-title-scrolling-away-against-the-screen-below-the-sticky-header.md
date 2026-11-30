@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Detect the reader title scrolling away against the screen below the sticky header
 
 The detail view's top bar reacts when the audiobook's title scrolls away under it. The document scrolls rather than the shell's `<main>`, the header is sticky, and a large cover on a short screen can push the title below the visible part of the page before the listener scrolls at all. [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) introduced the title observer, and the commit "fix(web-app): scroll the document instead of the shell's `<main>`" moved its root to the document. These decisions were recorded from code comments on 2026-11-23.

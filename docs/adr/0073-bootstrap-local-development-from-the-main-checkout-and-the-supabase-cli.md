@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Bootstrap local development from the main checkout and the Supabase CLI
 
 A checkout needs ignored files (credentials, the optional Android upload keystore) and local services before it can build, test or run Cup. Worktree bootstrapping came with the commit "build: bootstrap fresh worktrees during install" and was extended for the upload keystore in [#449](https://github.com/cup-audio/cup/pull/449) (CUP-80); local Supabase came with "chore(auth): configure Supabase, Resend, and local authentication" and the test account and Tailscale access with [#74](https://github.com/cup-audio/cup/pull/74) ([ADR 0012](0012-offer-a-local-test-account-instead-of-google-in-development.md)); the Sentry token rule came with [#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

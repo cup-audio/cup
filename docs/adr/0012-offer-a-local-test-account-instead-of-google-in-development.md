@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Offer a local test account instead of Google in development
 
 Testing the web app on a phone used to need Google sign-in against the local Supabase stack. On 2026-10-27 that meant serving the stack over Tailscale and adding the tailnet callback URL to the Google web OAuth client by hand, a Google Cloud Console step for every developer machine and hostname. The user decided that local development should need no Google Cloud step at all, and chose a local-only sign-in that skips Google. This was decided in a Claude Code session on 2026-10-27 and implemented in [cup-audio/cup#74](https://github.com/cup-audio/cup/pull/74), which also added `pnpm dev:services --tailnet`.

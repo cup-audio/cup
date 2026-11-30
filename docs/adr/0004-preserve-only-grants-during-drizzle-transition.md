@@ -1,12 +1,8 @@
----
-status: accepted
----
-
 # Preserve only grants during the Drizzle transition
 
 On 2026-10-02, preserve production conversion grants while discarding their existing conversions during the transition from handwritten SQLite migrations to Drizzle. Restore each grant's full configured allowance. Preserve grant IDs, credential verifiers, session signing keys, expiry, revocation, labels, and provisioning inventory so existing trial links and sessions continue under their existing rules.
 
-This supersedes only [ADR 0003](0003-charge-for-accessible-generated-narration.md)'s requirement to preserve historical audiobook access and free replay across this migration. Its duration-accounting policy remains in force for conversions created after the transition. The explicit choice to retain only grants avoids carrying historical conversion and usage data into the new baseline.
+Historical audiobook access and free replay, which duration accounting had preserved until then, were set aside for this migration only; [ADR 0003](0003-charge-for-accessible-generated-narration.md)'s duration accounting applies to conversions created after the transition. The explicit choice to retain only grants avoids carrying historical conversion and usage data into the new baseline.
 
 ## Consequences
 

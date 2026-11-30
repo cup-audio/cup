@@ -8,7 +8,7 @@ Research date: 2026-10-27, for [issue #59](https://github.com/cup-audio/cup/issu
 
 ## Question
 
-Can Cup's independently encoded segment MP3s be concatenated byte for byte into one narration track whose duration and seeking are accurate in Safari, Chrome, and Firefox? Specifically: do stored segments carry Xing/Info or LAME tag frames, does the bit reservoir make a segment depend on bytes outside it, what gap does encoder delay and padding add at each join, do the per-segment [`analyzeMp3`](https://github.com/cup-audio/cup/blob/0fb4e71d/libs/audiobook-production/src/audio-format.ts) durations still give exact start offsets, and do browsers derive duration and seek positions accurately enough (the 250 ms tolerance of [ADR 0001](../adr/0001-use-a-canonical-synchronized-audiobook.md)) without an Info header for the whole track?
+Can Cup's independently encoded segment MP3s be concatenated byte for byte into one narration track whose duration and seeking are accurate in Safari, Chrome, and Firefox? Specifically: do stored segments carry Xing/Info or LAME tag frames, does the bit reservoir make a segment depend on bytes outside it, what gap does encoder delay and padding add at each join, do the per-segment [`analyzeMp3`](https://github.com/cup-audio/cup/blob/0fb4e71d/libs/audiobook-production/src/audio-format.ts) durations still give exact start offsets, and do browsers derive duration and seek positions accurately enough (the 250 ms tolerance of [ADR 0001](https://github.com/cup-audio/cup/blob/af52bc61c352e26e1808f98ed581ee946c14b3e7/docs/adr/0001-use-a-canonical-synchronized-audiobook.md)) without an Info header for the whole track?
 
 ## Answer
 

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Replay recorded source pages in the source-material E2E suite
 
 The source-material E2E suite runs source preparation in a browser against real publisher pages. It replays locally hosted recordings since commit `1620b0fc`, runs in Docker Playwright since commit `ec2728fb`, and starts its server on an operating-system-assigned port since [cup-audio/cup#3](https://github.com/cup-audio/cup/pull/3). Unrecorded requests were listed for pages with randomly sampled requests in [cup-audio/cup#142](https://github.com/cup-audio/cup/pull/142). These decisions were recorded from code comments on 2026-11-23.

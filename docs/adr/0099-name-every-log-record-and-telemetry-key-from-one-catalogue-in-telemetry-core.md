@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Name every log record and telemetry key from one catalogue in telemetry.core
 
 The operator finds failures and outcomes in Sentry by saved queries and alerts on log event names and attribute keys, so those names must be stable and their meaning written down in one place. [`@cup/telemetry.core`](../../libs/telemetry.core/src/) holds the catalogue for every runtime. It was decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions, and the meaning of each event and key below, were recorded from code comments on 2026-11-23.

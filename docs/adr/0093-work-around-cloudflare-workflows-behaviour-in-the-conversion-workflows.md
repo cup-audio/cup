@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Work around Cloudflare Workflows behaviour in the conversion workflows
 
 The [create-audiobook-from-URL workflow library](../../libs/create-audiobook-from-url-workflow/) runs preparation and segment synthesis as Cloudflare Workflows. The engine stores each step's result under the step's name, replays recorded steps after a restart, retries failed steps, and rebuilds a failed step's error. Sentry reporting arrived in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (for [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403)); the cover image steps in [cup-audio/cup#5](https://github.com/cup-audio/cup/pull/5); whole-document synthesis in commit `1e83af24` ([ADR 0008](0008-synthesize-the-whole-narration-document.md)). These decisions were recorded from code comments on 2026-11-23.

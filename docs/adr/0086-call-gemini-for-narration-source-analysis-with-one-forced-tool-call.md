@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Call Gemini for narration source analysis with one forced tool call and no sampling parameters
 
 Narration content selection uses Gemini through AI Gateway ([ADR 0002](0002-use-gemini-for-narration-content-selection.md)); narration language detection joined it in [cup-audio/cup#220](https://github.com/cup-audio/cup/pull/220). Commit `ea072876` stopped sending `temperature` to Gemini. These decisions were recorded from code comments on 2026-11-23.

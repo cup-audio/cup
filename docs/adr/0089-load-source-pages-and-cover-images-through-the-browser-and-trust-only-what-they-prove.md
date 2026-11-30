@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Load source pages and cover images through the browser, and trust only what they prove
 
 [CUP-103](https://linear.app/cup-audio/issue/CUP-103/give-tracks-a-title-when-the-article-has-no-title-heading) refines the visible headline (2026-11-23): the browser marks every `<h1>` that renders visibly, and source preparation skips [site headings](../GLOSSARY.md#site-heading), such as a blog's name at the top of every page, before taking the first as the visible headline. Without one, the source title comes from the page metadata title before the document title, with the site name removed ([source preparation](../architecture/conversion.md)).

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Share API contracts with typed Hono RPC clients that import only their types
 
 The listener and operator APIs are defined once as zod contracts and Hono routes ([API definitions](../architecture/README.md#api-definitions)), and their clients are typed from them. The clients run in the browser, the shells and the operator CLI, so they must not bundle the contracts' runtime, and every unsuccessful response, including a proxy's, must reach callers as one typed error. [cup-audio/cup#15](https://github.com/cup-audio/cup/pull/15) shared the RPC response handling across both clients, and [cup-audio/cup#38](https://github.com/cup-audio/cup/pull/38) typed the API error codes and snapshotted the OpenAPI documents. Later contract details came with [cup-audio/cup#20](https://github.com/cup-audio/cup/pull/20), [cup-audio/cup#35](https://github.com/cup-audio/cup/pull/35), [cup-audio/cup#51](https://github.com/cup-audio/cup/pull/51), [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101), [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138) and [cup-audio/cup#488](https://github.com/cup-audio/cup/pull/488). [ADR 0010](0010-tolerate-unknown-keys-at-the-listener-api.md) records which schemas tolerate unknown keys. These decisions were recorded from code comments on 2026-11-23.

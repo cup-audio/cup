@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Tolerate unknown keys at the listener API, stay strict elsewhere
 
 API contracts are zod schemas in the [listener contracts](../../libs/listener-api.routes/src/contracts.ts) and [operator contracts](../../libs/operator-api.routes/src/contracts.ts) (see [API definitions](../architecture/README.md#api-definitions)). Most of their objects call `.strict()`, which rejects unknown keys, and they used it for requests and responses alike. The operator contracts also copied account shapes by hand instead of importing them from `@cup/accounts/contracts`. The [server composition](../../libs/api-server/src/api-server.ts) parsed some of its own responses with these schemas before sending them. When a schema had drifted from the data, the handler threw and `app.onError` answered with a generic `operational-error` 500, which until 6bd8708 it did not log.

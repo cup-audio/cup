@@ -1,10 +1,6 @@
----
-status: accepted
----
-
 # Reserve 70 milliseconds of audio per narration-text character
 
-[ADR 0003](0003-charge-for-accessible-generated-narration.md) estimated duration reservations at 80 milliseconds of audio per narration-text character, with a one-second minimum. Narration becomes 5% faster: each audio segment is time-stretched by ×1.05 after synthesis ([spec #275](https://github.com/cup-audio/cup/issues/275)). At that pace running text measures about 62 milliseconds per character ([#266](https://github.com/cup-audio/cup/issues/266)), so 80 milliseconds over-reserves by about 28%. Conversions near the end of a duration allowance are then refused as insufficient duration although their audio would fit, and the required duration shown with that refusal is inflated. The map [cup-audio/cup#263](https://github.com/cup-audio/cup/issues/263) decided the new rate in [#267](https://github.com/cup-audio/cup/issues/267), and [#278](https://github.com/cup-audio/cup/issues/278) implemented it.
+Until this decision, duration reservations ([ADR 0003](0003-charge-for-accessible-generated-narration.md)) were estimated at 80 milliseconds of audio per narration-text character, with a one-second minimum. Narration becomes 5% faster: each audio segment is time-stretched by ×1.05 after synthesis ([spec #275](https://github.com/cup-audio/cup/issues/275)). At that pace running text measures about 62 milliseconds per character ([#266](https://github.com/cup-audio/cup/issues/266)), so 80 milliseconds over-reserves by about 28%. Conversions near the end of a duration allowance are then refused as insufficient duration although their audio would fit, and the required duration shown with that refusal is inflated. The map [cup-audio/cup#263](https://github.com/cup-audio/cup/issues/263) decided the new rate in [#267](https://github.com/cup-audio/cup/issues/267), and [#278](https://github.com/cup-audio/cup/issues/278) implemented it.
 
 ## Decision
 
@@ -12,7 +8,7 @@ status: accepted
 - **One formula for every speech configuration and narration language.** The estimate does not follow the conversion's speech policy. Conversions prepared under the earlier policy keep today's pace, about 65–70 milliseconds per character on running text, which 70 milliseconds roughly covers, and they finish over time. English and German measured within 2% of each other, and no other language has been measured.
 - **New reservations only.** Existing reservation rows keep the estimate stored with them, so the change needs no data migration. A segment reserved again after a release is a new reservation and uses the new rate.
 
-This partially supersedes ADR 0003's 80-millisecond rate only. Reserving before synthesis, settling against generated audio duration as the charging authority, and capping overruns at the remaining allowance stand.
+This replaces the 80-millisecond rate only. Reserving before synthesis, settling against generated audio duration as the charging authority, and capping overruns at the remaining allowance stay as [ADR 0003](0003-charge-for-accessible-generated-narration.md) describes them.
 
 ## Considered options
 

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep the listener's place across dialogs, Google's return and Back
 
 Several screens open over Recents, and some steps leave the app for Google and come back to whatever URL the browser shows. Back has to return the listener to where they were, including Recents' scroll position, and a step that leaves for Google must find its dialog again. [cup-audio/cup#116](https://github.com/cup-audio/cup/pull/116) moved the account settings into a dialog and added the account recovery page, [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) redesigned Recents, the detail view and the home redirect, and [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) set Back's behaviour and the dialog's initial focus. These decisions were recorded from code comments on 2026-11-23.
