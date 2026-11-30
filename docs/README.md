@@ -28,6 +28,9 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Coding standards](../CODING_STANDARDS.md)                                           | Judgement calls that reviews enforce                                                                                   |
 | [Local development](local-development.md)                                            | Run the web application against local services, also from a phone over Tailscale                                       |
 | [Web application](../apps/web-app/README.md)                                         | Develop, build, and manually verify the shared UI; run component tests                                                 |
+| [Web app screen rules](../apps/web-app/docs/screens.md)                              | Accessibility, design and browser rules the screens and the sheet follow                                               |
+| [Web app navigation and data rules](../apps/web-app/docs/navigation-and-data.md)     | Router and history, conversion starts, failures, conversion deletion order, and the account session                    |
+| [Web player rules](../apps/web-app/docs/player.md)                                   | Media element behaviour the web player relies on, and the player host's details                                        |
 | [Worker development and integration tests](../apps/cloudflare-worker/AGENTS.md)      | Run the Worker locally and test it without external services                                                           |
 | [Application E2E tests](../qa/e2e/README.md)                                         | Run the complete local conversion path and update screenshots                                                          |
 | [Mobile E2E tests](../qa/mobile-e2e/README.md)                                       | Run the debug Android and iOS shells on their own emulator and simulator against a local test Worker                   |
