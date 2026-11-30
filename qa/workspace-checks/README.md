@@ -10,6 +10,8 @@ The [package export test](test/package-exports.test.ts) lists the workspace proj
 - An entry in `cup.subpathExportExceptions` that no production subpath export needs fails the check, so stale exceptions do not accumulate.
 - A `.` export whose file re-exports other files of the package must be `src/index.ts`.
 
+The check reads a conditional export target only through its `default` condition; extend the supported shape when a package needs another.
+
 Packages in `tooling/` and `qa/` hold no production code, so the check accepts any of their subpath exports. The [system overview](../../docs/architecture/README.md#responsibilities-and-code-boundaries) explains why the rule exists.
 
 ## Sentry SDK family check
@@ -21,3 +23,14 @@ Sentry's server SDK (`@sentry/cloudflare`) and its client SDK (`@sentry/capacito
 - No package depends on both families. A Sentry package belongs to the family of its SDK, or of its catalog (`catalog:sentry-server` or `catalog:sentry-client`) for a shared package such as `@sentry/core`. `@sentry/cli`, a build tool, belongs to neither.
 
 The check reads declared dependencies, not import statements: pnpm's strict layout lets a package import only what it declares.
+
+Each family upgrades as a whole: `@sentry/cloudflare` depends on exactly its own `@sentry/core` version, and `@sentry/capacitor` pins its `@sentry/browser` and `@sentry/core` and peers on exactly one `@sentry/react`, so the client family moves only with a `@sentry/capacitor` release.
+
+## Workspace configuration
+
+[`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) holds the rest of the repository-wide rules:
+
+- `allowBuilds` keeps install scripts off unless a package needs one. `@sentry/capacitor`'s only checks that the sibling SDK versions match, which the `sentry-client` catalog pins; `@sentry/cli`'s downloads its binary only when the optional platform package is missing. The mobile E2E suite installs its Appium drivers on its first run, never at install time, and WebdriverIO's desktop browser drivers (edgedriver, geckodriver) are never used.
+- A `.patricktree-stack` project joins the workspace only when this repository uses it.
+- `eslint-plugin-react-you-might-not-need-an-effect` declares eslint as a peer dependency, which oxlint does not need, so a package extension makes it optional.
+- `vitest-evals` requires Vitest 5, so the catalog keeps Vitest and its coverage provider on it.

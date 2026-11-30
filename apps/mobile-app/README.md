@@ -105,7 +105,7 @@ It generates a random password, stores it in the macOS Keychain as the generic-p
 
 Right after creating the key, store the keystore file and its password as one entry in your password manager; `security find-generic-password -s cup-android-upload-key -a "$(id -un)" -w` prints the password. Losing both means asking Google for an [upload key reset](../../docs/production-configuration.md#upload-key-reset).
 
-Git ignores the keystore (`*.jks` in `android/.gitignore`). In a linked worktree, `pnpm install` copies it from the main checkout when the main checkout has one and the worktree doesn't, as it does for `.env.local`; the Keychain item is shared by every checkout on the Mac.
+Git ignores the keystore (`*.jks` in `android/.gitignore`). In a linked worktree, `pnpm install` copies it from the main checkout when the main checkout has one and the worktree doesn't, as it does for `.env.local`; the Keychain item is shared by every checkout on the Mac. [Env setup](../../tooling/env-setup/src/cli.ts) names the keystore path again for that copy, so a change to `KEYSTORE_PATH` in [`upload-key.mts`](scripts/release/upload-key.mts) changes it there too.
 
 ### Build a release
 

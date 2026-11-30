@@ -14,6 +14,8 @@ Consult current official Cloudflare documentation before making decisions that d
 
 Narration selection and speech synthesis use Google AI Studio through AI Gateway. Keep the Wrangler `AI` binding: speech synthesis uses `env.AI.gateway(...).run(...)` to access AI Gateway, even though the application does not use Workers AI models. See [AI Gateway Worker bindings](https://developers.cloudflare.com/ai-gateway/usage/worker-binding-methods/).
 
+The root development dependency `cf` is Cloudflare's command-line tool for inspecting Cloudflare resources; nothing imports it, so [Knip](../../knip.ts) ignores it.
+
 ## Provider rate limits
 
 AI Gateway authenticates to Google with a Google AI Studio key stored in the gateway, so the limits of that key’s Google project apply. Google counts them per project, across every Cup user, as requests per minute, input tokens per minute, and requests per day, plus a spend limit per rolling 10 minutes on paid tiers. Terraform declares the gateway with a spend limit of 30 USD per rolling 30 days and a rate limit set ten times above Google's, so the rate limit never applies before Google's does; see the [Terraform guide](../../terraform/README.md#cloudflare).

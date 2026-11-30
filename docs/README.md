@@ -31,6 +31,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Web app screen rules](../apps/web-app/docs/screens.md)                              | Accessibility, design and browser rules the screens and the sheet follow                                               |
 | [Web app navigation and data rules](../apps/web-app/docs/navigation-and-data.md)     | Router and history, conversion starts, failures, conversion deletion order, and the account session                    |
 | [Web player rules](../apps/web-app/docs/player.md)                                   | Media element behaviour the web player relies on, and the player host's details                                        |
+| [UI gallery](../apps/web-app/ui-gallery/README.md)                                   | Keep gallery stories and component tests deterministic in Chromium and WebKit                                          |
 | [Worker development and integration tests](../apps/cloudflare-worker/AGENTS.md)      | Run the Worker locally and test it without external services                                                           |
 | [Application E2E tests](../qa/e2e/README.md)                                         | Run the complete local conversion path and update screenshots                                                          |
 | [Mobile E2E tests](../qa/mobile-e2e/README.md)                                       | Run the debug Android and iOS shells on their own emulator and simulator against a local test Worker                   |
@@ -63,6 +64,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Toolchain key](../tooling/toolchain-key/README.md)                                  | Write the host toolchain versions an E2E suite runs on, for its cached Turbo task to hash                              |
 | [Brand assets](../tooling/brand-assets/README.md)                                    | Maintain generated application branding                                                                                |
 | [Source maps](../tooling/source-maps/README.md)                                      | Inject Sentry debug IDs into a build and move its source maps out of what is served                                    |
+| [oxlint configuration](../tooling/config-oxlint/README.md)                           | Extend the repository's lint configuration and import restrictions from a package                                      |
 | [Workspace checks](../qa/workspace-checks/README.md)                                 | Tests for invariants across all packages, such as the package export check                                             |
 | [Loading state recorder](../qa/loading-state-recorder/README.md)                     | Fail a Playwright test on a loading flash, however briefly it shows                                                    |
 | [Fidelity check](../qa/fidelity-check/README.md)                                     | Compare a rendered screen with the design's image                                                                      |
