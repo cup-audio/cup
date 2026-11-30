@@ -72,7 +72,7 @@ All checkouts share one adb server: "All `adb` clients use port 5037 to communic
 
 ### Installing and launching the debug build
 
-The repository already documents `./gradlew assembleDebug` and the APK at `apps/mobile-app/android/app/build/outputs/apk/debug/app-debug.apk` ([mobile app README](../../apps/mobile-app/README.md#android-locally)). `adb -s <serial> install -r <apk>` reinstalls an app while keeping its data, and `-g` grants every permission in the manifest ([package manager commands][adb]). `adb shell am start -W -n audio.cup.app/.MainActivity` waits for the launch to complete ([activity manager commands][adb]). Installing before taking a snapshot would let later runs skip the install, but then the snapshot has to be rebuilt whenever the APK changes, so installing per run is simpler.
+The repository already documents `./gradlew assembleDebug` and the APK at `apps/mobile-app/android/app/build/outputs/apk/debug/app-debug.apk` ([mobile app README](../../apps/mobile-app/docs/local-development.md#android-locally)). `adb -s <serial> install -r <apk>` reinstalls an app while keeping its data, and `-g` grants every permission in the manifest ([package manager commands][adb]). `adb shell am start -W -n audio.cup.app/.MainActivity` waits for the launch to complete ([activity manager commands][adb]). Installing before taking a snapshot would let later runs skip the install, but then the snapshot has to be rebuilt whenever the APK changes, so installing per run is simpler.
 
 ### Reaching a server on the host
 
@@ -82,7 +82,7 @@ Each emulator sits behind its own virtual router. `10.0.2.2` is the "special ali
 
 Plain HTTP needs an opt-in. Cup targets API 36 (`android/variables.gradle`), and "Starting with Android 9 (API level 28), cleartext support is disabled by default"; an app opts in per domain with `<domain-config cleartextTrafficPermitted="true">` in a Network Security Configuration ([Network security configuration][android-nsc]). The implicit localhost exception that allows cleartext arrives only "From Android 17 (API level 37)" ([Localhost configuration][android-nsc]), so an API 36 build needs an explicit entry for `10.0.2.2` or `localhost` either way. `debug-overrides` covers only trust anchors ([`<debug-overrides>`][android-nsc]), so the entry belongs in a configuration that only debug builds include. Capacitor's `server.cleartext` is meant "for use with live-reload servers" and is "not intended for use in production" ([Capacitor configuration][capacitor-config]).
 
-The native requests Cup makes go through `CapacitorHttp` to the hardcoded `https://cup.audio` ([mobile app README](../../apps/mobile-app/README.md#backend-access-and-grant-sessions)). Pointing a test build at a local Worker needs an origin override, which is outside this ticket.
+The native requests Cup makes go through `CapacitorHttp` to the hardcoded `https://cup.audio` ([mobile app README](../../apps/mobile-app/docs/platform-integration.md#backend-access-and-grant-sessions)). Pointing a test build at a local Worker needs an origin override, which is outside this ticket.
 
 ## iOS simulator
 

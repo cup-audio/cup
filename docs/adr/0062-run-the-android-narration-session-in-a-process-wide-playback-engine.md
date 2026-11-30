@@ -10,5 +10,5 @@
 
 ## Consequences
 
-- The engine, the service and the native-backed player share the session's rules, so a change to one is checked against the others and the mobile E2E suite's lifecycle cases; the [mobile app guide](../../apps/mobile-app/README.md#native-playback-rules) lists those rules.
+- The engine, the service and the native-backed player share the session's rules, so a change to one is checked against the others and the mobile E2E suite's lifecycle cases; the [mobile app guide](../../apps/mobile-app/docs/playback.md#native-playback-rules) lists those rules.
 - The engine outlives every page, so it must forget a page's plugin when the next one attaches and report states to that one only.

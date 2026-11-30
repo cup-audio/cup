@@ -1,6 +1,6 @@
 # Mobile App Instructions
 
-- For native builds, device setup, or mobile backend limitations, read `README.md` in this directory.
+- For native builds, device setup, or mobile backend limitations, read `README.md` in this directory and the guides it lists under `docs/`.
 - The tracked Xcode project signs both targets, `App` and `CupShare`, with team `4GQ2V3WJW8`, the Apple Developer team that owns both bundle identifiers and publishes Cup to the App Store. Keep it: it is the project's team, not a personal assignment, although the account is an individual one.
 - A developer outside team `4GQ2V3WJW8` passes `DEVELOPMENT_TEAM=<team-id>` to `xcodebuild` for local iOS device builds instead of changing the project. Keep any other team ID, Xcode's free Personal Team especially, out of the tracked Xcode project.
 - Xcode's team selector writes `DEVELOPMENT_TEAM` into `ios/App/App.xcodeproj/project.pbxproj`; inspect the diff after configuring signing and revert any team other than `4GQ2V3WJW8` before handoff.
