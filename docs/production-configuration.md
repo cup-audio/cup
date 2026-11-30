@@ -64,7 +64,7 @@ Builds installed from Google Play carry Play's app signing certificate, not the 
 
 ## Email
 
-Deletion notices go to the Resend API at the `RESEND_BASE_URL` variable, `https://api.resend.com`, from the Resend domain described in the [Terraform guide](../terraform/README.md#resend-domain). Inspect notification outcomes with the [operator CLI](../apps/operator/README.md#list-account-deletions); provider acceptance is not proof of inbox delivery.
+Deletion notices go to the Resend API at the `RESEND_BASE_URL` variable, `https://api.resend.com`, from the Resend domain described in the [Terraform guide](../terraform/README.md#resend-domain). Inspect notification outcomes with the [operator CLI](../apps/operator-cli/README.md#list-account-deletions); provider acceptance is not proof of inbox delivery.
 
 `support@cup.audio`, the Google Play developer email, `github@cup.audio`, the contact email of the `cup-audio` GitHub organization, `gcp@cup.audio`, the developer contact email of the [Google Auth Platform](#google-auth-platform-branding), and `admin@cup.audio`, the [Cloud Identity](#cloud-identity) administrator, are received by Cloudflare Email Routing and forwarded to the operator's private address, as the [Terraform guide](../terraform/README.md#support-mail) describes. No other `cup.audio` address receives mail.
 

@@ -179,7 +179,7 @@ The operator CLI authenticates through Cloudflare Access. The Worker validates t
 
 Deletion and recovery additionally require a one-use challenge, fresh Google authentication, and request origin and content-type checks. Freshness counts only the sign-in method of the identity's own provider, so a new password sign-in confirms for the local test account, which never triggers Google token revocation; see [account deletion](account-deletion.md#confirmation-and-recovery).
 
-Sources: [operator guide](../../apps/operator/README.md), [Access verification, routing, and lifecycle handlers](../../libs/api-server/src/api-server.ts), and [development access](../../libs/api-server/src/http/operator-access.ts). Provider configuration belongs in [production configuration](../production-configuration.md) and the [Terraform guide](../../terraform/README.md).
+Sources: [operator guide](../../apps/operator-cli/README.md), [Access verification, routing, and lifecycle handlers](../../libs/api-server/src/api-server.ts), and [development access](../../libs/api-server/src/http/operator-access.ts). Provider configuration belongs in [production configuration](../production-configuration.md) and the [Terraform guide](../../terraform/README.md).
 
 ## Historical evidence and deferred work
 

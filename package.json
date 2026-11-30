@@ -38,7 +38,7 @@
     "gate:review": "node tooling/validation-gates/src/cli.ts review",
     "lint": "turbo run turbo:lint",
     "lint:fix": "turbo run turbo:lint:fix",
-    "operator": "node apps/operator/src/cli.ts",
+    "operator": "node apps/operator-cli/src/cli.ts",
     "pnpm:devPreinstall": "sh ./preinstall.sh",
     "postinstall": "sh ./postinstall.sh",
     "screenshots:update": "pnpm run test:e2e:update && pnpm --filter '@cup/web-app' test:components:update",
