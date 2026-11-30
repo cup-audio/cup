@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep each owner's duration allowance in a shared append-only ledger
 
 Accounts and conversion grants both own a duration allowance of generated audio, reserve it for a narration document, and charge each segment's encoded duration. [cup-audio/cup#17](https://github.com/cup-audio/cup/pull/17) moved both owners onto one shared duration ledger in [`@cup/duration-ledger`](../../libs/duration-ledger/src/duration-ledger.ts); [cup-audio/cup#20](https://github.com/cup-audio/cup/pull/20) projected its usage into the registry, and [cup-audio/cup#488](https://github.com/cup-audio/cup/pull/488) exposed its events to the operator. These decisions were recorded from code comments on 2026-11-23. [Durable Object storage](../architecture/durable-object-storage.md) describes the tables, and [ADR 0008](0008-synthesize-the-whole-narration-document.md) the whole-document reservation.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Configure Sentry in Terraform for the free Developer plan
 
 [ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md) chose Sentry for production observability. Its organisation, projects, alerts and privacy settings are managed in `terraform/sentry`, introduced with Sentry reporting in [#422](https://github.com/cup-audio/cup/pull/422) (issue [#403](https://github.com/cup-audio/cup/issues/403)). The plan is Sentry's free Developer plan, so quotas and the provider's gaps shape the configuration. These decisions were recorded from code comments on 2026-11-23.

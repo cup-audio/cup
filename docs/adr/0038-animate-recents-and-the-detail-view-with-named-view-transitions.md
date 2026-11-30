@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Animate Recents and the detail view with named view transitions only
 
 Opening a track from Recents and going back from its detail view move the track's cover between the two screens in a View Transition that the router starts for the navigation ([web application](../architecture/web-app.md), [research](../research/recents-detail-view-transitions.md)). [cup-audio/cup#168](https://github.com/cup-audio/cup/pull/168) added the cover transition, [cup-audio/cup#170](https://github.com/cup-audio/cup/pull/170) kept the bottom bars in place without capturing the document ([research](../research/view-transition-sticky-position.md)), [cup-audio/cup#173](https://github.com/cup-audio/cup/pull/173) stopped the cover travelling far, and [cup-audio/cup#198](https://github.com/cup-audio/cup/pull/198) adjusted the navigation progress bar for WebKit. These decisions were recorded from code comments on 2026-11-23.

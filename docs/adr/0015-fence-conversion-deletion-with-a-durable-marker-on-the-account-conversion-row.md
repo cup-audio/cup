@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Fence conversion deletion with a durable marker on the account conversion row
 
 [Conversion deletion](../GLOSSARY.md#conversion-deletion) has to stop everything still running for one conversion while the rest of the account keeps working, and it must not refund spent duration. Neither Cloudflare primitive involved fences anything: a terminated workflow may still land a running step's side effects and can be restarted, and R2 has no prefix delete or prefix lock, so an in-flight conditional write can recreate an object after its prefix was swept ([cup-audio/cup#111](https://github.com/cup-audio/cup/issues/111), [research](../research/workflows-termination-r2-prefix-deletion.md)). The account [execution epoch](../GLOSSARY.md#execution-epoch) fences a whole account, not one conversion. The map [cup-audio/cup#110](https://github.com/cup-audio/cup/issues/110) decided the approach on 2026-10-28 in [cup-audio/cup#112](https://github.com/cup-audio/cup/issues/112) (fence and reservations), [cup-audio/cup#113](https://github.com/cup-audio/cup/issues/113) (lifecycle), [cup-audio/cup#122](https://github.com/cup-audio/cup/issues/122) (listener API) and [cup-audio/cup#124](https://github.com/cup-audio/cup/issues/124) (documentation); the spec is [cup-audio/cup#132](https://github.com/cup-audio/cup/issues/132). [cup-audio/cup#133](https://github.com/cup-audio/cup/issues/133) implemented the fence, the release and the listener route, merged in [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138) (commit `b0c9ea4`).

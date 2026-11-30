@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Stand in for Resend and Sentry with local HTTP stubs
 
 Tests must exercise deletion notices and error reporting without sending real email or real events. The Resend stub and its opt-in live contract test came with [#37](https://github.com/cup-audio/cup/pull/37); the Sentry stub and the telemetry request guard came with Sentry reporting in [#422](https://github.com/cup-audio/cup/pull/422) (issue [#403](https://github.com/cup-audio/cup/issues/403)). These decisions were recorded from code comments on 2026-11-23.

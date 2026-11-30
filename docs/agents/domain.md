@@ -8,12 +8,12 @@ Cup keeps an LLM-maintained wiki in `docs/`: agents write and maintain the pages
 | ------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | Vocabulary    | [`GLOSSARY.md`](../GLOSSARY.md)                                                                 | Definitions: what each term means                    |
 | Current state | [`architecture/`](../architecture/README.md) and the guides listed in the [index](../README.md) | The present: what the checkout does now              |
-| Decisions     | [`adr/`](../adr/README.md)                                                                      | History: what was decided, when, where and why       |
+| Decisions     | [`adr/`](../adr/README.md)                                                                      | Why: the reasons behind what the code does now       |
 | Evidence      | [`research/`](../research/README.md)                                                            | History: what was found, when and from which sources |
 
-The code is the source of truth for behaviour. Current-state pages are the only layer that needs upkeep, so keep it small: cover only what no single file shows (how components relate, invariants, flows across components, data ownership) and link to the code for the rest. A section past about 300 words or a page past about 1,500 is a compaction signal. When a rule can be enforced by a lint rule, an import boundary, a contract snapshot or a test, enforce it there and let the page name the check instead of restating the rule; prose keeps the rationale and the flows no check expresses.
+The code is the source of truth for behaviour. Current-state pages need the most upkeep, so keep them small: cover only what no single file shows (how components relate, invariants, flows across components, data ownership) and link to the code for the rest. A section past about 300 words or a page past about 1,500 is a compaction signal. When a rule can be enforced by a lint rule, an import boundary, a contract snapshot or a test, enforce it there and let the page name the check instead of restating the rule; prose keeps the rationale and the flows no check expresses.
 
-Decision and evidence pages are history, which cannot go stale: each claim carries its date and its source (issue, PR, commit or URL), claims about code cite a commit, and a changed conclusion gets a new dated note or a superseding ADR, never a rewrite.
+Decision and evidence pages carry the date and source (issue, PR, commit or URL) of each claim, and claims about code cite a commit. Evidence pages are history, which cannot go stale: a changed conclusion gets a new dated note, never a rewrite. Decision pages are not history: each holds a decision the code follows today, so an ADR the code has moved on from is replaced, not kept.
 
 The [index](../README.md) lists every page, directly or through the `README.md` of its directory, with a one-line summary. Git history is the wiki's log: each wiki change rides in the commit of the change it describes, and there is no log file.
 
@@ -23,7 +23,7 @@ Read the [glossary](../GLOSSARY.md), then the [index](../README.md), then the ar
 
 For Cloudflare runtime, configuration and design decisions, follow the [Cloudflare documentation guidance](cloudflare.md).
 
-When your change contradicts an accepted ADR, say so before going ahead.
+When your change contradicts an ADR, say so before going ahead.
 
 ## Update with the implementation
 
@@ -31,11 +31,11 @@ Update affected pages and diagrams in the same change as the code whenever it mo
 
 Document responsibilities, relationships, invariants and flows that span components, and link to route contracts, schemas and configuration instead of copying them. Before adding a sentence, check whether it states a guarantee or restates code: identifiers, constants, field lists, which module does what, and test mechanics belong in code or package guides. Code carries no comments ([ADR 0037](../adr/0037-ban-code-comments-and-ratchet-the-ones-left.md)): a reason the code cannot show goes into an ADR, a package guide, or the page it belongs on. Extend the existing page before adding a second explanation of the same subject, and split a paragraph into a list or subsections once it covers several separate rules. Capture useful implementation discussions in the relevant page.
 
-Label plans, unknowns, implementation gaps and manual prerequisites as such: an accepted ADR or a glossary entry does not prove implementation, and repository configuration does not prove deployment or provider behaviour. Record evidence and a verification date for each externally verified fact, without secrets.
+Label plans, unknowns, implementation gaps and manual prerequisites as such: an ADR or a glossary entry does not prove implementation, and repository configuration does not prove deployment or provider behaviour. Record evidence and a verification date for each externally verified fact, without secrets.
 
 ## Record decisions and evidence
 
-Write an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off (the `domain-modeling` skill's test). Each ADR names the issue where it was decided and the change that implemented it. For a reversal, write a new numbered ADR that links the old one, and set the old one's status to `superseded by NNNN` with a link to the replacement while keeping its rationale.
+Write an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off (the `domain-modeling` skill's test). Each ADR names the issue where it was decided and the change that implemented it. When the code moves on from an ADR, write a new numbered ADR for the decision the code now follows, name the dropped approach and why it was dropped in its Considered options, delete the old ADR (Git keeps it), and repoint every link to it. When only part of an ADR stops holding, rewrite it to the part that still does and move the dropped part into the Considered options of the ADR that replaced it. ADRs carry no status field. Delete an ADR that no longer passes the test.
 
 A research page keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, record contradictions you cannot resolve, and add it to the [research index](../research/README.md). Intake is done when the investigation is indexed and its implications are reflected in the affected pages or recorded as unresolved. When its conclusion stops guiding the project, add a dated note linking what replaced it.
 
@@ -60,7 +60,7 @@ A health review runs on request, and on a schedule where one is set up; the docs
 - restated code and near-duplicate explanations across pages;
 - missing relationships or cross-component flows;
 - orphan pages, missing index entries, and concepts mentioned without a page;
-- decisions without an implementation, and research whose conclusions no longer match the code;
+- decisions without an implementation, ADRs the code has moved on from, and research whose conclusions no longer match the code;
 - current-state pages over their size budget.
 
 Verify external facts with provider evidence or keep them as explicit unknowns. Report the findings as one issue on the [tracker](issue-tracker.md), each with page and source references, confirmed mismatches apart from open questions, and what you did not cover; fixes follow as their own changes.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Use Gemini Flash through AI Gateway for narration content selection
 
 On 2026-09-08, choose `gemini-3.8-flash` through Cloudflare AI Gateway and its stored Google AI Studio credential for production narration content selection. It preserved the expected narration text in every tested case and completed substantially faster than the previous Qwen configuration. Keep the existing selection contract: the model returns source element IDs, and application code reconstructs narration source material from the original elements, preserving wording and structure.

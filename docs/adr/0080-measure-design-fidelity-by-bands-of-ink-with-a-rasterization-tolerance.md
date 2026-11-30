@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Measure design fidelity by bands of ink with a rasterization tolerance
 
 The [fidelity check](../../qa/fidelity-check/src/fidelity-check.ts) compares a rendered screen with the design's image, introduced in [#175](https://github.com/cup-audio/cup/pull/175). A design tool and a browser never rasterize identically, so a pixel-exact comparison would always fail. These decisions were recorded from code comments on 2026-11-23.

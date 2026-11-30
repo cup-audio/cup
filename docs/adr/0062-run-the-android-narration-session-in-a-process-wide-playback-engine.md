@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run the Android narration session in a process-wide playback engine
 
 [ADR 0029](0029-play-the-narration-track-in-the-android-app-with-a-native-media3-exoplayer.md) made a native Media3 ExoPlayer the narration track's engine on Android, held in a `MediaSessionService` and driven by the page through the player port. Building it raised a set of smaller decisions about how the engine, its service and its media session behave around Android's and Media3's own rules: who owns the player, when a session ends without the page, how paused URLs expire, which state changes the page hears about, and how the notification's buttons map onto session commands. They were implemented with the native Android media player in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (spec [#392](https://github.com/cup-audio/cup/issues/392), Linear CUP-41), and the unreported load in [cup-audio/cup#464](https://github.com/cup-audio/cup/pull/464). These decisions were recorded from code comments on 2026-11-23.

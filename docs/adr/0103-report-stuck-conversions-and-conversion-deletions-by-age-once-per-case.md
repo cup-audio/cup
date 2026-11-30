@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Report stuck conversions and conversion deletions by age, once per case
 
 A conversion can hang without anything failing: a Workflow that never finishes, a segment that keeps its reservation, a conversion deletion that silently waits. No error is thrown, so nothing reaches Sentry unless an owner looks for it. The owners' alarms therefore run stuck checks ([stuck check loop](../../libs/telemetry.cloudflare/src/stuck-check.ts)). They were decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

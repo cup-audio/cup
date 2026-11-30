@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Configure lint, format and Knip around their tools' limits
 
 oxlint, oxfmt, markdownlint and Knip each have limits that shape the repository's configuration. These settings came with release 1.0.0 (the root oxlint config, Knip's root workspace), the shared `restrictImports` helper ([#54](https://github.com/cup-audio/cup/pull/54)), the whole-Worker integration tests ([#35](https://github.com/cup-audio/cup/pull/35)), the OpenAPI snapshots ([#38](https://github.com/cup-audio/cup/pull/38)), the documentation wiki and the Mermaid Live redraw of the architecture diagrams. These decisions were recorded from code comments on 2026-11-23.

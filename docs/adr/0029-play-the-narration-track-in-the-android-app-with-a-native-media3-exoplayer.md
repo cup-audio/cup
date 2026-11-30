@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Play the narration track in the Android app with a native Media3 ExoPlayer
 
 > Note, 2026-11-17: the manual Pixel protocol below was not checked in. The operator ran the Pixel check once, by hand, as CUP-41's acceptance check, and every item passed ([#435](https://github.com/cup-audio/cup/issues/435#issuecomment-6943452049)); the operator then dropped the checked-in protocol. No checklist lives in the repository, so the rerun trigger in Consequences (the plugin's native code, its Media3 version or the target Android version changes) names no artifact to rerun.
@@ -37,7 +33,7 @@ The web player's media session port (built in [#395](https://github.com/cup-audi
 
 ## Relationship to existing decisions
 
-This supersedes three bullets of [ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md): "One `<audio>` element and no player state machine" and "Native players removed" for Android only, and "System media controls use browser defaults" for every platform. Everything else in ADR 0011 stands. [ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md) and [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) stay as they are; the validation guides record the current gate steps.
+Before this, the Android app played through the web player's `<audio>` element in its WebView, and system media controls used browser defaults; [ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md) now covers browsers and the iOS app only. [ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md) and [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) stay as they are; the validation guides record the current gate steps.
 
 ## Consequences
 

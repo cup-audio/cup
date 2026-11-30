@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Test the mobile apps with Appium through WebdriverIO on host-owned emulators and simulators
 
 What the Android and iOS shells add to the shared web app (share intake, the Android back button, native sign-in, session storage, native networking through `CapacitorHttp`) was checked only by hand, and the shells hardcoded `https://cup.audio`, so no build could reach a local test Worker. Patrick decided between 2026-11-06 and 2026-11-09 how the shells are tested automatically: the tool and runner in [cup-audio/cup#184](https://github.com/cup-audio/cup/issues/184), how a test build reaches the test Worker in [cup-audio/cup#182](https://github.com/cup-audio/cup/issues/182), and sign-in in [cup-audio/cup#183](https://github.com/cup-audio/cup/issues/183), collected in the spec [cup-audio/cup#199](https://github.com/cup-audio/cup/issues/199). The Android launch test of [cup-audio/cup#200](https://github.com/cup-audio/cup/issues/200) implemented the first slice.

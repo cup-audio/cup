@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Settle account session work by session scope and app state in the account session machine
 
 [ADR 0009](0009-use-xstate-for-client-lifecycle-state-machines.md) moved the web app's account auth lifecycle into an XState machine so that the code that starts an async step decides whether its result is still current. The machine and its facade grew rules around that: which reads still count after sign-in, sign-out or an account switch, how sign-out orders its effects, how token refresh runs on the web and in the app shells, and how routes wait for auth. [cup-audio/cup#19](https://github.com/cup-audio/cup/pull/19) introduced the machine and its session scopes, [cup-audio/cup#256](https://github.com/cup-audio/cup/pull/256) (CUP-44) added app-state-driven refresh and the "choose account next" marker, [cup-audio/cup#457](https://github.com/cup-audio/cup/pull/457) moved the machine to the XState v6 beta, and [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) and [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) made routes depend on it. The [authentication architecture](../architecture/authentication.md#client-session-lifecycle) describes the resulting lifecycle. These decisions were recorded from code comments on 2026-11-23.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Toast API failures unless the screen shows them in place
 
 The web app reaches the listener API through TanStack Query and one request function. Every failure needs one place to be reported, a polling query must not flood the listener with notices, and a refetch can find that what a screen shows was deleted elsewhere. [cup-audio/cup#11](https://github.com/cup-audio/cup/pull/11) introduced toasts and the shared error screen, [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) added the query key registry, the "not found" handling and the cache rules of [ADR 0016](0016-keep-the-query-cache-for-the-page-lifetime-and-load-screens-in-route-loaders.md), [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138) added the player's audiobook refresh, [cup-audio/cup#51](https://github.com/cup-audio/cup/pull/51) enforced `requestApi` with a lint rule, and the commit "feat(accounts): add social signup and account lifecycle" added the rate-limit countdown. These decisions were recorded from code comments on 2026-11-23.

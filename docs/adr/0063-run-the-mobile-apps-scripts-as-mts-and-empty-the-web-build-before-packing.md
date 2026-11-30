@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run the mobile app's scripts as `.mts` and empty the web build before packing
 
 `@cup/mobile-app` is a CommonJS package, because `capacitor.config.ts` is loaded as CommonJS, yet its command scripts are ES modules run by Node directly. Its scripts also feed native builds from the web app's Turbo-cached build, run Gradle for the Android app's JVM unit tests, and find the Android SDK and Java on the operator's Mac. The decisions came with the native Android media player's JVM tests in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401), `android:run` in [cup-audio/cup#269](https://github.com/cup-audio/cup/pull/269), the Android release scripts in [cup-audio/cup#449](https://github.com/cup-audio/cup/pull/449) (Linear CUP-80), and the emptied web build in [cup-audio/cup#459](https://github.com/cup-audio/cup/pull/459). These decisions were recorded from code comments on 2026-11-23.

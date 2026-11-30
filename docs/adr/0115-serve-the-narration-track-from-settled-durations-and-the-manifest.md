@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Serve the narration track from settled durations and audiobook files only through the manifest
 
 [ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md) decided to serve one narration track joined from the stored audio segments. How the listener API serves that track, the cover image and the narration source material was decided in [cup-audio/cup#73](https://github.com/cup-audio/cup/pull/73), [cup-audio/cup#5](https://github.com/cup-audio/cup/pull/5) (cover images), [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) (preparation phases), [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502) (narration source material) and [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (fault reporting). These decisions were recorded from code comments on 2026-11-23. [Playback](../architecture/playback.md) and [R2 storage](../architecture/r2-storage.md) describe the surrounding architecture.

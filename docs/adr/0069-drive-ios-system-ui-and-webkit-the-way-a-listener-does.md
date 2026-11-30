@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Drive iOS system UI and WebKit the way a listener does
 
 The iOS specs tap through Safari's Share Sheet, the `ASWebAuthenticationSession` prompt and Cup's WebView in the simulator, so Safari's and WebKit's behaviour shapes each step ([ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md): a change to Safari's Share Sheet fails the suite). The Share Sheet steps landed with the suite in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211); the sign-in prompt with [cup-audio/cup#227](https://github.com/cup-audio/cup/pull/227) ([ADR 0019](0019-sign-in-on-ios-through-supabase-oauth-in-a-system-browser-sheet.md), [CUP-60](https://linear.app/cup-audio/issue/CUP-60)); the safe area test with [cup-audio/cup#292](https://github.com/cup-audio/cup/pull/292) and [cup-audio/cup#312](https://github.com/cup-audio/cup/pull/312); the Add sheet wait with [cup-audio/cup#313](https://github.com/cup-audio/cup/issues/313); the external links test with [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502). These decisions were recorded from code comments on 2026-11-23.

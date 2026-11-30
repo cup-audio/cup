@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Narrate in a detected narration language that Cup checks against the speech model's own language list
 
 Each audiobook is read in its narration language since [cup-audio/cup#220](https://github.com/cup-audio/cup/pull/220). Narration language detection asks a model for the language of the narration source material and falls back to the language the source page declares; [cup-audio/cup#224](https://github.com/cup-audio/cup/pull/224) added the narration language preferences for German and English, decided in [cup-audio/cup#223](https://github.com/cup-audio/cup/issues/223). Gemini accepts a well-formed tag for a language Flash-Lite TTS does not list, so Cup checks speakability itself ([conversion architecture](../architecture/conversion.md)). These decisions were recorded from code comments on 2026-11-23.

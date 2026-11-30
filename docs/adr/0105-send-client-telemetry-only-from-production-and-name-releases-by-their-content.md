@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Send client telemetry only from production, and name releases by their content
 
 The web app and both Capacitor shells run one `@sentry/capacitor` with `@sentry/react` bundle ([ADR 0030](0030-observe-production-with-sentrys-own-sdks-and-turn-cloudflares-observability-off.md)), the shells with Sentry's native SDKs under [ADR 0031](0031-capture-native-crashes-in-the-shells-without-consent-keeping-no-installation-id-on-the-device.md). The same production bundle also runs in every E2E suite and in debug builds, which must send nothing. These decisions were made with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). They were recorded from code comments on 2026-11-23.

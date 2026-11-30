@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Forward client telemetry through Cup's own tunnel to allowlisted DSNs, with only the listener's country
 
 The web app and the shells' JS send their telemetry to Sentry. Sent directly, it would expose the listener's IP address to Sentry and be dropped by ad blockers that block Sentry's hosts. The Worker therefore runs a telemetry tunnel. It was decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

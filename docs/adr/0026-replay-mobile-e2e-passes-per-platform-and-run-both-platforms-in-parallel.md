@@ -1,10 +1,6 @@
----
-status: accepted
----
-
 # Replay mobile E2E passes per platform and run both platforms in parallel
 
-[ADR 0024](0024-replay-e2e-suite-passes-from-the-turbo-cache-with-a-toolchain-key.md) moved the app and source-material E2E suites into the Turbo cache but left the mobile suite running fresh, and [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) had the deploy gate run Android and iOS one after the other until five consecutive warm parallel runs passed. Those five runs passed ([#301](https://github.com/cup-audio/cup/issues/301)). The spec [#303](https://github.com/cup-audio/cup/issues/303) described the change and [#305](https://github.com/cup-audio/cup/issues/305) built it. This supersedes ADR 0020's sequential mobile platforms and extends ADR 0024 to the mobile suite.
+[ADR 0024](0024-replay-e2e-suite-passes-from-the-turbo-cache-with-a-toolchain-key.md) moved the app and source-material E2E suites into the Turbo cache but left the mobile suite running fresh, and the deploy gate of [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) ran Android and iOS one after the other until five consecutive warm parallel runs passed. Those five runs passed ([#301](https://github.com/cup-audio/cup/issues/301)). The spec [#303](https://github.com/cup-audio/cup/issues/303) described the change and [#305](https://github.com/cup-audio/cup/issues/305) built it. This extends ADR 0024 to the mobile suite.
 
 ## Decision
 

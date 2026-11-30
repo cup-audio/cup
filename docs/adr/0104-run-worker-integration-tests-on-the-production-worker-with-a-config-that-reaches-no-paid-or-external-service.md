@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run Worker integration tests on the production Worker with a config that reaches no paid or external service
 
 The Worker's integration tests must exercise what production runs, yet never incur cost, reach a provider, or depend on a developer's local configuration. [cup-audio/cup#35](https://github.com/cup-audio/cup/pull/35) made them run the whole Worker and pinned its Wrangler config; [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422), for the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403), pointed Sentry at the discard port and a Sentry stub. These decisions were recorded from code comments on 2026-11-23.

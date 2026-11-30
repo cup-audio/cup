@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Retry failed listening-position saves quietly during playback
 
 A listening session saves the listening position every few seconds during playback. Since CUP-71 a failed save is saved again unless a newer save comes first ([ADR 0029](0029-play-the-narration-track-in-the-android-app-with-a-native-media3-exoplayer.md), [playback architecture](../architecture/playback.md#listening-positions)), and [ADR 0034](0034-model-the-player-host-and-position-saves-as-xstate-machines.md) made the cadence a machine with `writer`, `retry` and `lifecycle` regions, in which a failure counts only when no newer save is queued behind it. How loudly a failure is reported, and which failures are retried at all, was decided in [cup-audio/cup#460](https://github.com/cup-audio/cup/pull/460), which wrote the [position saves machine](../../apps/web-app/src/app/player/position-saves-machine.ts). These decisions were recorded from code comments on 2026-11-23.

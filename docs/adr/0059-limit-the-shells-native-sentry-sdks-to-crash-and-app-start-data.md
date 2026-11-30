@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Limit the shells' native Sentry SDKs to crash and app-start data
 
 [ADR 0031](0031-capture-native-crashes-in-the-shells-without-consent-keeping-no-installation-id-on-the-device.md) decided that the Android and iOS shells capture native crashes for every listener without consent, keep Sentry's installation ID in memory only, and offer a "Send crash reports" switch. Implementing it meant configuring each native SDK option by option, deciding where the switch lives and which files it deletes, and declaring the data in iOS's privacy manifest. This was built in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (tickets [#417](https://github.com/cup-audio/cup/issues/417), [#418](https://github.com/cup-audio/cup/issues/418) and [#419](https://github.com/cup-audio/cup/issues/419), from [#403](https://github.com/cup-audio/cup/issues/403)). These decisions were recorded from code comments on 2026-11-23; the mobile app README's Sentry section describes the setup.

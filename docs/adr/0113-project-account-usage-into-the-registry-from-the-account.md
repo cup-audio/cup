@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Project account usage into the registry from the authoritative account
 
 Operator account listings need every account's duration usage, but each account keeps its duration ledger in its own Durable Object, and listing accounts must not call every account. [cup-audio/cup#20](https://github.com/cup-audio/cup/pull/20) added a usage projection that the registry keeps beside each identity mapping, and [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) refined its alarm handling. These decisions were recorded from code comments on 2026-11-23. [Durable Object storage](../architecture/durable-object-storage.md) and [observability operations](../architecture/observability-operations.md) describe the stores.

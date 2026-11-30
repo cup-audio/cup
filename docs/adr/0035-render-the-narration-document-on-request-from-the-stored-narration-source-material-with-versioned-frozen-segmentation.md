@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Render the narration document on request from the stored narration source material, with versioned, frozen segmentation
 
 Until this decision, preparation stored the narration document's sanitized HTML in `audiobook.json`, and the listener API served it unchanged. What the reader shows was therefore fixed at preparation: links pointed at `cup.audio` instead of the publisher, tables and description lists had become bare paragraphs, and `b`, `sub` and similar markup was flattened, and no fix could reach an audiobook already prepared ([research](../research/narration-document-block-elements.md)). The narration source material that produced the HTML was not kept. The map [cup-audio/cup#472](https://github.com/cup-audio/cup/issues/472) decided on 2026-11-19 what Cup stores ([cup-audio/cup#485](https://github.com/cup-audio/cup/issues/485)), how rendering guarantees the stored synchronization units ([cup-audio/cup#486](https://github.com/cup-audio/cup/issues/486)) and how existing conversions are rendered ([cup-audio/cup#487](https://github.com/cup-audio/cup/issues/487)), and whether the audiobook source material may be kept ([cup-audio/cup#480](https://github.com/cup-audio/cup/issues/480), [research](../research/keeping-fetched-publisher-pages.md)). The spec [cup-audio/cup#493](https://github.com/cup-audio/cup/issues/493) collects them; its tickets [cup-audio/cup#494](https://github.com/cup-audio/cup/issues/494), [cup-audio/cup#495](https://github.com/cup-audio/cup/issues/495), [cup-audio/cup#496](https://github.com/cup-audio/cup/issues/496) and [cup-audio/cup#498](https://github.com/cup-audio/cup/issues/498) implement the parts below, landed together in [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502).
@@ -34,7 +30,7 @@ Until this decision, preparation stored the narration document's sanitized HTML 
 
 ## Relationship to existing decisions
 
-This amends [ADR 0014](0014-cut-source-material-at-the-visible-headline-and-carry-the-source-subtitle-in-the-narration-document.md)'s "the narration document is the only carrier" of the source subtitle: a new conversion's manifest records the source subtitle, as an input to segmentation. The listener API, the account and grant stores, Recents, the player sheet and the media session still carry the source title alone, and the source subtitle still reaches the listener only through the narration document.
+Before this, the narration document was the only carrier of the source subtitle ([ADR 0014](0014-cut-source-material-at-the-visible-headline-and-carry-the-source-subtitle-in-the-narration-document.md)); a new conversion's manifest now records it, as an input to segmentation. The listener API, the account and grant stores, Recents, the player sheet and the media session still carry the source title alone, and the source subtitle still reaches the listener only through the narration document.
 
 ## Consequences
 

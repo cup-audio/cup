@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Derive segment byte lengths from fixed-size MP3 frames
 
 Since [cup-audio/cup#73](https://github.com/cup-audio/cup/pull/73) ([ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md)) the listener API serves one narration track built from the stored audio segments, so it must know each segment's byte length. The segment's settled duration is already recorded, and segment identity and metadata travel as R2 object metadata. These decisions were recorded from code comments on 2026-11-23.

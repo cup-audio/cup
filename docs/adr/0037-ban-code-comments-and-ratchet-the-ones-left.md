@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Ban code comments and ratchet the ones left
 
 Until 2026-11-23 Cup's code carried about 3,300 comments over about 6,700 lines. An audit on that date, at the operator's request, sorted every one into four kinds: tautologies that repeat what the code shows, stale comments that describe code or decisions that no longer hold, excuses that let a hacky implementation stand and then get copied along with it, and decision records that hold an important, non-obvious decision. Comments are free to write and nothing checks them against the code, so they kept growing, drifted from the code, and gave agents a way to explain a hack instead of fixing it.

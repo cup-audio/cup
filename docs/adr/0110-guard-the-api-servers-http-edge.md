@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Guard the API server's HTTP edge and keep its errors traceable
 
 The [API server](../../libs/api-server/src/api-server.ts) is the only HTTP edge of the Worker: it serves the web app's assets, the listener and operator APIs, and the telemetry tunnel, and it calls the Durable Objects that own accounts, grants and the registry. A set of small rules about request trust, cross-site requests, ownership and error handling grew in its middleware over several changes: the initial release (1.0.0) and account lifecycle work, the Android App Links change that added the conversion request guard, the move to cup.audio, the local test account in [cup-audio/cup#74](https://github.com/cup-audio/cup/pull/74), conversion deletion in [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138), the redesign in [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101), and Sentry reporting in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) (squashing #403). They were recorded from code comments on 2026-11-23. [Authentication](../architecture/authentication.md) and [observability](../architecture/observability.md) describe the surrounding architecture.

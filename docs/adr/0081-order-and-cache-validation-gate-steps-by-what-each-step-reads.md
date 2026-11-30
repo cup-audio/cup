@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Order and cache validation gate steps by what each step reads
 
 [ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) introduced the review, merge and deploy gates ([#255](https://github.com/cup-audio/cup/pull/255)), and [ADR 0024](0024-replay-e2e-suite-passes-from-the-turbo-cache-with-a-toolchain-key.md) and [ADR 0026](0026-replay-mobile-e2e-passes-per-platform-and-run-both-platforms-in-parallel.md) replay E2E passes from the Turbo cache ([#312](https://github.com/cup-audio/cup/pull/312), [#305](https://github.com/cup-audio/cup/issues/305)). Further choices in the [gate runner](../../tooling/validation-gates/src/gates.ts), the [toolchain key reader](../../tooling/toolchain-key/src/playwright.ts) and the Turbo configs followed from what each step reads; they came with those changes, the "passed (replayed)" marking ([#302](https://github.com/cup-audio/cup/issues/302)), the native Android media player ([#401](https://github.com/cup-audio/cup/pull/401)) and the commit that stopped caching the workspace invariant tests. These decisions were recorded from code comments on 2026-11-23.

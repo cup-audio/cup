@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Shorten app timings and set tolerances in the mobile E2E tests
 
 Several shell behaviours only show after minutes (Media3's foreground grace, signed URL expiry, access token expiry), and the device's position and telemetry reports arrive with delays that depend on the Mac's load, especially when the deploy gate runs Android and iOS in parallel ([ADR 0026](0026-replay-mobile-e2e-passes-per-platform-and-run-both-platforms-in-parallel.md)). The tests may not retry, so they shorten what they can through debug-build launch arguments and wait with explicit tolerances. The playback timings landed with the native Android media player in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) ([cup-audio/cup#392](https://github.com/cup-audio/cup/issues/392), [ADR 0029](0029-play-the-narration-track-in-the-android-app-with-a-native-media3-exoplayer.md)); the save interval limit under load in [cup-audio/cup#455](https://github.com/cup-audio/cup/pull/455); the JS error wait with Sentry in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422); the foreground refresh check in [cup-audio/cup#256](https://github.com/cup-audio/cup/pull/256) ([CUP-44](https://linear.app/cup-audio/issue/CUP-44)); the access token lifetime in [cup-audio/cup#312](https://github.com/cup-audio/cup/pull/312). These decisions were recorded from code comments on 2026-11-23.

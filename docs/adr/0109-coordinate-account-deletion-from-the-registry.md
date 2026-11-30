@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Coordinate account deletion from the registry, apart from the account being erased
 
 Account deletion removes the account's data, its Supabase identity and its routes, and sends notices by email; the account Durable Object cannot own work that must outlive its own erasure. The account lifecycle work introduced the registry's deletion coordinator and the account's lifecycle outbox, [cup-audio/cup#37](https://github.com/cup-audio/cup/pull/37) and [cup-audio/cup#45](https://github.com/cup-audio/cup/pull/45) moved its Resend and Supabase calls into providers, and [cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138) added conversion deletion. These decisions were recorded from code comments on 2026-11-23. [Account deletion](../architecture/account-deletion.md) describes the flow.

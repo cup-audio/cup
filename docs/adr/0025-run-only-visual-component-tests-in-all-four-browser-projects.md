@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Run only visual component tests in all four browser projects
 
 The web app component tests ran every test in four Playwright projects, Chromium and WebKit each on a desktop and a mobile device, so that the screenshots cover both engines and both viewports. Most tests assert no screenshot: in the run of 2026-11-12, 1,112 of 1,372 test runs (1,360 s of 1,816 s test time) repeated a behaviour check four times, and the suite took about 7 min 40 s of the uncached review gate ([redundant tests research](https://github.com/cup-audio/cup/issues/300)). The map [cup-audio/cup#295](https://github.com/cup-audio/cup/issues/295) decided the change, the spec [#303](https://github.com/cup-audio/cup/issues/303) described it, and [#306](https://github.com/cup-audio/cup/issues/306) built it.

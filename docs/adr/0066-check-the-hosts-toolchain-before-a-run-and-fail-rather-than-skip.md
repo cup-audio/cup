@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Check the host's toolchain before a run and fail rather than skip
 
 The mobile E2E suite runs on the developer's Mac with Android Studio, Java 21 and Xcode ([ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md): a preflight check names what is missing). A missing or mismatched tool used to surface as a hang minutes into a run. The preflight checks landed with the suite in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211). These decisions were recorded from code comments on 2026-11-23.

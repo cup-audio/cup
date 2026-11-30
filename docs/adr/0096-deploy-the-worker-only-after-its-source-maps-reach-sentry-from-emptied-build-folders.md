@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Deploy the Worker only after its source maps reach Sentry, from emptied build folders
 
 A release whose source maps are missing in Sentry reports unreadable stack traces until the next deploy, and a build folder that still holds an earlier build's files would upload and deploy them too. The [deploy script](../../apps/cloudflare-worker/scripts/deploy.ts) came with [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422), the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37; [cup-audio/cup#452](https://github.com/cup-audio/cup/pull/452) added emptying the build folders, and commit 917158c6 kept `.dev.vars` out of the Turbo cache. The local development checks date from [cup-audio/cup#74](https://github.com/cup-audio/cup/pull/74), and the session-start hook's checkout rule from commit aed7b183 (bootstrap fresh worktrees during install). These decisions were recorded from code comments on 2026-11-23.

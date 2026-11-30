@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Shrink Android release bundles with R8 and check them before upload
 
 [ADR 0033](0033-ship-android-test-builds-from-the-operators-mac-to-google-plays-internal-testing-track.md) ships release-signed Android bundles from the operator's Mac to Google Play's internal testing track, with an upload key in the macOS Keychain and service-account impersonation for the Play Developer API. The release build itself needed decisions ADR 0033 does not record: how the bundle is shrunk, how Sentry finds the R8 mapping file, how a bundle is proven free of debug hooks, and how the scripts handle the upload key and the Play API. They were implemented with Linear CUP-80 in [cup-audio/cup#449](https://github.com/cup-audio/cup/pull/449) (R8 decided in [#437](https://github.com/cup-audio/cup/issues/437), the bundle safety check in [#438](https://github.com/cup-audio/cup/issues/438)); the quota project followed in commit `ebe8e404`. These decisions were recorded from code comments on 2026-11-23; the mobile app README's "Release builds" and "Bundle safety check" sections describe the commands.

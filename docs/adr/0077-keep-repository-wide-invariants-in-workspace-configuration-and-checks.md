@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Keep repository-wide invariants in workspace configuration and checks
 
 Some rules span every package: which Sentry SDK family a package may use, how a package exports production code, which dependencies may run install scripts, and which version constraints hold dependencies together. They live in [pnpm-workspace.yaml](../../pnpm-workspace.yaml) and the [workspace checks](../../qa/workspace-checks). The Sentry families and their check came with Sentry reporting ([#422](https://github.com/cup-audio/cup/pull/422), issue [#403](https://github.com/cup-audio/cup/issues/403)); the export rule with [#53](https://github.com/cup-audio/cup/pull/53); the install-script decisions for Appium and WebdriverIO with the mobile E2E suite ([#211](https://github.com/cup-audio/cup/pull/211)); the Vitest constraint with [#458](https://github.com/cup-audio/cup/pull/458); the rest with release 1.0.0. These decisions were recorded from code comments on 2026-11-23.

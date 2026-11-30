@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Order a conversion deletion so no screen shows or requests the deleted track
 
 An account can delete a conversion forever ([cup-audio/cup#138](https://github.com/cup-audio/cup/pull/138)). Between the deletion request and the listener landing on Recents, a poll, a history request already in flight, or the cached history list could show the deleted track again or ask for it and fail. [cup-audio/cup#165](https://github.com/cup-audio/cup/pull/165) set the order of the steps, and [cup-audio/cup#116](https://github.com/cup-audio/cup/pull/116) and the commit "feat(accounts): add social signup and account lifecycle" handled account deletion. These decisions were recorded from code comments on 2026-11-23.

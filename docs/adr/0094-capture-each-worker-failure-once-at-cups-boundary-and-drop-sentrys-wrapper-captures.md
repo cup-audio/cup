@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Capture each Worker failure once at Cup's boundary and drop Sentry's wrapper captures
 
 Sentry's `@sentry/cloudflare` wraps the Worker's Durable Objects and Workflows, and its wrappers capture errors on their own: the Durable Object wrapper every error an RPC method or the alarm throws, the Workflow wrapper a step's last failed attempt. Cup's capture rule captures each failure once, at the boundary where Cup knows what failed, so the wrappers' captures would duplicate or pre-empt Cup's. It was decided with the observability spec [cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403) for Linear CUP-37 and implemented in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422). These decisions were recorded from code comments on 2026-11-23.

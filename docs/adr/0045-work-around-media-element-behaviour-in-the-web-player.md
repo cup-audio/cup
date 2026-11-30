@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Work around media element behaviour in the web player
 
 [ADR 0011](0011-serve-one-narration-track-and-play-it-with-one-audio-element.md) plays the narration track on one `<audio>` element in browsers and the iOS app, and makes the element the only playback state. Browsers differ in how that element starts, seeks, fails and reports its duration, and the system's media controls depend on its events. The rules below shaped [`NarrationTrackPlayer`](../../apps/web-app/src/app/player/narration-track-player.ts), [`create-playback.ts`](../../apps/web-app/src/app/player/create-playback.ts), the [audiobook timeline](../../apps/web-app/src/app/player/audiobook-timeline.ts) and the [player host](../../apps/web-app/src/app/player/player-host.ts). They were introduced by [cup-audio/cup#73](https://github.com/cup-audio/cup/pull/73) (one narration track on one element), [cup-audio/cup#176](https://github.com/cup-audio/cup/pull/176) (load a track only when the listener starts it), [cup-audio/cup#228](https://github.com/cup-audio/cup/pull/228) (hold a seek until WebKit knows the duration), [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) (native Android player, which split out the media events the system's media controls need) and [cup-audio/cup#508](https://github.com/cup-audio/cup/pull/508) (keep the restored position when a Pause makes Chromium drop the seek to it). These decisions were recorded from code comments on 2026-11-23.

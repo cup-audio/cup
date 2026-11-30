@@ -1,10 +1,6 @@
----
-status: accepted
----
-
 # Replay E2E suite passes from the Turbo cache with a toolchain key
 
-[ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) let every gate trust the Turbo cache but kept the E2E suites outside Turbo, so they ran fresh in every gate. The deploy gate therefore reran app E2E on code the merge gate had already tested, about 5 of its 13 to 21 minutes ([baseline](https://github.com/cup-audio/cup/issues/296)). The map [cup-audio/cup#295](https://github.com/cup-audio/cup/issues/295) decided the change, the spec [#303](https://github.com/cup-audio/cup/issues/303) described it, and [#304](https://github.com/cup-audio/cup/issues/304) built it for the app and source-material suites. This supersedes ADR 0020's "the E2E suites run outside Turbo and always run fresh" for those two suites.
+[ADR 0020](0020-validate-in-three-local-gates-that-trust-the-turbo-cache.md) lets every gate trust the Turbo cache, but until this decision the E2E suites ran outside Turbo, so they ran fresh in every gate. The deploy gate therefore reran app E2E on code the merge gate had already tested, about 5 of its 13 to 21 minutes ([baseline](https://github.com/cup-audio/cup/issues/296)). The map [cup-audio/cup#295](https://github.com/cup-audio/cup/issues/295) decided the change, the spec [#303](https://github.com/cup-audio/cup/issues/303) described it, and [#304](https://github.com/cup-audio/cup/issues/304) built it for the app and source-material suites.
 
 ## Decision
 

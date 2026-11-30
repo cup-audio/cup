@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Drive Android system UI and the WebView the way a listener does
 
 The Android specs press Back, swipe Cup out of the recent apps, cancel Google's real add-account screen and crash Cup's WebView and process on the emulator, so Android's, Google Play services' and Chromedriver's behaviour shapes each step ([ADR 0018](0018-test-the-mobile-apps-with-appium-through-webdriverio-on-host-owned-emulators-and-simulators.md)). The add-account and Back steps landed with the suite in [cup-audio/cup#211](https://github.com/cup-audio/cup/pull/211); the cancellation without an error in [cup-audio/cup#230](https://github.com/cup-audio/cup/pull/230); the Add dialog's Back without a keyboard in [cup-audio/cup#293](https://github.com/cup-audio/cup/pull/293) ([cup-audio/cup#285](https://github.com/cup-audio/cup/issues/285)); the recent apps steps with the native Android media player in [cup-audio/cup#401](https://github.com/cup-audio/cup/pull/401) ([cup-audio/cup#392](https://github.com/cup-audio/cup/issues/392)); the crash steps with Sentry in [cup-audio/cup#422](https://github.com/cup-audio/cup/pull/422) ([cup-audio/cup#403](https://github.com/cup-audio/cup/issues/403)); the external links test with [cup-audio/cup#502](https://github.com/cup-audio/cup/pull/502); the repeated swipe from recents with [cup-audio/cup#534](https://github.com/cup-audio/cup/pull/534). These decisions were recorded from code comments on 2026-11-23.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Carry account conversion starts and shared URLs across sign-in
 
 A listener starts an account conversion from a source URL on the home page or in the Add a Track sheet, may have to sign in first, and may arrive with a URL shared into the app. [`useAccountConversionSubmission`](../../apps/web-app/src/app/use-cases/account-conversions.ts), the [start conversion form](../../apps/web-app/src/app/components/start-conversion-form.tsx), the [Add dialog](../../apps/web-app/src/app/components/add-audiobook-dialog.tsx), the [source URL form](../../apps/web-app/src/app/components/source-url-form.tsx) and the [signed-in home target](../../apps/web-app/src/app/signed-in-home-target.ts) decide where a start and a shared URL go. The rules came with [cup-audio/cup#101](https://github.com/cup-audio/cup/pull/101) (the Recents redesign and the Add dialog), [cup-audio/cup#116](https://github.com/cup-audio/cup/pull/116) (account dialog and account recovery page), [cup-audio/cup#256](https://github.com/cup-audio/cup/pull/256) (sign in from the home page without a source URL) and [cup-audio/cup#287](https://github.com/cup-audio/cup/pull/287) (start the conversion as soon as a link is shared into the app). These decisions were recorded from code comments on 2026-11-23.
