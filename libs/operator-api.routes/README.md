@@ -15,3 +15,10 @@ pnpm --filter '@cup/operator-api.routes' test -u
 ## Error codes
 
 `ERROR_CODE` in the [contracts](src/contracts.ts) lists every code an operator API error response can carry, including the codes of server-wide middleware. The server's `jsonError` accepts only these codes and the listener API's codes. When you add a code, also add it to `ERROR_CODE` in the [operator client](../operator-api.client/src/rpc-error.ts); the client fails to compile until both lists match.
+
+## Contract rules
+
+- Every operator mutation must carry `Content-Type: application/json` (the `/api/operator/*` middleware in the [API server](../api-server/src/api-server.ts)), so bodyless mutations send an empty JSON object.
+- Account inspection registers its own validation hook and answers an invalid account ID with `404 account-unavailable`, like an unknown account. Deleting a conversion whose account is being deleted answers the same.
+- The ledger cursor has at most 15 digits, so every valid cursor is a safe integer.
+- An account listing's `usage` is absent until the registry has received the account's first [usage projection](../../docs/GLOSSARY.md#usage-projection).
