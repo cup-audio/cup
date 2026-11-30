@@ -125,7 +125,7 @@ The [deploy script](../apps/cloudflare-worker/scripts/deploy.ts) runs these step
 
 1. `sentry-cli info` checks the Sentry token.
 2. It empties the folders that hold the served build and its source maps, because Turbo restores a cached build over a folder's old files without removing them, which would otherwise upload and deploy every earlier build's files.
-3. It builds the web app and the Worker; each build injects debug IDs and moves its source maps out of what is served and deployed ([release tracking](architecture/observability-operations.md#release-tracking)).
+3. It builds the web app and the Worker. The Worker serves the web app's build output as its static assets, and `cap sync` packs the same folder into the shells, so Turbo builds the web app first and the Worker build fails when its `index.html` is missing. Each build injects debug IDs and moves its source maps out of what is served and deployed ([release tracking](architecture/observability-operations.md#release-tracking)).
 4. It uploads the web app's source maps to the `cup-app` project and the Worker's to `cup-worker`.
 5. `wrangler deploy` deploys the Worker with the [Worker configuration](../apps/cloudflare-worker/wrangler.jsonc), which sets `LOCAL_DEVELOPMENT` to `"false"`.
 

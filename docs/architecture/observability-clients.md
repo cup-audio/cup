@@ -36,7 +36,7 @@ The shells' account settings have a "Send crash reports" switch, on by default; 
 
 ## Telemetry tunnel
 
-The [telemetry tunnel](../GLOSSARY.md#telemetry-tunnel) carries all client JS telemetry through Cup's own domain, so blockers of Sentry's hosts do not drop it. The [API server](../../libs/api-server/src/api-server.ts) serves it at `POST /_/e`, outside `/api/*` and the Listener API contract, without authentication; the path avoids "sentry" so filter lists don't match it. It answers CORS for the shells' origins without credentials. Its [handler](../../libs/telemetry.cloudflare/README.md#telemetry-tunnel) rewrites each envelope before forwarding it:
+The [telemetry tunnel](../GLOSSARY.md#telemetry-tunnel) carries all client JS telemetry through Cup's own domain, so blockers of Sentry's hosts do not drop it ([ADR 0097](../adr/0097-forward-client-telemetry-through-cups-own-tunnel-to-allowlisted-dsns-with-only-the-country.md)). The [API server](../../libs/api-server/src/api-server.ts) serves it at `POST /_/e`, outside `/api/*` and the Listener API contract, without authentication; the path avoids "sentry" so filter lists don't match it. It answers CORS for the shells' origins without credentials. Its [handler](../../libs/telemetry.cloudflare/README.md#telemetry-tunnel) rewrites each envelope before forwarding it:
 
 - **No open proxy.** It forwards only envelopes for a DSN on the Worker's `SENTRY_TUNNEL_DSNS` allowlist, in production exactly the `cup-app` DSN, and refuses every other, the Worker's own included.
 - **Country, not IP address.** It removes the headers that carry the listener's IP address and stamps the country from Cloudflare onto events and transactions, replacing any location the client sent.
