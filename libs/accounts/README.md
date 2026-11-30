@@ -8,6 +8,27 @@ The [account contracts](src/domain/account-contracts.ts), exported as `@cup/acco
 
 Shared conversion schemas and duration calculations live in [conversion-contracts](../conversion-contracts/README.md), and the duration ledger shared with conversion grants lives in [duration-ledger](../duration-ledger/README.md). The welcome allowance, lifecycle transitions, and writer reconciliation stay together here because they enforce account invariants. See [account deletion](../../docs/architecture/account-deletion.md) for the cross-object protocol.
 
+## Alarm and dispatch
+
+The account persists intent and lets its alarm finish the work ([ADR 0114](../../docs/adr/0114-reconcile-account-conversions-and-deletions-in-the-account-alarm.md)); [conversion deletion](../../docs/architecture/conversion-deletion.md) states the deletion invariants. Rules the [account object](src/durable-object/account-durable-object.ts) relies on:
+
+- A ready outcome that reserves the whole narration document arms the alarm, and so does the account before it dispatches segments, so the alarm completes a dispatch that fails partway.
+- Segment dispatch runs inside `blockConcurrencyWhile`, so concurrent retries do not restart each other's instances. A throw inside that gate would reset the object, so a dispatch failure is carried out of the gate first.
+- Recording a phase checks the execution and writes the phase in one synchronous call, so a fenced execution cannot record a phase in between.
+- When starting the preparation Workflow fails, the account restarts the existing instance; that also covers the brief interval between recording a failure and platform termination. A failed preparation dispatch keeps its intent for the alarm.
+- An alarm pass terminates the Workflows of deleted conversions first: ahead of cleanup, which deletes the segment rows that step reads, and ahead of every step that can throw. A pass for a `deleting` account stops before conversion cleanup, because account erasure sweeps the whole account.
+- A deleted conversion's termination attempt is recorded before it runs and returns the segment sequences whose Workflows may still run, so an alarm that dies partway through a long conversion does not start over. `get()` throws for an instance that does not exist, and an instance whose status cannot be read counts as unfinished.
+- Every artifact write is registered before R2 receives it, and only acknowledged writes drain, so deletion waits for acknowledged production writes; a running writer may still land a put. Writer prefixes may nest below the conversion prefix, such as an execution's. `writers()` lists only undrained writers, while operator inspection accepts every stored state.
+- Marked conversions are cleaned up oldest marker first, and the last step deletes their rows in one transaction, the marked row last because the other rows reference it; ledger history stays, since segments reference only their reservation operations.
+
+## Usage projection
+
+The account pushes its [usage projection](../../docs/GLOSSARY.md#usage-projection) to the registry ([ADR 0113](../../docs/adr/0113-project-account-usage-into-the-registry-from-the-account.md)):
+
+- While the registry lags the ledger, the account arms its alarm without postponing an earlier one.
+- Operators list accounts right after adjusting them, so an operator adjustment pushes the projection at once instead of waiting for the alarm.
+- The migration that added the confirmed revision copies only existing columns, so every account starts unconfirmed and publishes on its next alarm or registry pull.
+
 ## Database migrations
 
 | Store   | Schema                                                 | Migrations                             |
@@ -25,6 +46,15 @@ pnpm gate:review
 ```
 
 Review generated SQL, snapshots, journals, and Worker bundles together. Add migrations after a baseline is deployed instead of rewriting applied history. Drizzle Kit cannot rename tables or columns non-interactively and does not carry data through rebuilt tables; for such a change, pass `--custom` to the generator, write SQL that moves the existing rows, and test it against data written by the previous migrations. The generator records the current schema as the custom migration's snapshot. Foreign keys stay enforced inside the migration transaction, so rebuilding a referenced table means rebuilding the tables that reference it too, as the [ledger alignment](drizzle/account/0005_align_duration_ledger_schema.sql) does. When Drizzle Kit rebuilds a table to add a constrained column, it also copies the new column from the old table, which lacks it; list only the existing columns in the copy, as the [usage confirmation](drizzle/account/0006_registry_usage_projection.sql) does. Tests verify schema-to-snapshot and bundle-to-SQL agreement while registry integration tests cover account accounting, dispatch, deletion, fencing, and shared ownership.
+
+### Reading older rows
+
+Rows written before a migration, or by rolled-back code after it, stay readable ([ADR 0111](../../docs/adr/0111-keep-durable-object-storage-readable-across-migrations-and-rollbacks.md)):
+
+- A conversion row without a stage start, written by code from before migration 0011, reads the way that migration backfilled the rows it found.
+- A stored `execution-failed` outcome, which the account alarm recorded until it took the conversion grant's category, reads as `workflow-platform` ([account contracts](src/domain/account-contracts.ts)).
+- A conversion's narration language is null when its audiobook has none or was prepared before narration languages were recorded.
+- A conversion can have more artifact writers than SQLite binds parameters, so [artifact writers](src/storage/account-artifact-writers.ts) delete drained writers with one statement per writer.
 
 ### Renumber a migration after a rebase
 
