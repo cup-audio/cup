@@ -8,11 +8,6 @@
 - **The service borrows the player.** On the first Play, always a tap in Cup's visible UI, the engine hands its player to [`MediaPlaybackService`](../../apps/mobile-app/android/app/src/main/java/audio/cup/app/MediaPlaybackService.java) and starts it; `load` and seeks before that prepare nothing and start nothing. When the service stops, it releases the player, and the engine treats a stop it did not cause as the end of the session.
 - **Only the page or a native stop ends a session.** Destroying the activity, its WebView or its plugin does not. The native stops are the listener's (a swipe from recents of a session that does not want to play, Close, dismissing the notification after the grace) and the URLs' (a paused session's expiry, a refused track URL); each reports a closed reason the page reads.
 
-## Considered options
-
-- **The plugin owns the player.** Rejected: the player would die with the activity's bridge, so a swipe from recents or a renderer loss would end playback, and a relaunched page could not take a running session over.
-- **The service owns the player.** Rejected: the service exists only from the first Play, which Android requires to come from the foreground, so the page's `load` before it would have nothing to load into, and a closed or stopped service would leave the page without a player.
-
 ## Consequences
 
 - The engine, the service and the native-backed player share the session's rules, so a change to one is checked against the others and the mobile E2E suite's lifecycle cases; the [mobile app guide](../../apps/mobile-app/README.md#native-playback-rules) lists those rules.
