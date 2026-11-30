@@ -44,6 +44,7 @@
   "devDependencies": {
     "@capacitor/cli": "^8.6.2",
     "@cup/config-oxlint": "workspace:*",
+    "@cup/env-setup": "workspace:*",
     "@cup/source-maps": "workspace:*",
     "@googleapis/androidpublisher": "^42.3.1",
     "@patricktree-stack/config-typescript": "workspace:*",

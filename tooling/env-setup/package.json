@@ -9,7 +9,11 @@
     "#src/*": "./src/*"
   },
   "exports": {
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./upload-keystore": {
+      "types": "./dist/types/upload-keystore.d.ts",
+      "default": "./src/upload-keystore.ts"
+    }
   },
   "scripts": {
     "build": "turbo run turbo:build",

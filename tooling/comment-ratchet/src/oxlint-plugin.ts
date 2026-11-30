@@ -27,7 +27,7 @@ type LintContext = {
 
 const REPOSITORY_ROOT = url.fileURLToPath(new URL("../../..", import.meta.url));
 const MESSAGE =
-  "Code comments are banned (ADR 0037). Say it in code, move a decision into an ADR, or file an issue for the hack; `/delete-comment` walks through it.";
+  "Code comments are banned (ADR 0037). Say it in code, move a decision into an ADR or the package guide, or file an issue for the hack; `/delete-comment` walks through it.";
 
 let cachedBaseline: Baseline | undefined;
 

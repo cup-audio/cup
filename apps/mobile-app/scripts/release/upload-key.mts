@@ -6,7 +6,9 @@ import path from "node:path";
 import type { UploadKeyStore } from "#scripts/release/release-preconditions.mts";
 import { MOBILE_APP_ROOT } from "#scripts/script-process.mts";
 
-export const KEYSTORE_PATH = path.join(MOBILE_APP_ROOT, "android", "upload-keystore.jks");
+import { UPLOAD_KEYSTORE_PATH } from "@cup/env-setup/upload-keystore";
+
+export const KEYSTORE_PATH = path.join(MOBILE_APP_ROOT, "..", "..", UPLOAD_KEYSTORE_PATH);
 export const KEYCHAIN_SERVICE = "cup-android-upload-key";
 export const KEYCHAIN_ACCOUNT = os.userInfo().username;
 export const KEYCHAIN_ITEM_DESCRIPTION = `the Keychain generic-password item with service "${KEYCHAIN_SERVICE}" and account "${KEYCHAIN_ACCOUNT}"`;

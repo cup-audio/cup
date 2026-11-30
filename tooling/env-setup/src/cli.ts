@@ -3,9 +3,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import util from "node:util";
 
+import { UPLOAD_KEYSTORE_PATH } from "#src/upload-keystore.ts";
+
 const ROOT = path.resolve(import.meta.dirname, "../../..");
 const FILES = ["apps/cloudflare-worker/.env.local", "libs/narration-source-analysis/.env.evals"];
-const UPLOAD_KEYSTORE = "apps/mobile-app/android/upload-keystore.jks";
 const KEYS = ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_KEY"] as const;
 const SENTRY_AUTH_TOKEN = "SENTRY_AUTH_TOKEN";
 const HELP =
@@ -104,8 +105,8 @@ export async function runCli(
   }
 
   async function copyUploadKey(from: string) {
-    const source = path.join(path.resolve(from), UPLOAD_KEYSTORE);
-    const target = path.join(root, UPLOAD_KEYSTORE);
+    const source = path.join(path.resolve(from), UPLOAD_KEYSTORE_PATH);
+    const target = path.join(root, UPLOAD_KEYSTORE_PATH);
     if (!(await exists(source)) || (await exists(target))) {
       return;
     }
@@ -113,7 +114,7 @@ export async function runCli(
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.copyFile(source, target, fs.constants.COPYFILE_EXCL);
     await fs.chmod(target, 0o600);
-    output.log(`Copied ${UPLOAD_KEYSTORE} from ${path.resolve(from)}`);
+    output.log(`Copied ${UPLOAD_KEYSTORE_PATH} from ${path.resolve(from)}`);
   }
 }
 

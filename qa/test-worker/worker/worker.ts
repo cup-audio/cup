@@ -20,6 +20,8 @@ import {
 import { createControlledSourceMaterialPreparer } from "@cup/prepare-source-material/fake";
 import { RegistryDurableObject } from "@cup/registry";
 
+import { REQUEST_LOG_PREFIX } from "#src/request-log.ts";
+
 const CONTROLLED_SOURCE_URL = "https://source.example.test/fixture";
 const CONTROLLED_COVER_IMAGE = {
   url: "https://source.example.test/cover.png",
@@ -161,7 +163,7 @@ function throttle(response: Response, bytesPerSecond: number): Response {
 async function logRequest(request: Request): Promise<void> {
   const url = new URL(request.url);
   console.log(
-    `[test-worker:request] ${JSON.stringify({
+    `${REQUEST_LOG_PREFIX}${JSON.stringify({
       method: request.method,
       path: url.pathname + url.search,
       headers: Object.fromEntries(request.headers),
