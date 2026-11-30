@@ -155,6 +155,7 @@ Both owners' alarms report a [stuck conversion](../GLOSSARY.md#stuck-conversion)
 
 - **Each conversion row stores when its current stage started and whether the check has reported it.** Starting a stage again resets both, so a retry that hangs again is reported again, while a conversion that settles after its report sends nothing more.
 - **A row without a stage start still counts.** Code from before the check writes none, so a row it wrote during a rollback counts from when the conversion became ready or, while pending, from its acceptance, as the migration that added the column set the rows it found.
+- **The checks run last in each alarm pass, in a `finally`**, so a step that threw cannot hide a stuck case, and a conversion deletion that finished in the pass is not reported.
 - **A grant keeps its alarm armed while a conversion is pending and unreported**, since that alarm otherwise stops once the preparation Workflow has started.
 
 The [stuck checks](observability-operations.md#stuck-checks) describe how the operator is told, and the [stuck-conversion tests](../../libs/registry/test/stuck-conversions.test.ts) drive both owners' alarms at chosen times.
