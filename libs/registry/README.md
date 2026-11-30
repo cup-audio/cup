@@ -55,3 +55,13 @@ pnpm gate:review
 Once deployed, append migrations instead of rewriting the baseline. Drizzle Kit rebuilds a table to add a constrained column and copies the new column from the old table, which lacks it; list only the existing columns in the copy, as the [account usage projection](drizzle/registry/0001_account_usage_projection.sql) does. Tests verify schema snapshots and bundled SQL, legacy preservation and migration replay, ownership conflicts, and account provisioning and deletion alongside trial grants.
 
 If a rebase leaves two branches' migrations with the same number, follow [Renumber a migration after a rebase](../accounts/README.md#renumber-a-migration-after-a-rebase) with `@cup/registry`.
+
+## Tests
+
+The integration tests run the Durable Objects in a Wrangler harness through the test objects of [`test/worker.ts`](test/worker.ts), whose Workflow dispatch is accepted but never runs, so tests settle conversions and segments themselves. Preparation and synthesis themselves are not covered here.
+
+- An alarm the platform fires is only counted: tests run each alarm pass explicitly (`reconcileForTest()`), so a pass never races the test. A rejection does not reach the test through the harness, so the test objects return the message of the error a pass threw.
+- Wrangler masks the messages of rejected RPC calls, so a rejection check comes with an assertion on persisted state ([`accounts.test.ts`](test/accounts.test.ts)).
+- While the deletion coordinator awaits an account RPC, its input gate is open and another call, such as a restore delivery, can land in between. The [holding `ACCOUNTS` double](test/holding-accounts.ts) holds a chosen account call until the test releases it, so that interleaving happens the same way every time; production code knows nothing of it.
+- Sentry sends at the end of each invocation. A test shows that a pass which sends nothing has flushed by following it with a pass that reports another event and waiting for that event ([`stuck-conversions.test.ts`](test/stuck-conversions.test.ts)); a test that waits for the warnings of two passes can rely on the second pass's arriving after the first's.
+- Sentry's Dedupe integration drops an immediate repeat of the same event, so a test that expects repeated reports makes every repeat follow a different event, such as two stuck attempts or deletions marked apart ([`deletion-coordinator.test.ts`](test/deletion-coordinator.test.ts)).

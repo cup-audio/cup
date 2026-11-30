@@ -10,4 +10,6 @@ An owner's allowance is the sum of its grant and adjustment events, and its spen
 
 A reservation takes every segment still lacking audio, or none when their whole estimate exceeds the available duration ([ADR 0112](../../docs/adr/0112-keep-each-owners-duration-allowance-in-a-shared-append-only-ledger.md)). `refuseNewReservations` lets an owner refuse when anything new would be reserved, while a request that only finds existing reservations still succeeds, so an expired or revoked grant lets its reserved work finish. Each segment references the reservation operation currently backing it, and a re-reservation replaces it.
 
+The library runs in no Worker of its own: its [test Wrangler configuration](wrangler.test.jsonc) only generates the Durable Object runtime types it compiles against.
+
 Owner schemas re-export the ledger tables, so each owner's migrations create them. See the [database diagrams](../../docs/architecture/durable-object-storage.md) and the migration guides for [accounts](../accounts/README.md#database-migrations) and [conversion grants](../conversion-grants/README.md).

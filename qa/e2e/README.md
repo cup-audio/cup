@@ -42,6 +42,14 @@ Each test's Worker and the fake auth provider serve HTTPS on `127.0.0.1`, as pro
 
 When a navigation replaces a page, WebKit fails that page's pending loads, which logs errors no listener sees. In WebKit, the [fixtures](test-e2e/fixtures.ts) attach the errors logged between a page's navigation request and the next page's commit to the report and leave them out of the console-error check.
 
+## Test techniques
+
+- `defineConfig` replaces `globalSetup` instead of merging it, so [`playwright.config.ts`](playwright.config.ts) lists the shared configuration's Docker server setup again next to the suite's own.
+- The detail view's Back link preloads its route once in view, and a conversion failure can show at once, so the recovery tests in [`conversion.test.ts`](test-e2e/conversion.test.ts) wait for `networkidle` before restarting the Worker, which would refuse a chunk still loading.
+- The player host never attaches its audio element to the document, so [`narration-audio.ts`](test-e2e/narration-audio.ts) keeps the first audio element created, which is the host's, reachable from the test.
+- React logs a failed request twice when the error screen lives in the route module rather than in a lazy chunk, which the web app keeps error screens out of, so a test that expects that error expects it twice.
+- The suite's `expect` in [`fixtures.ts`](test-e2e/fixtures.ts) types `toHaveScreenshot` as the page's overload: `expect` of a `Locator | Page` is a union of page and locator assertions, whose overloaded methods TypeScript cannot call, and the page's options are a superset of the locator's.
+
 ## Runtime
 
 Measured on an Apple M4 Max (14 cores, 36 GB) on 2026-11-13 with the Mac otherwise idle, as `pnpm test:e2e:app` with the workspace build cached and `turbo:e2e` missing the cache:

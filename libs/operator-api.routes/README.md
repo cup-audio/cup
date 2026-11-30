@@ -4,7 +4,7 @@ This package defines the operator API's routes, request and response schemas, an
 
 ## OpenAPI snapshot
 
-The [OpenAPI test](test/openapi.test.ts) generates the operator API's OpenAPI document with `createOperatorOpenApiDocument` and compares it with the committed [snapshot](test/__snapshots__/openapi.json). The document is not exported to a build output. The test also checks contract-wide rules, such as the shared error schema and the `400 invalid-input` response, from which account inspection is exempt.
+The [OpenAPI test](test/openapi.test.ts) generates the operator API's OpenAPI document with `createOperatorOpenApiDocument` and compares it with the committed [snapshot](test/__snapshots__/openapi.json), which oxfmt leaves unformatted because the test compares it as written. The document is not exported to a build output. The test also checks contract-wide rules, such as the shared error schema and the `400 invalid-input` response, from which account inspection is exempt.
 
 After an intended contract change, update the snapshot and review its diff:
 

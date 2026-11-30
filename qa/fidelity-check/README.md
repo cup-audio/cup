@@ -25,3 +25,14 @@ A pass does not show a match on its own, so read the numbers and the overlay too
 The story must have a `main` landmark, and it is compared in the state it renders first, once `main` is visible. A screen still loading its data is compared as it is, so give the state to compare a story of its own that reaches it. A difference the design draws on purpose, such as a disabled button it draws enabled, also shows up. It can fail the run, as can text widths that differ between the design tool and the browser, so judge a failure before fixing it.
 
 A story with an open dialog, such as `routes/_shell.recent/AddDialog`, is compared too: the dialog hides `main` from the accessibility tree, but `main` is still drawn behind it. A sheet or card over the dialog backdrop is ink on every row it spans, so the bands section reports it as one band and only its outer edges; compare its contents through the elements section and the overlay. In that overlay the colors are inverted inside the surface: light where both images draw on it, red for the design alone, and blue for the screen alone.
+
+## How the check works
+
+A design tool and a browser never rasterize text and edges identically, so a pixel-exact comparison would always fail; the check compares bands of ink instead.
+
+- The command checks its options before it starts Playwright, so an option error comes with the usage and costs no Playwright start. The run needs Playwright's test runner for the gallery server, the Docker browser and the component tests' `mount` fixture.
+- Playwright runs the comparison in a process of its own, so the checked [inputs](../../apps/web-app/fidelity-check/inputs.ts) reach it as environment variables.
+- The command forwards `SIGINT` and `SIGTERM` to Playwright: a signal sent to the command's process alone, such as a CI timeout's, would otherwise leave Playwright and its gallery server running.
+- The [run](../../apps/web-app/fidelity-check/run.ts) renders at a device scale factor of 3, as on a phone, and the screenshot is scaled down to the image's size: text at 1x snaps to whole pixels, unlike the design's render.
+- A pixel is ink when its color distance from the background passes a lower limit than the one for a noticeable difference, so antialiased text edges count as ink without counting as differences ([`fidelity-check.ts`](src/fidelity-check.ts)).
+- The run prints the report before it asserts, so a run whose bands all match still shows the elements' fonts and colors.

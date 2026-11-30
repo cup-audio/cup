@@ -82,7 +82,7 @@ Each run builds the gallery into `playwright-output/gallery` (`build:gallery`, a
 
 A story that needs a router creates it on first mount, not when its module is evaluated, because the gallery evaluates every story module, also for other stories, and a router created then takes over theirs ([detail top bar story](src/app/components/detail-top-bar.story.tsx)).
 
-Explore the stories with `pnpm --filter '@cup/web-app' dev:gallery`, which serves the gallery at <http://127.0.0.1:3100/ui-gallery/index.html>.
+Explore the stories with `pnpm --filter '@cup/web-app' dev:gallery`, which serves the gallery at <http://127.0.0.1:3100/ui-gallery/index.html>. The [UI gallery guide](ui-gallery/README.md) lists the rules that keep stories and component tests deterministic.
 
 ### Browser projects and the visual tag
 
