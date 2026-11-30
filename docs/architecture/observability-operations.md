@@ -40,7 +40,7 @@ These checks run once in production after the first deploy with Sentry, by the o
 - Cocoa keeps or drops query strings in network breadcrumbs, and the organisation's masking rule covers what it keeps.
 - An apply of the [Sentry Terraform root](../../terraform/README.md#sentry) against the Germany-region organisation creates every alert and monitor, and a second plan shows no changes.
 - The organisation and `cup-worker` scrubbing rules work, the first plan's drift checks pass, and an event in Sentry shows the country only.
-- On iOS, the [WebContent check](../../apps/mobile-app/README.md#ios-webcontent-check) passes.
+- On iOS, the [WebContent check](../../apps/mobile-app/docs/webview-process-loss.md#ios-webcontent-check) passes.
 - One forced error per project reaches production Sentry and emails the operator, and the uptime monitor shows the health check green.
 
 ## Build

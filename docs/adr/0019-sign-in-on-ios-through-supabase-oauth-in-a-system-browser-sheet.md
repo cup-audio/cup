@@ -21,7 +21,7 @@ The iOS app reused the web sign-in: `signInWithOAuth` navigated the WebView to S
 - Before the sheet opens, iOS asks whether "Cup" may use the auth provider's site to sign in. The listener sees Supabase's host there, and Cup cannot change the text.
 - The sheet shares Safari's cookies: a listener already signed in to Google in Safari picks the account without a password. Signing out of Cup does not sign Safari out of Google; the account chooser, which every sign-in requests, lets the listener pick another account.
 - The Keychain outlives the app: a listener who deletes Cup and installs it again is still signed in, as long as the session's refresh token is valid. The mobile E2E suite resets its simulator's Keychain before each test.
-- iOS and Android sign in differently, so a change to the Android adapter does not cover iOS. The [mobile E2E tests](../../qa/mobile-e2e/README.md#sign-in) drive the real `ASWebAuthenticationSession` against the fake auth provider, which redirects to the callback URL without a Google page.
+- iOS and Android sign in differently, so a change to the Android adapter does not cover iOS. The [mobile E2E tests](../../qa/mobile-e2e/docs/sign-in-and-shell.md#sign-in) drive the real `ASWebAuthenticationSession` against the fake auth provider, which redirects to the callback URL without a Google page.
 - Production iOS sign-in needs the Terraform change to Supabase's allow-list applied. Real Google in the sheet stays a manual check on a device.
 - Sign in with Apple ([CUP-45](https://linear.app/cup-audio/issue/CUP-45)) can use the same sheet through Supabase's Apple provider; App Review may still ask for native Apple sign-in, which is a separate decision.
 
