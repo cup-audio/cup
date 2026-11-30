@@ -9,10 +9,6 @@ Accounts and conversion grants both own a duration allowance of generated audio,
 - **One definition, one copy per owner.** Both owners use the same tables and code, and each owner's Durable Object keeps its own copy, created by its own migrations; only the referenced conversion table differs.
 - **Events keep their cause.** Segment events carry the conversion ID as their cause and keep it after the conversion is deleted; grant and adjustment events carry the welcome version or the operator's reason.
 
-## Considered options
-
-- **Mutable balance columns on each owner.** Rejected: a charge or release could not be traced back to its conversion, and a retried settlement could not be told apart from a new one.
-
 ## Consequences
 
 - The event count is the ledger's revision, which orders [usage projections](0113-project-account-usage-into-the-registry-from-the-account.md).

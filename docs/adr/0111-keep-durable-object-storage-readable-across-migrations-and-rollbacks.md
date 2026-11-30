@@ -10,11 +10,6 @@ The account, conversion grant and registry Durable Objects each keep SQLite stor
 
 The package guides list the shims each store keeps: [accounts](../../libs/accounts/README.md#reading-older-rows), [conversion grants](../../libs/conversion-grants/README.md#reading-older-rows) and [registry](../../libs/registry/README.md#reading-older-rows).
 
-## Considered options
-
-- **Forbid rollbacks across a migration.** Rejected: a rollback is the fastest recovery from a bad deploy, and the Workers platform does not tie a code version to a storage version.
-- **Rewrite stored rows to the new shape and drop the old readers.** Rejected: rows written by rolled-back code would reintroduce the old shape after the rewrite.
-
 ## Consequences
 
 - A migration that adds a column or a stored field must say how rows without it read, and come with a test that reads such a row.

@@ -10,10 +10,6 @@ The [account Durable Object](../../libs/accounts/src/durable-object/account-dura
 
 The [accounts guide](../../libs/accounts/README.md#alarm-and-dispatch) lists the rules each step follows, and [conversion deletion](../architecture/conversion-deletion.md) the deletion invariants.
 
-## Considered options
-
-- **Complete the work inside the request.** Rejected: an eviction or failed call partway would leave work neither done nor recorded as owed, and conversion deletion would make the listener wait on every Workflow and R2 call.
-
 ## Consequences
 
 - Every new account step that calls out of the Durable Object must leave persisted intent that the alarm can finish, and must be safe to repeat.

@@ -11,11 +11,6 @@ The web player, the Android and iOS apps and the native players load the narrati
 
 [Signed media URL](../architecture/authentication.md#signed-media-url) and [signed position URL](../architecture/authentication.md#signed-position-url) describe the verification order, the answers and the cross-origin policy.
 
-## Considered options
-
-- **Cookies.** Rejected: the apps embed media from their own origins (`https://localhost`, `capacitor://localhost`), and the Android native player fetches outside the WebView, so a cookie would not reach the Worker.
-- **Stored per-URL tokens.** Rejected: every handed-out URL would be a row to write, look up and expire, while access is re-checked on every request anyway.
-
 ## Consequences
 
 - A leaked URL works for anyone until it expires, but only while its principal keeps access; sign-out does not revoke it, and rotating the signing key is the only way to revoke every URL at once.

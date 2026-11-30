@@ -8,10 +8,6 @@ Account deletion removes the account's data, its Supabase identity and its route
 - **The account delivers through an outbox.** The account's [lifecycle](../../libs/accounts/src/storage/account-lifecycle.ts) makes its local transitions atomically together with the intent to deliver them; delivery to the registry is a persisted, replayable outbox.
 - **Identity deletion and storage cleanup retry independently.** An identity-provider outage must not block Cup storage cleanup, and the identity mapping is removed only after both succeed.
 
-## Considered options
-
-- **Let the account object coordinate its own deletion.** Rejected: erasure deletes the rows that would hold the remaining intent, so the identity deletion and completion notice could be lost.
-
 ## Consequences
 
 - Stored deletion attempts in the account never reach `erased`, because erasure deletes their rows; the registry's attempt is the record of completion.

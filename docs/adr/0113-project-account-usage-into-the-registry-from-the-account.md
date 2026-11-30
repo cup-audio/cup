@@ -8,10 +8,6 @@ Operator account listings need every account's duration usage, but each account 
 - **The account pushes until the registry confirms.** The account records the revision the registry last confirmed and pushes whenever the registry lacks the current one; its alarm retries until the registry confirms that or a later revision. The confirmed revision only moves forward, since confirmations can arrive out of order.
 - **The registry pulls what it lacks.** It pulls usage for an active account whose projection it lacks, such as a new account, and its alarm backfills accounts that predate projections or whose first pull failed. A pull also confirms the usage at the account.
 
-## Considered options
-
-- **Call every account when listing.** Rejected: a listing would make one Durable Object call per account.
-
 ## Consequences
 
 - Operator listings may briefly show older usage until a push or pull lands; the revision keeps them from going backwards.

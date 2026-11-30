@@ -8,11 +8,6 @@ A conversion keeps synthesizing segments long after it was prepared, through ret
 - **The narration pace is keyed by policy.** `getSpeedFactor` derives the pace from the provider and policy version rather than from a configuration field or the current default, so a stored manifest or segment needs no further metadata to tell its pace, and policy 6 manifests keep their pace after a later policy becomes the deployment configuration.
 - **Every policy a stored manifest may record stays in the code.** [Audiobook production](../../libs/audiobook-production/README.md#speech-policies) lists what each one sends.
 
-## Considered options
-
-- **Synthesize remaining segments with the current default.** Rejected: one audiobook would mix voices, paces and language handling, and stored segments could no longer be matched to the configuration that produced them.
-- **Record the pace as its own manifest field.** Not chosen: manifests written before the field existed would need a migration, while the policy version already identifies the pace.
-
 ## Consequences
 
 - Retiring a speech policy's code requires that no stored manifest or segment records it any more.
