@@ -9,3 +9,5 @@ libs/operator-api.routes/test/__snapshots__/openapi.json linguist-generated=true
 apps/mobile-app/android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml linguist-generated=true
 apps/mobile-app/ios/App/CapApp-SPM/Package.swift linguist-generated=true
 **/.terraform.lock.hcl linguist-generated=true
+.agents/skills/** linguist-generated=true
+skills-lock.json linguist-generated=true

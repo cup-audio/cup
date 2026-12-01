@@ -9,6 +9,8 @@ export default defineConfig({
   ...baseConfig,
   ignorePatterns: [
     ...baseConfig.ignorePatterns,
+    // third-party skills vendored by the skills CLI, kept as upstream wrote them
+    ".agents/**",
     "**/worker-configuration.d.ts",
     "libs/*-api.routes/test/__snapshots__/openapi.json",
   ],
