@@ -56,7 +56,7 @@ export function readRecentQueue(dumpsysInput: string): string {
 function readRecentTouches(dumpsysInput: string): QueuedTouch[] {
   return [
     ...readRecentQueue(dumpsysInput).matchAll(
-      /MotionEvent\([^\n]*?eventTime=(\d+), source=TOUCHSCREEN,[^\n]*?action=(\w+),[^\n]*?pointers=\[0: \((-?[\d.]+), (-?[\d.]+)\)/gu,
+      /MotionEvent\([^\n]*?eventTime=(\d+)(?:ns)?, source=TOUCHSCREEN,[^\n]*?action=(\w+),[^\n]*?pointers=\[0: \((-?[\d.]+), (-?[\d.]+)\)/gu,
     ),
   ].map(([, eventTimeNanoseconds, action, x, y]) => ({
     action: toTouchAction(action),

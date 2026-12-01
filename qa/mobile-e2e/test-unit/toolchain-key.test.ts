@@ -30,7 +30,7 @@ test("writes the same Android key on every run while the toolchain stays the sam
   await writeSourceProperties(sdkRoot, "emulator", "Pkg.Revision=36.4.10\nPkg.BuildId=15004761");
   await writeSourceProperties(
     sdkRoot,
-    "system-images/android-36/google_apis/arm64-v8a",
+    "system-images/android-37.0/google_apis/arm64-v8a",
     "Pkg.Revision=7",
   );
   const javaHome = await writeFakeJava(directory, "21.0.8+9-b1038.76", "JetBrains s.r.o.");
@@ -50,7 +50,7 @@ test("writes the same Android key on every run while the toolchain stays the sam
     platform: { package: `platforms;android-${compileSdkVersion}`, revision: "2" },
     emulator: { revision: "36.4.10", buildId: "15004761" },
     systemImage: {
-      package: "system-images;android-36;google_apis;arm64-v8a",
+      package: "system-images;android-37.0;google_apis;arm64-v8a",
       revision: "7",
     },
     java: { runtimeVersion: "21.0.8+9-b1038.76", vendor: "JetBrains s.r.o." },

@@ -14,7 +14,9 @@ export type AndroidHost = {
   readonly javaHome: string | undefined;
 };
 
-export const SYSTEM_IMAGE_PACKAGE = "system-images;android-36;google_apis;arm64-v8a";
+export const SYSTEM_IMAGE_PLATFORM = "android-37.0";
+
+export const SYSTEM_IMAGE_PACKAGE = `system-images;${SYSTEM_IMAGE_PLATFORM};google_apis;arm64-v8a`;
 
 const ANDROID_STUDIO_JAVA_HOME = "/Applications/Android Studio.app/Contents/jbr/Contents/Home";
 

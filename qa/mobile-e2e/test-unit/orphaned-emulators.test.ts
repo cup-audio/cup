@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 
 import { findOrphanedEmulators } from "#src/android/emulator.ts";
 
-const AVD_ARGS = "-avd cup-mobile-e2e-api36-ram4g -no-window -no-audio -read-only";
+const AVD_ARGS = "-avd cup-mobile-e2e-api37-ram4g -no-window -no-audio -read-only";
 
 test("an emulator whose run still runs is kept", () => {
   const processes = [
