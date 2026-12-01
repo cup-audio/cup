@@ -9,7 +9,7 @@ Cup keeps an LLM-maintained wiki in `docs/`: agents write and maintain the pages
 | Vocabulary    | [`GLOSSARY.md`](../GLOSSARY.md)                                                                 | Definitions: what each term means                    |
 | Current state | [`architecture/`](../architecture/README.md) and the guides listed in the [index](../README.md) | The present: what the checkout does now              |
 | Decisions     | [`adr/`](../adr/README.md)                                                                      | Why: the reasons behind what the code does now       |
-| Evidence      | [`research/`](../research/README.md)                                                            | History: what was found, when and from which sources |
+| Evidence      | Unmerged `research/<name>` and `prototype/<name>` branches                                      | History: what was found, when and from which sources |
 
 The code is the source of truth for behaviour. Current-state pages need the most upkeep, so keep them small: cover only what no single file shows (how components relate, invariants, flows across components, data ownership) and link to the code for the rest. A section past about 300 words or a page past about 1,500 is a compaction signal. When a rule can be enforced by a lint rule, an import boundary, a contract snapshot or a test, enforce it there and let the page name the check instead of restating the rule; prose keeps the rationale and the flows no check expresses.
 
@@ -37,7 +37,7 @@ Label plans, unknowns, implementation gaps and manual prerequisites as such: an 
 
 Write an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off (the `domain-modeling` skill's test). Each ADR names the issue where it was decided and the change that implemented it. When the code moves on from an ADR, write a new numbered ADR for the decision the code now follows, name the dropped approach and why it was dropped in its Considered options, delete the old ADR (Git keeps it), and repoint every link to it. When only part of an ADR stops holding, rewrite it to the part that still does and move the dropped part into the Considered options of the ADR that replaced it. ADRs carry no status field. Delete an ADR that no longer passes the test.
 
-A research page keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, record contradictions you cannot resolve, and add it to the [research index](../research/README.md). Intake is done when the investigation is indexed and its implications are reflected in the affected pages or recorded as unresolved. When its conclusion stops guiding the project, add a dated note linking what replaced it.
+An investigation lives on its own unmerged `research/<name>` or `prototype/<name>` branch, which keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, link the branch from them, and record contradictions you cannot resolve. Intake is done when its implications are reflected in the affected pages or recorded as unresolved.
 
 ## Review the wiki's health
 

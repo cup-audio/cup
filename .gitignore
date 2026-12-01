@@ -21,7 +21,6 @@ TODO.md
 **/.env.local
 **/.env.evals
 
-/docs/research/gemini-3.8-tts-comparison/
 **/.terraform/
 **/*.tfstate
 **/*.tfstate.*

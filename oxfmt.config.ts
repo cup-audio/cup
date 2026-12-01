@@ -12,13 +12,7 @@ export default defineConfig({
     "**/worker-configuration.d.ts",
     "libs/*-api.routes/test/__snapshots__/openapi.json",
   ],
-  overrides: [
-    ...baseConfig.overrides,
-    {
-      files: ["docs/research/pi-cloudflare-non-streaming-chat-completions.md"],
-      options: { proseWrap: "never" },
-    },
-  ],
+  overrides: [...baseConfig.overrides],
   sortImports: {
     customGroups: [
       {
