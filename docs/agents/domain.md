@@ -9,7 +9,7 @@ Cup keeps an LLM-maintained wiki in `docs/`: agents write and maintain the pages
 | Vocabulary    | [`GLOSSARY.md`](../GLOSSARY.md)                                                                 | Definitions: what each term means                    |
 | Current state | [`architecture/`](../architecture/README.md) and the guides listed in the [index](../README.md) | The present: what the checkout does now              |
 | Decisions     | [`adr/`](../adr/README.md)                                                                      | Why: the reasons behind what the code does now       |
-| Evidence      | [`research/`](../research/README.md)                                                            | History: what was found, when and from which sources |
+| Evidence      | Unmerged `research/<name>` and `prototype/<name>` branches                                      | History: what was found, when and from which sources |
 
 The code is the source of truth for behaviour. Current-state pages need the most upkeep, so keep them small: cover only what no single file shows (how components relate, invariants, flows across components, data ownership) and link to the code for the rest. A section past about 300 words or a page past about 1,500 is a compaction signal. When a rule can be enforced by a lint rule, an import boundary, a contract snapshot or a test, enforce it there and let the page name the check instead of restating the rule; prose keeps the rationale and the flows no check expresses.
 
@@ -37,20 +37,7 @@ Label plans, unknowns, implementation gaps and manual prerequisites as such: an 
 
 Write an ADR only for a decision that is hard to reverse, surprising without context, and the result of a real trade-off (the `domain-modeling` skill's test). Each ADR names the issue where it was decided and the change that implemented it. When the code moves on from an ADR, write a new numbered ADR for the decision the code now follows, name the dropped approach and why it was dropped in its Considered options, delete the old ADR (Git keeps it), and repoint every link to it. When only part of an ADR stops holding, rewrite it to the part that still does and move the dropped part into the Considered options of the ADR that replaced it. ADRs carry no status field. Delete an ADR that no longer passes the test.
 
-A research page keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, record contradictions you cannot resolve, and add it to the [research index](../research/README.md). Intake is done when the investigation is indexed and its implications are reflected in the affected pages or recorded as unresolved. When its conclusion stops guiding the project, add a dated note linking what replaced it.
-
-## Land a finished effort
-
-An effort planned with the `wayfinder` skill (a map with decision tickets, often a spec and research) and then built leaves planning material behind. Cup runs wayfinder on [GitHub Issues](issue-tracker.md), where decision tickets stay in closed issues that ADRs can link; local `.scratch/` maps are for throwaway work. **Landing** moves what stays true into the wiki and retires the rest. Land an effort once its build is merged:
-
-1. Read the map's Decisions so far and Out of scope, the spec, the research findings, and the merged code.
-2. Research: copy an investigation into `research/` only when an ADR or an architecture page cites it as the rationale for what was built; code and pages already carry what the rest found. Copy it from where wayfinder left it (an unmerged `research/<name>` branch or `.scratch/<effort>/`), with a dated incorporation note at the top that links the ADR or page holding the decision instead of restating it, names what the project did differently, and ends with a permalink to the original at its commit. List every investigation left uncopied by permalink in the landing change's description; push a `.scratch/` one to a `research/<name>` branch first, so the permalink outlives the folder.
-3. Decisions: write an ADR for each decision that passes the ADR test. Every other decision is visible in the code, explained on an architecture page, or no longer matters.
-4. Current state: describe what was built on the architecture pages, verified against the code rather than the spec. Spec content that was not built becomes a labelled plan on the page it affects, or is dropped.
-5. Vocabulary: check every term the effort introduced against the glossary.
-6. Retire the planning material: make the landing change close the map issue, with a closing keyword (`Closes #<map>`) in its pull request description so merging the landing closes the map, or, for a local map, delete `.scratch/<effort>/` in the same change (git keeps it). Leave the map open until the landing merges. Repoint every reference to it in `AGENTS.md` and package docs.
-
-Landing is done when every line of the map's Decisions so far is accounted for (ADR, architecture page, or dropped, each listed in the commit or PR description), every research file is indexed, and nothing in the repository still references the retired planning material.
+An investigation lives on its own unmerged `research/<name>` or `prototype/<name>` branch, which keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, link the branch from them, and record contradictions you cannot resolve. Intake is done when its implications are reflected in the affected pages or recorded as unresolved.
 
 ## Review the wiki's health
 

@@ -24,5 +24,5 @@ This replaces the 80-millisecond rate only. Reserving before synthesis, settling
 
 ## Evidence
 
-- Today's pace per character: [Narration audio per character](../research/narration-characters-to-duration.md).
+- Today's pace per character: [Narration audio per character](https://github.com/cup-audio/cup/blob/research/narration-characters-to-duration/docs/research/narration-characters-to-duration.md).
 - The pace at ×1.05: the listening prototype on the unmerged branch `prototype/narration-pace` at [`ecfa2311`](https://github.com/cup-audio/cup/tree/ecfa2311929a894ef2c4ba6498d2cc70070c600e/libs/audiobook-production/prototype-narration-pace), in `summary.json`.

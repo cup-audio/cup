@@ -33,9 +33,9 @@ The map compared these against overlap and cut before choosing it:
 
 ## Evidence
 
-- Boundary diagnosis: [Segment boundary diagnosis](../research/segment-boundary-diagnosis.md).
-- Blind A/B of the approaches: [Segment boundary approaches](../research/segment-boundary-approaches.md).
-- Gemini capability research: [Gemini TTS unspoken context](../research/gemini-tts-unspoken-context.md) and [Long-form Gemini narration across segment boundaries](../research/gemini-long-form-segment-boundaries.md).
-- Speech recognition research: [Overlap-and-cut aligner](../research/overlap-cut-aligner.md).
+- Boundary diagnosis: [Segment boundary diagnosis](https://github.com/cup-audio/cup/blob/prototype/segment-boundary-diagnosis/docs/research/segment-boundary-diagnosis.md).
+- Blind A/B of the approaches: [Segment boundary approaches](https://github.com/cup-audio/cup/blob/prototype/segment-boundary-approaches/docs/research/segment-boundary-approaches.md).
+- Gemini capability research: [Gemini TTS unspoken context](https://github.com/cup-audio/cup/blob/research/gemini-tts-unspoken-context/docs/research/gemini-tts-unspoken-context.md) and [Long-form Gemini narration across segment boundaries](https://github.com/cup-audio/cup/blob/research/gemini-long-form-segment-boundaries/docs/research/gemini-long-form-segment-boundaries.md).
+- Speech recognition research: [Overlap-and-cut aligner](https://github.com/cup-audio/cup/blob/research/overlap-cut-aligner/docs/research/overlap-cut-aligner.md).
 - Production conversion `92ca68bc-fa8d-4b83-b369-4a41a9cba654` on 2026-11-13: one `overlap-and-cut-fallback` log with reason `cut-check-failed`, at sequence 16 of 17.
 - Live re-runs of that boundary ("(Reuters, APA, Michael Windisch, 12.11.2026)" before "Hinweis: Dieser Artikel wird laufend aktualisiert, …") on 2026-11-13: in the failed takes the real pause before "Hinweis" lay at 5.53–6.35 s and 6.14–7.10 s while the longest silence the search could see lasted 50 ms and 40 ms; one accepted take cut at 2.85 s, before the date, with the real pause at 5.17–5.82 s.

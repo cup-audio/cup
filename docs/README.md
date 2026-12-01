@@ -91,7 +91,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 
 ## Decisions and evidence
 
-[ADRs](adr/README.md) record why the code is the way it is, one decision the code follows today per ADR; [research](research/README.md) is dated history that keeps investigations with their sources and observation dates. A decision may not be fully built, and a research recommendation may have been superseded; architecture pages identify material implementation gaps and link to the relevant decisions.
+[ADRs](adr/README.md) record why the code is the way it is, one decision the code follows today per ADR; research is dated history that keeps investigations with their sources and observation dates on unmerged `research/<name>` and `prototype/<name>` branches, linked from the pages they inform. A decision may not be fully built, and a research recommendation may have been superseded; architecture pages identify material implementation gaps and link to the relevant decisions.
 
 ## Maintain this documentation
 
@@ -99,7 +99,7 @@ Agents maintain these pages by the [wiki schema](agents/domain.md).
 
 | Page                                                      | Purpose                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, landing, health review |
+| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, health review          |
 | [Documentation search](agents/documentation-search.md)    | Find every page that describes a concept before changing it         |
 | [Issue tracker](agents/issue-tracker.md)                  | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps |
 | [Triage labels](agents/triage-labels.md)                  | Label strings for the canonical triage roles                        |

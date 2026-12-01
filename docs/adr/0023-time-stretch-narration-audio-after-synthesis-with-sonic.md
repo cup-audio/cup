@@ -23,7 +23,7 @@ Listeners found Cup's narration a little slow: every audiobook was narrated at t
 
 ## Evidence
 
-- Pace-control research: [Gemini TTS pace controls](../research/gemini-tts-pace-controls.md).
-- Characters-to-duration research: [Narration audio per character](../research/narration-characters-to-duration.md).
+- Pace-control research: [Gemini TTS pace controls](https://github.com/cup-audio/cup/blob/research/gemini-tts-pace-controls/docs/research/gemini-tts-pace-controls.md).
+- Characters-to-duration research: [Narration audio per character](https://github.com/cup-audio/cup/blob/research/narration-characters-to-duration/docs/research/narration-characters-to-duration.md).
 - Listening prototype: the unmerged branch `prototype/narration-pace` at [`ecfa2311`](https://github.com/cup-audio/cup/tree/ecfa2311929a894ef2c4ba6498d2cc70070c600e/libs/audiobook-production/prototype-narration-pace), with every clip and its milliseconds per character in `summary.json`.
-- Time-stretch technology comparison: [Time-stretch technology](../research/time-stretch-technology.md), whose [archive](../research/time-stretch-technology.tar.xz) holds the build scripts for Sonic, the minimal FFmpeg `atempo` build, SoundTouch and Signalsmith Stretch.
+- Time-stretch technology comparison: [Time-stretch technology](https://github.com/cup-audio/cup/blob/research/time-stretch-technology/docs/research/time-stretch-technology.md), whose [archive](https://github.com/cup-audio/cup/blob/research/time-stretch-technology/docs/research/time-stretch-technology.tar.xz) holds the build scripts for Sonic, the minimal FFmpeg `atempo` build, SoundTouch and Signalsmith Stretch.

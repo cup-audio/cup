@@ -50,4 +50,4 @@ Notices go to Resend. A permanent rejection is final; other failures, timeouts, 
 
 Sources: [notification and receipt implementation](../../libs/registry/src/account-deletion/deletion-coordinator.ts) and the [Resend call](../../libs/registry/src/providers/resend-email.ts). See [production configuration](../production-configuration.md#email) for configuration and the [operator CLI](../../apps/operator-cli/README.md#list-account-deletions) for inspection.
 
-Related research: [provider deletion](../research/social-signup/account-deletion-research.md), [transactional email](../research/social-signup/transactional-email-research.md), and [telemetry retention](../research/social-signup/telemetry-retention-research.md).
+Related research: [provider deletion](https://github.com/cup-audio/cup/blob/research/social-signup/docs/research/social-signup/account-deletion-research.md), [transactional email](https://github.com/cup-audio/cup/blob/research/social-signup/docs/research/social-signup/transactional-email-research.md), and [telemetry retention](https://github.com/cup-audio/cup/blob/research/social-signup/docs/research/social-signup/telemetry-retention-research.md).
