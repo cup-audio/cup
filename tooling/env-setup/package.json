@@ -1,9 +1,6 @@
 {
   "name": "@cup/env-setup",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

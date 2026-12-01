@@ -1,9 +1,6 @@
 {
   "name": "@cup/api-server",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*",

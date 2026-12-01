@@ -4,9 +4,6 @@
   "bin": {
     "toolchain-key": "./src/cli.ts"
   },
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

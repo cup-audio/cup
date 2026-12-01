@@ -4,10 +4,6 @@
   "bin": {
     "cup-brand-assets-cli": "./src/cli.ts"
   },
-  "files": [
-    "src/**",
-    "assets/**"
-  ],
   "type": "module",
   "exports": {
     "./package.json": "./package.json",

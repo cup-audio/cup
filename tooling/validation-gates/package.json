@@ -1,9 +1,6 @@
 {
   "name": "@cup/validation-gates",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

@@ -2,9 +2,6 @@
   "name": "@cup/workspace-checks",
   "private": true,
   "description": "Tests for invariants that span every workspace package, such as which package.json exports each package may declare",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*",

@@ -1,9 +1,6 @@
 {
   "name": "@cup/cloudflare-worker",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#scripts/*.ts": "./scripts/*.ts",

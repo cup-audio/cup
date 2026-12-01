@@ -1,9 +1,6 @@
 {
   "name": "@cup/operator-api.client",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

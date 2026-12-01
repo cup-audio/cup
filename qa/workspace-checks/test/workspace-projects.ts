@@ -8,7 +8,7 @@ export type WorkspaceProjectLocation = {
   absolutePath: string;
 };
 
-const REPOSITORY_ROOT = path.join(import.meta.dirname, "../../..");
+export const REPOSITORY_ROOT = path.join(import.meta.dirname, "../../..");
 
 const pnpmProjectListSchema = z.array(z.object({ name: z.string(), path: z.string() }));
 

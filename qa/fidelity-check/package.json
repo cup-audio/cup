@@ -2,9 +2,6 @@
   "name": "@cup/fidelity-check",
   "private": true,
   "description": "Compares a rendered screen with the design's image and reports its layout, fonts and colors",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

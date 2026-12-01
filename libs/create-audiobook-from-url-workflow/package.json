@@ -1,9 +1,6 @@
 {
   "name": "@cup/create-audiobook-from-url-workflow",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

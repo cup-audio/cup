@@ -2,9 +2,6 @@
   "name": "@cup/sentry-stub",
   "private": true,
   "description": "A node:http stand-in for Sentry's envelope endpoint that records what a test would have sent to Sentry, and a Playwright fixture that fails a web E2E test whose page requests Sentry",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

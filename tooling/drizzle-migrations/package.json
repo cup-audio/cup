@@ -1,9 +1,6 @@
 {
   "name": "@cup/drizzle-migrations",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

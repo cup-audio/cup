@@ -4,10 +4,6 @@
   "bin": {
     "comment-ratchet": "./src/cli.ts"
   },
-  "files": [
-    "src/**",
-    "comment-baseline.json"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

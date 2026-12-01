@@ -2,9 +2,6 @@
   "name": "@cup/telemetry.core",
   "private": true,
   "description": "Cup telemetry keys, URL masking and privacy hooks shared by every runtime, without a Sentry SDK",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

@@ -2,9 +2,6 @@
   "name": "@cup/telemetry.cloudflare",
   "private": true,
   "description": "Sentry options, privacy hooks and helpers for the Worker, its Durable Objects and Workflows",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

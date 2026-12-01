@@ -1,9 +1,6 @@
 {
   "name": "@cup/registry",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*",

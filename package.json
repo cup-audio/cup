@@ -1,15 +1,6 @@
 {
   "name": "@cup/monorepo-root",
   "private": true,
-  "files": [
-    "./patches/**",
-    "./.pnpmfile.cjs",
-    "./.pnpmfile.mjs",
-    "./pnpm-lock.yaml",
-    "./pnpm-workspace.yaml",
-    "./postinstall.sh",
-    "./preinstall.sh"
-  ],
   "type": "module",
   "scripts": {
     "boundaries": "turbo boundaries",
