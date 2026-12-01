@@ -102,9 +102,9 @@ export const DSSheet: React.FC<DSSheetProps> = ({
               width: calc(min(100%, var(--app-max-width)) - 2 * var(--spacing-gutter));
               min-height: min(313px, calc(100dvh - 2 * var(--spacing-gutter)));
               max-height: calc(100dvh - 2 * var(--spacing-gutter));
-              padding-block: calc(1.5 * var(--spacing-base))
-                calc(var(--spacing-gutter) + env(safe-area-inset-bottom, 0px));
-              padding-inline: var(--spacing-gutter);
+              padding-block: var(--spacing-overlay)
+                calc(var(--spacing-overlay) + env(safe-area-inset-bottom, 0px));
+              padding-inline: var(--spacing-overlay);
 
               overflow: auto;
               overscroll-behavior: contain;

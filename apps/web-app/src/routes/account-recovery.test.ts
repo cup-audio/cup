@@ -31,7 +31,7 @@ test("the page shows no account chrome", async ({ mount, page }) => {
 test("an active account has nothing to restore and is sent to Recents", async ({ mount }) => {
   const component = await mount("routes/account-recovery/ActiveAccount");
   await expect(component.getByText("This account is not scheduled for deletion.")).toBeVisible();
-  await expect(component.getByRole("button", { name: "Delete account…" })).toHaveCount(0);
+  await expect(component.getByRole("button", { name: "Delete account" })).toHaveCount(0);
 
   await component.getByRole("link", { name: "Go to Recent" }).click();
   await expect(component.getByRole("heading", { name: "Recent", exact: true })).toBeVisible();

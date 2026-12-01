@@ -86,11 +86,13 @@ test("stays signed out after signing out and relaunching", async () => {
   await waitForRecents(webView, 1);
 
   await webView.$('a[aria-label="Account"]').click();
-  await webView.$("button=Delete account…").click();
+  await webView.$("button=Delete account").click();
+  const emailField = webView.$('input[type="email"]');
+  await emailField.setValue(await emailField.getAttribute("placeholder"));
+  const deleteAccount = webView.$("button=Delete account");
+  await deleteAccount.waitForEnabled({ timeout: 10_000 });
+  await deleteAccount.click();
   await app.device.continueGoogleSignIn();
-  const scheduleDeletion = webView.$("button=Schedule deletion");
-  await scheduleDeletion.waitForEnabled({ timeout: 30_000 });
-  await scheduleDeletion.click();
   await waitForLandingPage(webView);
 
   await app.device.relaunch();

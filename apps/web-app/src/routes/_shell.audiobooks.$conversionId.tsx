@@ -648,7 +648,7 @@ function NarrationDocument({
           color: var(--color-ink-60);
 
           & > article > * {
-            margin-block-end: var(--line-height-paragraph);
+            margin-block-end: calc(4 * var(--spacing-base));
           }
 
           & > article > h1,

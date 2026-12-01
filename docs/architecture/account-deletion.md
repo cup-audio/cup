@@ -20,7 +20,7 @@ Identity deletion and Cup storage cleanup retry independently; an identity-provi
 
 ## Confirmation and recovery
 
-Deletion and recovery require a one-use challenge and fresh Google authentication for the same identity, as described in [authentication](authentication.md#operator-access-and-lifecycle-confirmation). Signing in alone does not restore access.
+Deletion and recovery require a one-use challenge and fresh Google authentication for the same identity, as described in [authentication](authentication.md#operator-access-and-lifecycle-confirmation). Signing in alone does not restore access. Before requesting the challenge for a deletion, the web app's account dialog asks the listener to type the account's email address; this guards against a mistaken tap and is checked only in the client, while the fresh sign-in stays the server's proof ([web app](web-app.md#routes-and-navigation)).
 
 Lifecycle endpoints belong to the [listener API](README.md#api-definitions). A refused confirmation is an explicit conflict, while unexpected storage or registry failures remain operational errors. After scheduling, the API attempts Google token revocation when the client supplies a provider token, verifies that it belongs to the same identity, and records the outcome. Revocation failure does not undo scheduling; a failure to record the outcome is reported as an operational error, not a rejected confirmation.
 

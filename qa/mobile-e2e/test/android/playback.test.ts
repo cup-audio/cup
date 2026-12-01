@@ -374,11 +374,10 @@ test("signing out saves the position one last time through the position URL and 
   await webView.$(`${PLAYER} button[aria-label="Play"]`).click();
   await waitForCupMediaSession(device, "PLAYING");
 
-  const signingOut = await startSigningOut(device, webView);
-  webView = signingOut.webView;
+  await openAccountDeletion(webView);
   expect(await cupMediaPlaybackService(device)).toBeDefined();
   const savesBeforeSignOut = positionSaves(conversionId).length;
-  await signingOut.scheduleDeletion.click();
+  webView = await deleteAccount(device, webView);
   await waitForLandingPage(webView);
 
   await waitForSessionToEnd(device, 15_000);
@@ -419,9 +418,9 @@ test(
     expect(positionSaves(conversionId)).toHaveLength(savesBeforeSignOut);
 
     await device.bringToForeground();
-    const signingOut = await startSigningOut(device, await device.webView());
-    await signingOut.scheduleDeletion.click();
-    await waitForLandingPage(signingOut.webView);
+    const foregroundWebView = await device.webView();
+    await openAccountDeletion(foregroundWebView);
+    await waitForLandingPage(await deleteAccount(device, foregroundWebView));
     await waitForSaveAfter(conversionId, savesBeforeSignOut);
   },
 );
@@ -495,16 +494,20 @@ async function openNewAudiobook(
   return { webView, title, durationMilliseconds, conversionId };
 }
 
-async function startSigningOut(device: AndroidAppDevice, webView: WebdriverIO.Browser) {
+async function openAccountDeletion(webView: WebdriverIO.Browser) {
   await webView.$('a[aria-label="Back"]').click();
   await waitForRecents(webView, 1);
   await webView.$('a[aria-label="Account"]').click();
-  await webView.$("button=Delete account…").click();
+  await webView.$("button=Delete account").click();
+  const emailField = webView.$('input[type="email"]');
+  await emailField.setValue(await emailField.getAttribute("placeholder"));
+  await webView.$("button=Delete account").waitForEnabled({ timeout: 10_000 });
+}
+
+async function deleteAccount(device: AndroidAppDevice, webView: WebdriverIO.Browser) {
+  await webView.$("button=Delete account").click();
   await device.continueGoogleSignIn();
-  const signedInWebView = await device.webView();
-  const scheduleDeletion = signedInWebView.$("button=Schedule deletion");
-  await scheduleDeletion.waitForEnabled({ timeout: 30_000 });
-  return { webView: signedInWebView, scheduleDeletion };
+  return device.webView();
 }
 
 function audiobookFetches(conversionId: string): number {
