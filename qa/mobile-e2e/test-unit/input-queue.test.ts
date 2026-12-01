@@ -35,6 +35,21 @@ test("a swipe whose release came long after its last move reports that gap", () 
   });
 });
 
+test("Android 17's event times with an ns unit read the same as bare nanoseconds", () => {
+  const dumpsys = dumpsysInput(
+    [
+      touch(378_336, "DOWN", 540, 1193),
+      touch(378_474, "MOVE", 540, 343.8),
+      touch(378_552, "UP", 540, 0),
+    ].map((line) => line.replace(/eventTime=(\d+),/u, "eventTime=$1ns,")),
+  );
+
+  expect(readDeliveredSwipe(dumpsys, SWIPE)).toStrictEqual({
+    lastMoveY: 343.8,
+    lastMoveToReleaseMilliseconds: 78,
+  });
+});
+
 test("a swipe whose release closely followed its last move reports the short gap", () => {
   const dumpsys = dumpsysInput([
     touch(352_900, "DOWN", 540, 1193),

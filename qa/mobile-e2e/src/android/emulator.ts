@@ -6,7 +6,11 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import { SYSTEM_IMAGE_PACKAGE, type AndroidHost } from "#src/android/preflight.ts";
+import {
+  SYSTEM_IMAGE_PACKAGE,
+  SYSTEM_IMAGE_PLATFORM,
+  type AndroidHost,
+} from "#src/android/preflight.ts";
 import { isErrorWithCode, run, stopChild, waitFor, withLock } from "#src/host.ts";
 
 export type Emulator = {
@@ -21,12 +25,14 @@ export type ListedProcess = {
 };
 
 const AVD_HOME = path.join(os.homedir(), "Library", "Caches", "cup-mobile-e2e", "avd");
-const AVD_NAME = "cup-mobile-e2e-api36-ram4g";
+const AVD_NAME = "cup-mobile-e2e-api37-ram4g";
 const AVD_ARGUMENT = `-avd ${AVD_NAME} `;
 const LAUNCHD_PID = 1;
 const RAM_SIZE = "4096";
 const SNAPSHOT_READY_MARKER = path.join(AVD_HOME, `${AVD_NAME}.snapshot-ready`);
 const PREPARATION_LOCK = path.join(AVD_HOME, `${AVD_NAME}.lock`);
+const AVD_INI = path.join(AVD_HOME, `${AVD_NAME}.ini`);
+const AVD_CONFIG = path.join(AVD_HOME, `${AVD_NAME}.avd`, "config.ini");
 
 const BOOT_TIMEOUT_MS = 180_000;
 
@@ -160,7 +166,8 @@ async function prepareSnapshot(host: AndroidHost): Promise<void> {
         ],
         { env: androidEnvironment(host) },
       );
-      await setAvdConfig("hw.ramSize", RAM_SIZE);
+      await setIniValue(AVD_INI, "target", SYSTEM_IMAGE_PLATFORM);
+      await setIniValue(AVD_CONFIG, "hw.ramSize", RAM_SIZE);
       const { serial, process: emulatorProcess } = await startEmulator(host, ["-no-snapshot-load"]);
       try {
         await waitForBoot(host, serial, emulatorProcess);
@@ -276,13 +283,12 @@ async function waitForBoot(
   );
 }
 
-async function setAvdConfig(key: string, value: string): Promise<void> {
-  const configPath = path.join(AVD_HOME, `${AVD_NAME}.avd`, "config.ini");
-  const lines = (await fs.readFile(configPath, "utf8"))
+async function setIniValue(iniPath: string, key: string, value: string): Promise<void> {
+  const lines = (await fs.readFile(iniPath, "utf8"))
     .split("\n")
     .filter((line) => !line.startsWith(`${key} `) && !line.startsWith(`${key}=`));
   await fs.writeFile(
-    configPath,
+    iniPath,
     [...lines.filter((line) => line !== ""), `${key} = ${value}`, ""].join("\n"),
   );
 }
