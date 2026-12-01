@@ -74,6 +74,10 @@ When you commit a new kind of generated file, mark its path `linguist-generated=
 
 Worker types (`worker-configuration.d.ts`) are generated, not committed: postinstall and the `turbo:cf-typegen` task, which build, lint, and test wait for, write them from each Wrangler config. If your editor reports missing Worker types, run `pnpm cf-typegen`.
 
+## Agent skills
+
+Third-party agent skills are vendored with the skills CLI (`pnpm dlx skills add`): their files live in `.agents/skills/`, `.claude/skills/` holds symlinks to them for Claude Code, and `skills-lock.json` pins each one to an upstream commit; `pnpm dlx skills update --project` moves them to newer commits. The vendored files stay as upstream wrote them, so oxfmt, markdownlint and Knip skip `.agents/**`, markdownlint also skips the symlinks it would follow under `.claude/skills/` (it reads their names from `skills-lock.json`), and `.gitattributes` marks them generated. Their example code is not part of this monorepo. The repository's own skills, such as `/delete-comment`, are plain directories in `.claude/skills/` and are checked like any other file.
+
 ## Repository References
 
 | Need                                                                                                 | File                                                           |

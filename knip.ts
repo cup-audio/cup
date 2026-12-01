@@ -2,11 +2,7 @@ import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
   $schema: "./node_modules/knip/schema.json",
-  ignore: [
-    ".patricktree-stack/**",
-    // third-party skills vendored by the skills CLI; their example code is not part of this monorepo
-    ".agents/**",
-  ],
+  ignore: [".patricktree-stack/**", ".agents/**"],
   workspaces: {
     ".": {
       ignoreBinaries: ["uvx"],
