@@ -31,8 +31,8 @@ const LAUNCHD_PID = 1;
 const RAM_SIZE = "4096";
 const SNAPSHOT_READY_MARKER = path.join(AVD_HOME, `${AVD_NAME}.snapshot-ready`);
 const PREPARATION_LOCK = path.join(AVD_HOME, `${AVD_NAME}.lock`);
-const AVD_INI = path.join(AVD_HOME, `${AVD_NAME}.ini`);
-const AVD_CONFIG = path.join(AVD_HOME, `${AVD_NAME}.avd`, "config.ini");
+const AVD_POINTER_INI = path.join(AVD_HOME, `${AVD_NAME}.ini`);
+const AVD_CONFIG_INI = path.join(AVD_HOME, `${AVD_NAME}.avd`, "config.ini");
 
 const BOOT_TIMEOUT_MS = 180_000;
 
@@ -166,8 +166,8 @@ async function prepareSnapshot(host: AndroidHost): Promise<void> {
         ],
         { env: androidEnvironment(host) },
       );
-      await setIniValue(AVD_INI, "target", SYSTEM_IMAGE_PLATFORM);
-      await setIniValue(AVD_CONFIG, "hw.ramSize", RAM_SIZE);
+      await setIniValue(AVD_POINTER_INI, "target", SYSTEM_IMAGE_PLATFORM);
+      await setIniValue(AVD_CONFIG_INI, "hw.ramSize", RAM_SIZE);
       const { serial, process: emulatorProcess } = await startEmulator(host, ["-no-snapshot-load"]);
       try {
         await waitForBoot(host, serial, emulatorProcess);

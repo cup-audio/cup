@@ -4,8 +4,14 @@ import { readDeliveredSwipe, readRecentQueue } from "#src/android/input-queue.ts
 
 const SWIPE = { startX: 540, startY: 1193, endX: 540, endY: 0 };
 
-function touch(eventTimeMilliseconds: number, action: string, x: number, y: number): string {
-  return `    MotionEvent(deviceId=-1, eventTime=${eventTimeMilliseconds * 1_000_000}, source=TOUCHSCREEN, displayId=0, action=${action}, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (${x.toFixed(1)}, ${y.toFixed(1)})]), policyFlags=0x6b000000, age=80ms`;
+function touch(
+  eventTimeMilliseconds: number,
+  action: string,
+  x: number,
+  y: number,
+  eventTimeUnit = "",
+): string {
+  return `    MotionEvent(deviceId=-1, eventTime=${eventTimeMilliseconds * 1_000_000}${eventTimeUnit}, source=TOUCHSCREEN, displayId=0, action=${action}, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (${x.toFixed(1)}, ${y.toFixed(1)})]), policyFlags=0x6b000000, age=80ms`;
 }
 
 function dumpsysInput(touches: readonly string[]): string {
@@ -36,13 +42,11 @@ test("a swipe whose release came long after its last move reports that gap", () 
 });
 
 test("Android 17's event times with an ns unit read the same as bare nanoseconds", () => {
-  const dumpsys = dumpsysInput(
-    [
-      touch(378_336, "DOWN", 540, 1193),
-      touch(378_474, "MOVE", 540, 343.8),
-      touch(378_552, "UP", 540, 0),
-    ].map((line) => line.replace(/eventTime=(\d+),/u, "eventTime=$1ns,")),
-  );
+  const dumpsys = dumpsysInput([
+    touch(378_336, "DOWN", 540, 1193, "ns"),
+    touch(378_474, "MOVE", 540, 343.8, "ns"),
+    touch(378_552, "UP", 540, 0, "ns"),
+  ]);
 
   expect(readDeliveredSwipe(dumpsys, SWIPE)).toStrictEqual({
     lastMoveY: 343.8,
