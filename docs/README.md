@@ -99,7 +99,7 @@ Agents maintain these pages by the [wiki schema](agents/domain.md).
 
 | Page                                                      | Purpose                                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------------- |
-| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, landing, health review |
+| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, health review          |
 | [Documentation search](agents/documentation-search.md)    | Find every page that describes a concept before changing it         |
 | [Issue tracker](agents/issue-tracker.md)                  | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps |
 | [Triage labels](agents/triage-labels.md)                  | Label strings for the canonical triage roles                        |

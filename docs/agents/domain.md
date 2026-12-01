@@ -39,19 +39,6 @@ Write an ADR only for a decision that is hard to reverse, surprising without con
 
 A research page keeps its sources, observation dates, limits and reproduction artifacts. To ingest one, read it and the pages it affects, update the pages it supports, challenges or supersedes, record contradictions you cannot resolve, and add it to the [research index](../research/README.md). Intake is done when the investigation is indexed and its implications are reflected in the affected pages or recorded as unresolved. When its conclusion stops guiding the project, add a dated note linking what replaced it.
 
-## Land a finished effort
-
-An effort planned with the `wayfinder` skill (a map with decision tickets, often a spec and research) and then built leaves planning material behind. Cup runs wayfinder on [GitHub Issues](issue-tracker.md), where decision tickets stay in closed issues that ADRs can link; local `.scratch/` maps are for throwaway work. **Landing** moves what stays true into the wiki and retires the rest. Land an effort once its build is merged:
-
-1. Read the map's Decisions so far and Out of scope, the spec, the research findings, and the merged code.
-2. Research: copy an investigation into `research/` only when an ADR or an architecture page cites it as the rationale for what was built; code and pages already carry what the rest found. Copy it from where wayfinder left it (an unmerged `research/<name>` branch or `.scratch/<effort>/`), with a dated incorporation note at the top that links the ADR or page holding the decision instead of restating it, names what the project did differently, and ends with a permalink to the original at its commit. List every investigation left uncopied by permalink in the landing change's description; push a `.scratch/` one to a `research/<name>` branch first, so the permalink outlives the folder.
-3. Decisions: write an ADR for each decision that passes the ADR test. Every other decision is visible in the code, explained on an architecture page, or no longer matters.
-4. Current state: describe what was built on the architecture pages, verified against the code rather than the spec. Spec content that was not built becomes a labelled plan on the page it affects, or is dropped.
-5. Vocabulary: check every term the effort introduced against the glossary.
-6. Retire the planning material: make the landing change close the map issue, with a closing keyword (`Closes #<map>`) in its pull request description so merging the landing closes the map, or, for a local map, delete `.scratch/<effort>/` in the same change (git keeps it). Leave the map open until the landing merges. Repoint every reference to it in `AGENTS.md` and package docs.
-
-Landing is done when every line of the map's Decisions so far is accounted for (ADR, architecture page, or dropped, each listed in the commit or PR description), every research file is indexed, and nothing in the repository still references the retired planning material.
-
 ## Review the wiki's health
 
 A health review runs on request, and on a schedule where one is set up; the docs check catches broken structure, this review catches pages that became untrue. Agree on or state the scope, then follow the index into the pages and the code they link. Look for:
