@@ -1,9 +1,6 @@
 {
   "name": "@cup/conversion-grants",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

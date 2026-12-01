@@ -2,9 +2,6 @@
   "name": "@cup/loading-state-recorder",
   "private": true,
   "description": "Records every loading state a page shows in a Playwright test, however briefly, so a test can fail on a loading flash",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

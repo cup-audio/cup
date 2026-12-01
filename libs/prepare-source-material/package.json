@@ -1,9 +1,6 @@
 {
   "name": "@cup/prepare-source-material",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*",

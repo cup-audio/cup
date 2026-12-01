@@ -1,9 +1,6 @@
 {
   "name": "@cup/narration-document-creation",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

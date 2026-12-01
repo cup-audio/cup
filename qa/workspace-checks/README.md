@@ -26,6 +26,10 @@ The check reads declared dependencies, not import statements: pnpm's strict layo
 
 Each family upgrades as a whole: `@sentry/cloudflare` depends on exactly its own `@sentry/core` version, and `@sentry/capacitor` pins its `@sentry/browser` and `@sentry/core` and peers on exactly one `@sentry/react`, so the client family moves only with a `@sentry/capacitor` release.
 
+## Package files check
+
+The [package files test](test/package-files.test.ts) fails when the root `package.json` or any workspace project's `package.json` sets `files`. Cup publishes no package, so the field only drifts from the real layout.
+
 ## Workspace configuration
 
 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) holds the rest of the repository-wide rules:

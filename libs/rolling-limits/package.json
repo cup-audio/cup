@@ -1,9 +1,6 @@
 {
   "name": "@cup/rolling-limits",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

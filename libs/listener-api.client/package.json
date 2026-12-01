@@ -1,9 +1,6 @@
 {
   "name": "@cup/listener-api.client",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

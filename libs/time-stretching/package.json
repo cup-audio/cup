@@ -1,12 +1,6 @@
 {
   "name": "@cup/time-stretching",
   "private": true,
-  "files": [
-    "src/**",
-    "native/**",
-    "scripts/**",
-    "THIRD_PARTY_NOTICES.md"
-  ],
   "type": "module",
   "imports": {
     "#src/time-stretcher.wasm": {

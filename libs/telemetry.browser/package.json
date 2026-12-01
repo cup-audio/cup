@@ -2,9 +2,6 @@
   "name": "@cup/telemetry.browser",
   "private": true,
   "description": "Sentry options, privacy hooks and the user rule for the web app and the shells' WebView",
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

@@ -2,11 +2,6 @@
   "name": "@cup/test-worker",
   "private": true,
   "description": "The test-only Worker with deterministic fakes, the helper that starts it under Wrangler for one test, and the fake auth provider; shared by the E2E suites",
-  "files": [
-    "src/**",
-    "worker/**",
-    "wrangler.jsonc"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*",

@@ -1,9 +1,6 @@
 {
   "name": "@cup/audiobook-production",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

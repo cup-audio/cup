@@ -1,9 +1,6 @@
 {
   "name": "@cup/api-rpc.client",
   "private": true,
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"

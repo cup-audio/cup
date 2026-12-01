@@ -5,9 +5,6 @@
     "prepare-source-maps": "./src/cli.ts",
     "upload-shell-symbols": "./src/upload-shell-symbols-cli.ts"
   },
-  "files": [
-    "src/**"
-  ],
   "type": "module",
   "imports": {
     "#src/*": "./src/*"
