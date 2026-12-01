@@ -119,6 +119,22 @@ test(
   },
 );
 
+test("the title and subtitle play without a highlight", async ({ mount, page }) => {
+  await captureNarrationAudio(page);
+
+  const component = await mount("routes/_shell.audiobooks.$conversionId/GatesNotesArticle");
+  const title = component.locator('[data-synchronization-unit="narration-unit-0001"]');
+  const subtitle = component.locator('[data-synchronization-unit="narration-unit-0002"]');
+
+  await title.click();
+  await expect(component.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await expect(title).not.toHaveAttribute("aria-current");
+
+  await subtitle.click();
+  await expectPlayingFrom(page, 0);
+  await expect(subtitle).not.toHaveAttribute("aria-current");
+});
+
 test("tapping a link plays nothing and offers to open it in a popover", async ({ mount, page }) => {
   await captureNarrationAudio(page);
   await page
