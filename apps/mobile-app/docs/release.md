@@ -1,6 +1,6 @@
 # Release builds
 
-Android test builds for Google Play are signed with Cup's upload key; Play re-signs them with its app signing key before testers install them. Only the operator needs the upload key, and only to release: installs, `env:check` and the [validation gates](../../../AGENTS.md#validation-gates) succeed without it.
+Android test builds go to Google Play through `android:release` and iOS builds to App Store Connect through [`ios:release`](#build-an-ios-release). Android test builds are signed with Cup's upload key; Play re-signs them with its app signing key before testers install them. Only the operator needs the upload key, and only to release: installs, `env:check` and the [validation gates](../../../AGENTS.md#validation-gates) succeed without it.
 
 ## Create the upload key
 
@@ -46,6 +46,20 @@ Before Gradle starts, the command refuses, listing every failure at once and poi
 The command reads the password from the Keychain, where macOS may ask to allow access, and hands it and the keystore's path to Gradle as the environment variables `CUP_UPLOAD_KEYSTORE_PASSWORD` and `CUP_UPLOAD_KEYSTORE_PATH`, and the version as the Gradle properties `cupVersionCode` and `cupVersionName`. A release task run directly, such as `./gradlew bundleRelease`, fails without any of the four and points to `android:release`, so Gradle never produces an unsigned or unversioned release bundle. Debug tasks need none of them.
 
 Check that a bundle is signed with the upload key with `keytool -printcert -jarfile <bundle>`, whose certificate owner is `CN=Cup`, or `jarsigner -verify <bundle>`.
+
+## Build an iOS release
+
+On the operator's Mac, with Xcode signed in to an account of the Apple Developer team `4GQ2V3WJW8`, archive the checked-out commit and upload it to App Store Connect:
+
+```sh
+pnpm --filter '@cup/mobile-app' ios:release
+```
+
+The command runs `env:check`, refuses on tracked changes or a `HEAD` on no remote-tracking branch as `android:release` does, checks that Xcode works and, unless it skips the uploads, that the Sentry upload token does, empties and builds the web app, syncs Capacitor for iOS, and archives the `App` scheme in the Release configuration to `ios/App/build/release/Cup.xcarchive`, deleting the previous one first. It passes the [ADR 0032](../../../docs/adr/0032-derive-mobile-build-versions-from-the-utc-build-time.md) version as the build settings `MARKETING_VERSION` (the date, `YYYY.MM.DD`) and `CURRENT_PROJECT_VERSION` (the minutes since `2026-01-01T00:00Z`), which the app and the `CupShare` extension both read into their `Info.plist`, so the two always match. It then uploads the archive's symbols with `symbols:upload` and, only if that succeeds, exports and uploads the archive to App Store Connect with [`ios/ExportOptions.plist`](../ios/ExportOptions.plist), which signs it for the App Store automatically and includes the symbols. It prints the archive's path and the release name; App Store Connect has no release name, so note it in the TestFlight build's "What to Test".
+
+With `--skip-upload`, the command stops after the archive, prints the `symbols:upload` command for it, and touches nothing in Sentry or App Store Connect; upload the archive by hand from Xcode's Organizer after running that command.
+
+The project itself keeps `MARKETING_VERSION` `1.0` and `CURRENT_PROJECT_VERSION` `1`, which debug builds and the mobile E2E suite use. An archive made with **Product → Archive** gets those, and App Store Connect refuses it, because earlier uploads already carry higher versions. Agents run `ios:release` without `--skip-upload` only when the operator asks for an upload in the session, as for [Google Play](google-play.md).
 
 ## Bundle safety check
 

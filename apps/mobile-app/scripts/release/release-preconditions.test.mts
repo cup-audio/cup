@@ -1,6 +1,9 @@
 import { expect, test } from "vitest";
 
-import { findFailedReleasePreconditions } from "#scripts/release/release-preconditions.mts";
+import {
+  findFailedGitPreconditions,
+  findFailedReleasePreconditions,
+} from "#scripts/release/release-preconditions.mts";
 import type { ReleaseGit, UploadKeyStore } from "#scripts/release/release-preconditions.mts";
 
 const KEYSTORE_PATH = "/checkout/apps/mobile-app/android/upload-keystore.jks";
@@ -108,4 +111,18 @@ test("every failed precondition is reported at once", () => {
   });
 
   expect(failures).toHaveLength(4);
+});
+
+test("the git preconditions alone ignore the upload key", () => {
+  expect(findFailedGitPreconditions(fakeGit())).toEqual([]);
+});
+
+test("the git preconditions alone report tracked changes and an unpushed HEAD", () => {
+  const failures = findFailedGitPreconditions(
+    fakeGit({ hasTrackedChanges: true, remoteBranchesContainingHead: [] }),
+  );
+
+  expect(failures).toHaveLength(2);
+  expect(failures[0]).toMatch(/tracked files have changes/i);
+  expect(failures[1]).toMatch(/no remote-tracking branch/);
 });

@@ -18,7 +18,7 @@ The injection needs no Sentry token and sends nothing. Its executable runs direc
 
 ## upload-shell-symbols
 
-The mobile app's `symbols:upload` runs this second CLI after a release build of a shell and before its store upload, and `android:release` runs it for Android; the [native release guide](../../docs/production-configuration.md#native-release) describes the release steps.
+The mobile app's `symbols:upload` runs this second CLI after a release build of a shell and before its store upload, and `android:release` and `ios:release` run it for their platform; the [native release guide](../../docs/production-configuration.md#native-release) describes the release steps.
 
 ```sh
 upload-shell-symbols --web-source-map-dir <dir> --android-web-dir <dir> ios <archive.xcarchive>

@@ -133,28 +133,19 @@ The script makes no release API calls: Sentry creates a release from the first e
 
 ## Native release
 
-A release of the iOS shell goes to App Store Connect by hand; Android test builds go to Google Play through [`android:release`](../apps/mobile-app/docs/release.md), which uploads the Android symbols itself before Play sees the bundle, and with `--skip-upload` prints the `symbols:upload` command for its bundle. Before a store upload, upload the files Sentry needs to read the release's stack traces: the source maps of the web bundle packed into the build, on iOS the archive's dSYMs, and on Android R8's mapping file ([release tracking](architecture/observability-operations.md#release-tracking)). Sentry CLI needs the same login as the [deploy](#deploy).
+iOS builds go to App Store Connect through [`ios:release`](../apps/mobile-app/docs/release.md#build-an-ios-release) and Android test builds to Google Play through [`android:release`](../apps/mobile-app/docs/release.md); each uploads its symbols to Sentry before the store sees the build, and with `--skip-upload` prints the `symbols:upload` command for its build instead. Before a store upload, Sentry needs the files to read the release's stack traces: the source maps of the web bundle packed into the build, on iOS the archive's dSYMs, and on Android R8's mapping file ([release tracking](architecture/observability-operations.md#release-tracking)). Sentry CLI needs the same login as the [deploy](#deploy).
 
-For iOS:
+An iOS archive made by hand, such as with `--skip-upload`, needs its symbols uploaded before its store upload, passing the archive's absolute path:
 
-1. Build the shells from the commit being released, which empties the web app's earlier build output, builds the web app with its source maps and syncs the bundle into both native projects:
+```sh
+pnpm --filter '@cup/mobile-app' symbols:upload ios "/absolute/path/to/Cup.xcarchive"
+```
 
-   ```sh
-   pnpm --filter '@cup/mobile-app' build
-   ```
-
-2. Archive the release in Xcode, **Product → Archive** with the Release configuration.
-3. Upload its symbols, passing the archive's absolute path (Xcode's Organizer shows it under **Show in Finder**):
-
-   ```sh
-   pnpm --filter '@cup/mobile-app' symbols:upload ios "/absolute/path/to/Cup.xcarchive"
-   ```
-
-4. Upload the build to App Store Connect only if the step before succeeded.
+Upload the build to App Store Connect only if that command succeeded.
 
 `symbols:upload` runs [`upload-shell-symbols`](../tooling/source-maps/README.md#upload-shell-symbols). It refuses source maps whose debug IDs are not all in the bundle packed into the build, which happens when the web app was rebuilt after the sync; it checks the Sentry token with `sentry-cli info`; on iOS it uploads every dSYM of the archive and waits until Sentry has processed them; on Android it refuses an R8 mapping file whose ProGuard UUID differs from the one the build embedded, then uploads it; and it uploads the source maps to `cup-app`. The first failing step stops it with a message saying not to upload the build to the store; fix the cause and run it again. There is no Xcode build phase that uploads, and the script makes no release API calls.
 
-**Store-side symbols.** The stores read crash reports themselves, which covers listeners who turned "Send crash reports" off. Keep "Include symbols for your app" on when uploading from Xcode's Organizer, so App Store Connect receives the dSYMs and Xcode Organizer's crash reports are symbolicated. The upload warns "Upload Symbols Failed" because the archive has no dSYM for `Sentry.framework`; the warning is expected and the upload succeeds. The Sentry package links Sentry as a static library into the app binary, whose dSYM covers Sentry's code, and Xcode embeds `Sentry.framework` with an empty stub binary ("Injecting stub binary into codeless framework" in the archive log), which has no code and so no dSYM (seen on the 2026-11-25 release). Android release builds are shrunk by R8 ([#444](https://github.com/cup-audio/cup/issues/444)). AGP embeds the mapping file in the bundle, so the Play Console's Android vitals read Java stack traces without a separate upload. Sentry gets the same mapping file through `symbols:upload`: the release build writes the mapping file's ProGuard UUID into its `sentry-debug-meta.properties` asset (`GenerateSentryDebugMetaTask` in the app's `build.gradle`), and the Android SDK sends it with every event, so Sentry deobfuscates Java frames with that mapping file.
+**Store-side symbols.** The stores read crash reports themselves, which covers listeners who turned "Send crash reports" off. `ios:release` uploads with symbols included; keep "Include symbols for your app" on when uploading from Xcode's Organizer instead, so App Store Connect receives the dSYMs and Xcode Organizer's crash reports are symbolicated. The upload warns "Upload Symbols Failed" because the archive has no dSYM for `Sentry.framework`; the warning is expected and the upload succeeds. The Sentry package links Sentry as a static library into the app binary, whose dSYM covers Sentry's code, and Xcode embeds `Sentry.framework` with an empty stub binary ("Injecting stub binary into codeless framework" in the archive log), which has no code and so no dSYM (seen on the 2026-11-25 release). Android release builds are shrunk by R8 ([#444](https://github.com/cup-audio/cup/issues/444)). AGP embeds the mapping file in the bundle, so the Play Console's Android vitals read Java stack traces without a separate upload. Sentry gets the same mapping file through `symbols:upload`: the release build writes the mapping file's ProGuard UUID into its `sentry-debug-meta.properties` asset (`GenerateSentryDebugMetaTask` in the app's `build.gradle`), and the Android SDK sends it with every event, so Sentry deobfuscates Java frames with that mapping file.
 
 **Store privacy forms**, filled in by the operator at the first release with Sentry and checked at every release:
 
