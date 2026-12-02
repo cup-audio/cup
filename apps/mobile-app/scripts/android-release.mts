@@ -12,8 +12,8 @@ import {
 } from "#scripts/release/google-play-publisher.mts";
 import { uploadToInternalTesting } from "#scripts/release/play-upload.mts";
 import type { PlayPublisher } from "#scripts/release/play-upload.mts";
+import { GIT_COMMAND_LINE_ADAPTER } from "#scripts/release/release-git.mts";
 import { findFailedReleasePreconditions } from "#scripts/release/release-preconditions.mts";
-import type { ReleaseGit } from "#scripts/release/release-preconditions.mts";
 import { deriveReleaseVersion, formatReleaseName } from "#scripts/release/release-version.mts";
 import { readProguardUuid } from "#scripts/release/sentry-debug-meta.mts";
 import {
@@ -58,15 +58,6 @@ const MAPPING_FILE = path.join(
 );
 const DEBUG_SOURCES = path.join(ANDROID_PROJECT, "app", "src", "debug", "java");
 const SETUP_DOCS = `${path.join(MOBILE_APP_ROOT, "README.md")}, section "Release builds"`;
-
-const GIT_COMMAND_LINE_ADAPTER: ReleaseGit = {
-  hasTrackedChanges: () =>
-    runCaptured("git", ["status", "--porcelain", "--untracked-files=no"]).trim() !== "",
-  remoteBranchesContainingHead: () =>
-    runCaptured("git", ["branch", "--remotes", "--contains", "HEAD", "--format=%(refname:short)"])
-      .split("\n")
-      .filter((branch) => branch !== ""),
-};
 
 const { values: options } = util.parseArgs({
   options: { "skip-upload": { type: "boolean", default: false } },

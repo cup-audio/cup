@@ -15,6 +15,7 @@
     "android:run": "node scripts/android-run.mts",
     "android:upload-key:create": "node scripts/android-upload-key-create.mts",
     "build": "pnpm run web-build:empty && turbo run turbo:build && pnpm run native:sync",
+    "ios:release": "node scripts/ios-release.mts",
     "jvm:check": "node scripts/jvm-toolchain.mts",
     "lint": "turbo run turbo:lint",
     "lint:fix": "turbo run turbo:lint:fix",
