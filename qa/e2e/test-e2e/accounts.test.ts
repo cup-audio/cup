@@ -544,7 +544,7 @@ test("account positions restore once and use last-write-wins across players", as
   if (document.status !== "ready") {
     throw new Error("Article not prepared");
   }
-  const unitId = document.narrationDocument.synchronizationUnits[1]!.id;
+  const unitId = document.narrationDocument.synchronizationUnits[2]!.id;
   const save = await page.evaluate(
     async (input) => {
       return (
@@ -584,8 +584,9 @@ test("account positions restore once and use last-write-wins across players", as
   );
   await second
     .locator(
-      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[2]!.id}"]`,
+      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[3]!.id}"]`,
     )
+    .first()
     .click();
   await expect(second.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await second.getByRole("button", { name: "Pause", exact: true }).click();
@@ -596,7 +597,7 @@ test("account positions restore once and use last-write-wins across players", as
       });
       return (await result.json()).playbackPosition?.synchronizationUnitId;
     })
-    .toBe(document.narrationDocument.synchronizationUnits[2]!.id);
+    .toBe(document.narrationDocument.synchronizationUnits[3]!.id);
   await expect(page.locator(`[data-synchronization-unit="${unitId}"]`)).toHaveAttribute(
     "aria-current",
     "true",
@@ -604,9 +605,11 @@ test("account positions restore once and use last-write-wins across players", as
   await page.reload();
   await waitForAudiobook(page);
   await expect(
-    page.locator(
-      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[2]!.id}"]`,
-    ),
+    page
+      .locator(
+        `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[3]!.id}"]`,
+      )
+      .first(),
   ).toHaveAttribute("aria-current", "true");
   await expect
     .poll(async () => (await (await fetch(origin + "/__qa/speech-calls")).json()).length)

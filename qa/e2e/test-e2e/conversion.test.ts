@@ -52,19 +52,21 @@ test("generates audio for the whole document, then plays its narration track", a
   await play.click();
   const trackPath = new URL(narrationTrack.url).pathname;
   expect(new URL((await readNarrationAudio(page)).src).pathname).toBe(trackPath);
-  await expect(page.locator(`[data-synchronization-unit="${units[0]!.id}"]`)).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  await expect(page.locator(`[data-synchronization-unit="${units[1]!.id}"]`)).toHaveAttribute(
+  await expect(page.locator(`[data-synchronization-unit="${units[2]!.id}"]`)).toHaveAttribute(
     "aria-current",
     "true",
     {
       timeout: 30_000,
     },
   );
+  await expect(page.locator(`[data-synchronization-unit="${units[0]!.id}"]`)).not.toHaveAttribute(
+    "aria-current",
+  );
+  await expect(page.locator(`[data-synchronization-unit="${units[1]!.id}"]`)).not.toHaveAttribute(
+    "aria-current",
+  );
   expect((await readNarrationAudio(page)).currentTime * 1_000).toBeGreaterThanOrEqual(
-    narrationTrack.startMilliseconds[1]!,
+    narrationTrack.startMilliseconds[2]!,
   );
   expect(
     await page.evaluate(() => {
@@ -90,16 +92,18 @@ test("generates audio for the whole document, then plays its narration track", a
     narrationTrack.startMilliseconds[3] ?? narrationTrack.durationMilliseconds,
   );
 
-  await page.locator(`[data-synchronization-unit="${units[1]!.id}"]`).click();
-  await expect(page.locator(`[data-synchronization-unit="${units[1]!.id}"]`)).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  const afterSubtitleTap = await readNarrationAudio(page);
-  expect(afterSubtitleTap.currentTime * 1_000).toBeGreaterThanOrEqual(
-    narrationTrack.startMilliseconds[1]!,
-  );
-  expect(afterSubtitleTap.currentTime * 1_000).toBeLessThan(narrationTrack.startMilliseconds[2]!);
+  const subtitle = page.locator(`[data-synchronization-unit="${units[1]!.id}"]`);
+  await subtitle.click();
+  await expect
+    .poll(async () => {
+      const milliseconds = (await readNarrationAudio(page)).currentTime * 1_000;
+      return (
+        milliseconds >= narrationTrack.startMilliseconds[1]! &&
+        milliseconds < narrationTrack.startMilliseconds[2]!
+      );
+    })
+    .toBe(true);
+  await expect(subtitle).not.toHaveAttribute("aria-current");
   await page.locator(`[data-synchronization-unit="${units[2]!.id}"]`).click();
   await expect(page.locator(`[data-synchronization-unit="${units[2]!.id}"]`)).toHaveAttribute(
     "aria-current",
