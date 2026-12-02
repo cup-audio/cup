@@ -679,9 +679,9 @@ function NarrationDocument({
             box-shadow: 0 0 0 var(--spacing-gutter) transparent;
 
             @media (prefers-reduced-motion: no-preference) {
+              transition-timing-function: ease-in-out;
               transition-duration: 400ms;
               transition-property: color, background-color, box-shadow;
-              transition-timing-function: ease-in-out;
             }
           }
 
