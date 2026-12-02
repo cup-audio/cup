@@ -21,6 +21,12 @@ for (const state of [
     name: "confirm-deletion",
   },
   {
+    story: "routes/_shell.recent.account/ConfirmAppleDeletion",
+    dialogName: "Delete account?",
+    text: "Can't sign in with Apple? Email support@cup.audio.",
+    name: "confirm-apple-deletion",
+  },
+  {
     story: "routes/_shell.recent.account/RecoveryAvailable",
     dialogName: "Account settings",
     text: "Restore account…",
@@ -211,4 +217,93 @@ test("in the browser, the account dialog has no crash reports switch", async ({ 
   await expect(dialog.getByRole("button", { name: "Delete account" })).toBeVisible();
 
   await expect(dialog.getByRole("switch")).toHaveCount(0);
+});
+
+test("an Apple-linked deletion is confirmed with one Continue with Apple button", async ({
+  mount,
+  page,
+}) => {
+  await mount("routes/_shell.recent.account/ConfirmAppleDeletion");
+  const dialog = page.getByRole("dialog", { name: "Delete account?" });
+
+  await expect(dialog.getByRole("button", { name: /^Continue with/ })).toHaveText([
+    "Continue with Apple",
+  ]);
+  await expect(dialog.getByRole("textbox", { name: "Email address" })).toHaveCount(0);
+  await expect(dialog.getByRole("link", { name: "support@cup.audio" })).toHaveAttribute(
+    "href",
+    "mailto:support@cup.audio",
+  );
+});
+
+test("an Apple-linked deletion resumed after the sign-in sends the Apple sign-in's refresh token", async ({
+  mount,
+  page,
+}) => {
+  const deletion = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && new URL(request.url()).pathname === "/api/account/deletion",
+  );
+
+  await mount("routes/_shell.recent.account/ConfirmAppleDeletionFails");
+
+  expect((await deletion).postDataJSON()).toMatchObject({
+    providerCredential: { provider: "apple", refreshToken: "story-apple-refresh-token" },
+  });
+});
+
+for (const failure of [
+  {
+    story: "routes/_shell.recent.account/ConfirmAppleDeletionFails",
+    message:
+      "Apple couldn't confirm the deletion. Your account is still active, and nothing will be deleted. Try again.",
+  },
+  {
+    story: "routes/_shell.recent.account/ConfirmAppleDeletionWithOtherAppleAccount",
+    message: "Use the Apple Account linked to this Cup account.",
+  },
+  {
+    story: "routes/_shell.recent.account/ConfirmAppleDeletionWithoutAppleCredential",
+    message:
+      "Apple couldn't confirm the deletion. Your account is still active, and nothing will be deleted. Try again. Can't sign in with Apple? Email support@cup.audio.",
+  },
+]) {
+  test(`an Apple deletion that fails says "${failure.message}" and starts over`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(failure.story);
+    const dialog = page.getByRole("dialog", { name: "Delete account?" });
+
+    await expect(dialog.getByRole("alert")).toHaveText(failure.message);
+    await expect(dialog.getByRole("textbox", { name: "Email address" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Try again" })).toHaveCount(0);
+    expect(
+      await page.evaluate((key) => sessionStorage.getItem(key), ACCOUNT_CONFIRMATION_STORAGE_KEY),
+    ).toBeNull();
+  });
+}
+
+test("an Apple confirmation that signed in to another Cup account asks for the Apple Account linked to this one", async ({
+  mount,
+  page,
+}) => {
+  let deletionRequests = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/account/deletion"
+    ) {
+      deletionRequests += 1;
+    }
+  });
+
+  await mount("routes/_shell.recent.account/ConfirmAppleDeletionSignedInToAnotherAccount");
+  const dialog = page.getByRole("dialog", { name: "Delete account?" });
+
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "Use the Apple Account linked to this Cup account.",
+  );
+  await expect(dialog.getByText(/Google/)).toHaveCount(0);
+  expect(deletionRequests).toBe(0);
 });

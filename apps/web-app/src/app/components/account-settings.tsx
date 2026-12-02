@@ -4,11 +4,16 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { Temporal } from "temporal-polyfill";
 
+import { ConfirmationSignIn } from "#src/app/components/confirmation-sign-in.js";
 import { DSButton } from "#src/app/design-system/button.js";
 import { ArrowRightIcon } from "#src/app/design-system/icons.js";
 import { textStyles } from "#src/app/design-system/text-styles.js";
 import { composeClassnames } from "#src/app/utils.js";
-import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.js";
+import type { SignInMethod } from "#src/auth/account-session.js";
+import {
+  confirmationMismatchCopy,
+  useAccountConfirmation,
+} from "#src/data-fetching/account-confirmation.js";
 import { accountQuery } from "#src/data-fetching/account.js";
 
 const styles = {
@@ -60,7 +65,7 @@ export function AccountSettings({
 }): React.ReactNode {
   const account = useSuspenseQuery(accountQuery(subject));
   const confirmation = useAccountConfirmation(subject);
-  const { isPending: pending, error, result, begin, confirm, cancel } = confirmation;
+  const { isPending: pending, error, result, begin, signIn, confirm, cancel } = confirmation;
   const data = account.data;
   if (account.error && !account.isFetching) {
     throw account.error;
@@ -117,8 +122,11 @@ export function AccountSettings({
       {challenge && (
         <ConfirmAccountChange
           action={challenge.action}
+          acceptedMethods={challenge.acceptedMethods}
+          signInMethod={challenge.signInMethod}
           isForThisAccount={challenge.subject === subject}
           isPending={pending}
+          onSignIn={signIn}
           onConfirm={confirm}
           onCancel={cancel}
         />
@@ -141,26 +149,44 @@ function ActiveAccountNotice({ result }: { result: string | null | undefined }):
 
 function ConfirmAccountChange({
   action,
+  acceptedMethods,
+  signInMethod,
   isForThisAccount,
   isPending,
+  onSignIn,
   onConfirm,
   onCancel,
 }: {
   action: "delete" | "restore";
+  acceptedMethods: readonly SignInMethod[];
+  signInMethod: SignInMethod | undefined;
   isForThisAccount: boolean;
   isPending: boolean;
+  onSignIn: (method: SignInMethod) => void;
   onConfirm: () => void;
   onCancel: () => void;
 }): React.ReactNode {
+  const change = action === "delete" ? "account deletion" : "account recovery";
   return (
     <section aria-label="Confirm account change">
-      <p>
-        After signing in again with the same Google account, confirm{" "}
-        {action === "delete" ? "account deletion" : "account recovery"}.
-      </p>
-      <DSButton disabled={isPending || !isForThisAccount} onClick={onConfirm}>
-        {action === "delete" ? "Schedule deletion" : "Confirm recovery"}
-      </DSButton>
+      {signInMethod === undefined ? (
+        <ConfirmationSignIn action={action} acceptedMethods={acceptedMethods} onSignIn={onSignIn} />
+      ) : (
+        <>
+          <p>
+            After signing in again with the same {signInMethod === "apple" ? "Apple" : "Google"}{" "}
+            account, confirm {change}.
+          </p>
+          <DSButton disabled={isPending || !isForThisAccount} onClick={onConfirm}>
+            {action === "delete" ? "Schedule deletion" : "Confirm recovery"}
+          </DSButton>
+          {!isForThisAccount && (
+            <p role="alert">
+              {confirmationMismatchCopy({ acceptedMethods, signInMethod }, "challenge")}
+            </p>
+          )}
+        </>
+      )}
       <DSButton disabled={isPending} onClick={onCancel}>
         Cancel
       </DSButton>

@@ -37,6 +37,14 @@ The debug APK is written to `apps/mobile-app/android/app/build/outputs/apk/debug
 
 After building, open `apps/mobile-app/ios/App/App.xcodeproj` in Xcode and choose a simulator or a device. The project uses Swift Package Manager, matching Content Relay. Both targets, `App` and `CupShare`, sign automatically with the Apple Developer team `4GQ2V3WJW8`, which owns both bundle identifiers; signing for a device or the App Store needs an Xcode account in that team.
 
+The `App` target carries the Sign in with Apple capability in every configuration: the tracked [`App/App.entitlements`](../ios/App/App/App.entitlements), referenced by `CODE_SIGN_ENTITLEMENTS`, holds `com.apple.developer.applesignin`. `CupShare` has no entitlements. Automatic signing adds the capability to the App ID `audio.cup.app` in team `4GQ2V3WJW8`'s provisioning profiles. A developer outside that team builds for their own device by clearing the entitlement next to their own team, without changing the project:
+
+```sh
+xcodebuild -project App.xcodeproj -scheme App -destination 'generic/platform=iOS' DEVELOPMENT_TEAM=<team-id> CODE_SIGN_ENTITLEMENTS= build
+```
+
+Sign in with Apple doesn't work on such a build: Apple's sheet fails with its unknown error (1000), and Cup shows its ordinary "Apple sign-in could not be completed. Try again." Cup has no code that detects the missing entitlement. Simulator builds, the mobile E2E suite's included, keep the entitlement and need no override.
+
 The app's `Info.plist` names it Cup in both `CFBundleDisplayName`, shown under its icon, and `CFBundleName`, which iOS shows in system prompts such as the one before the sign-in sheet; the target and its product stay named `App`. It declares `ITSAppUsesNonExemptEncryption` as false, because Cup uses only the encryption iOS provides, such as HTTPS and the Keychain, so App Store Connect asks no export compliance question for an uploaded build.
 
 ## Brand assets

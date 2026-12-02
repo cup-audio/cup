@@ -6,7 +6,7 @@ Capacitor shells for Android and iOS, based on Content Relay's `apps/mobile-app`
 
 - [Local development](docs/local-development.md): package scripts, running the shells on Android and iOS, JVM unit tests and lint, and brand assets
 - [Debug hooks](docs/debug-hooks.md): the debug launch arguments the mobile E2E suite uses, and the rules that keep them out of release builds
-- [Platform integration](docs/platform-integration.md): native plugins, iOS sign-in, the safe area, links and sharing, backend access and the iOS Share Extension
+- [Platform integration](docs/platform-integration.md): native plugins, Apple sign-in on Android, iOS sign-in, the safe area, links and sharing, backend access and the iOS Share Extension
 - [Release builds](docs/release.md): the upload key, building a release bundle, the bundle safety check and the release script's rules
 - [Google Play internal testing](docs/google-play.md): uploading to the internal testing track, the first upload by hand and the store listing icon
 - [Sentry](docs/telemetry.md): Sentry in the shells, its Android and iOS setup, and the crash reports switch
