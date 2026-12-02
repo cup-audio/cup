@@ -4,8 +4,9 @@ import { isAppleAuthorizationCode, type AppleProviderCredential } from "@cup/lis
 
 import { sessionSnapshot, subscribeAuthState } from "#src/auth/account-session.js";
 import { accountQuery } from "#src/data-fetching/account.js";
-import { requestApi, RpcError } from "#src/data-fetching/api-request.js";
+import { requestApi } from "#src/data-fetching/api-request.js";
 import { queryClient } from "#src/data-fetching/query-client.js";
+import { RpcError } from "#src/errors.js";
 import { appleCredentialOf, takeCompletedAppleSignIn } from "#src/platform/account-auth.js";
 import { reportFailure } from "#src/report-failure.js";
 

@@ -18,12 +18,12 @@ import {
   type AccountChallenge,
 } from "#src/data-fetching/account-confirmation-storage.js";
 import { invalidateAccountQueries, invalidateAccountSnapshot } from "#src/data-fetching/account.js";
-import { ERROR_CODE, requestApi, RpcError } from "#src/data-fetching/api-request.js";
+import { requestApi } from "#src/data-fetching/api-request.js";
 import {
   claimAppleSignIn,
   revokeAppleSignIn,
 } from "#src/data-fetching/apple-sign-in-revocation.js";
-import { summarizeError, UserFacingError } from "#src/errors.js";
+import { ERROR_CODE, RpcError, summarizeError, UserFacingError } from "#src/errors.js";
 import { appleCredentialOf } from "#src/platform/account-auth.js";
 
 const ACCOUNT_CONFIRMATION_MUTATION_KEY = ["account-confirmation"];

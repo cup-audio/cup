@@ -1,7 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 
-import { ERROR_CODE } from "@cup/listener-api.client";
-
+import { ERROR_CODE } from "#src/errors.js";
 import { accountStory } from "#src/ui-gallery/account-fixtures.jsx";
 
 export const ActiveAccount = accountStory({ path: "/recent/account" });
