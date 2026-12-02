@@ -218,6 +218,7 @@ test("signed-in accounts skip trial credentials and signed-out users can reopen 
   });
   await page.goto(trialUrl);
   await expect(page).toHaveURL(`${origin}/app/recent`);
+  await expect(page.getByRole("list", { name: "Tracks" }).getByRole("link")).toHaveCount(1);
   expect(trialRequests).toBe(0);
   await page.goto(`${origin}/app/recent/account`);
   await deleteAccount(page);
