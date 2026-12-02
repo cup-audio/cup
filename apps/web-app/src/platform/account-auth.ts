@@ -7,6 +7,7 @@ import * as web from "#src/platform/account-auth.web.js";
 export type GoogleSignInOptions = { fresh: boolean; chooseAccount: boolean };
 
 const platform = Capacitor.getPlatform();
+export const signInCompletesInPlace = platform === "android" || platform === "ios";
 export const initializeAuthStorage =
   platform === "android"
     ? android.initializeAuthStorage

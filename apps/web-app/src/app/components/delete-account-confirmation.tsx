@@ -8,6 +8,7 @@ import { DSInput } from "#src/app/design-system/input.js";
 import { textStyles } from "#src/app/design-system/text-styles.js";
 import { composeClassnames } from "#src/app/utils.js";
 import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.js";
+import { signInCompletesInPlace } from "#src/platform/account-auth.js";
 
 const styles = {
   description: css`
@@ -56,6 +57,7 @@ export function DeleteAccountConfirmation({
   const { challenge, isPending, error, begin, confirm } = useAccountConfirmation(subject);
   const [typedEmail, setTypedEmail] = React.useState("");
   const hasReturnedFromSignIn = challenge?.action === "delete" && challenge.subject === subject;
+  const [hasReturnedFromRedirect] = React.useState(hasReturnedFromSignIn);
   const hasResumedRef = React.useRef(false);
   const resumeDeletion = React.useEffectEvent(() => {
     if (hasReturnedFromSignIn && !hasResumedRef.current) {
@@ -65,10 +67,16 @@ export function DeleteAccountConfirmation({
   });
 
   const isFetching = useIsFetching() > 0;
+  const canResume =
+    hasReturnedFromSignIn &&
+    (hasReturnedFromRedirect || signInCompletesInPlace) &&
+    !isPending &&
+    error === undefined &&
+    !isFetching;
 
   React.useEffect(() => {
     const settled = new AbortController();
-    if (!isFetching) {
+    if (canResume) {
       void (async () => {
         await waitForImages();
         if (!settled.signal.aborted) {
@@ -77,7 +85,7 @@ export function DeleteAccountConfirmation({
       })();
     }
     return () => settled.abort();
-  }, [isFetching]);
+  }, [canResume]);
 
   const content = (
     <>
