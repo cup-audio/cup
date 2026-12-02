@@ -1,3 +1,4 @@
+import { registerPlugin } from "@capacitor/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { AppleProviderCredential } from "@cup/listener-api.routes";

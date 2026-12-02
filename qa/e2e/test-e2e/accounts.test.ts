@@ -520,21 +520,22 @@ test("an Apple-linked account confirms deletion with Apple, whose sign-in is rev
   const { origin, authProvider } = workerEnvironment;
   await signInFromLink(page, origin, "Apple");
   await page.goto(`${origin}/app/recent/account`);
-  await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-  const confirmation = page.getByRole("region", { name: "Confirm account change" });
-  await expect(confirmation.getByRole("button")).toHaveText(["Continue with Apple", "Cancel"]);
+  await deleteAccount(page);
+  const confirmation = page.getByRole("dialog", { name: "Delete account?" });
+  await expect(confirmation.getByRole("button", { name: /^Continue with/ })).toHaveText([
+    "Continue with Apple",
+  ]);
   await expect(confirmation.getByText("Can't sign in with Apple?")).toBeVisible();
-
-  await confirmation.getByRole("button", { name: "Continue with Apple", exact: true }).click();
-  await expect.poll(() => authProvider.exchanges()).toBe(2);
-  expect(authProvider.authorizationRequests().at(-1)).toMatchObject({ provider: "apple" });
   const scheduled = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
       new URL(response.url()).pathname === "/api/account/deletion",
   );
-  await scheduleDeletion(page);
+
+  await confirmation.getByRole("button", { name: "Continue with Apple", exact: true }).click();
   const response = await scheduled;
+  expect(authProvider.exchanges()).toBe(2);
+  expect(authProvider.authorizationRequests().at(-1)).toMatchObject({ provider: "apple" });
   await expect(page).toHaveURL(`${origin}/app/`);
 
   expect(response.status()).toBe(200);
@@ -556,14 +557,9 @@ test("an Apple deletion confirmed with another Apple Account or failed at Apple 
 }) => {
   const { origin, authProvider } = workerEnvironment;
   await signInFromLink(page, origin, "Apple");
-  await page.goto(`${origin}/app/recent/account`);
   const confirmWithApple = async () => {
-    await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-    await page
-      .getByRole("region", { name: "Confirm account change" })
-      .getByRole("button", { name: "Continue with Apple", exact: true })
-      .click();
-    await scheduleDeletion(page);
+    await page.goto(`${origin}/app/recent/account`);
+    await deleteAccountWithApple(page);
   };
 
   authProvider.setAppleTokenSubject("000999.other-apple.0789");
@@ -598,12 +594,7 @@ test("an Apple-linked account scheduled for deletion is recovered with Apple, an
   await signInFromLink(page, origin, "Apple");
   const deleteWithApple = async () => {
     await page.goto(`${origin}/app/recent/account`);
-    await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-    await page
-      .getByRole("region", { name: "Confirm account change" })
-      .getByRole("button", { name: "Continue with Apple", exact: true })
-      .click();
-    await scheduleDeletion(page);
+    await deleteAccountWithApple(page);
     await expect(page).toHaveURL(`${origin}/app/`);
   };
   const recoverWith = async (method: "Apple" | "Google") => {
@@ -661,12 +652,7 @@ test("Apple sign-ins during the seven days are revoked at Apple, the one that co
       .map(({ token }) => token);
   await signInFromLink(page, origin, "Apple");
   await page.goto(`${origin}/app/recent/account`);
-  await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-  await page
-    .getByRole("region", { name: "Confirm account change" })
-    .getByRole("button", { name: "Continue with Apple", exact: true })
-    .click();
-  await scheduleDeletion(page);
+  await deleteAccountWithApple(page);
   await expect(page).toHaveURL(`${origin}/app/`);
   expect(revokedTokens()).toHaveLength(1);
 
@@ -713,9 +699,24 @@ async function signInFromLink(page: Page, origin: string, method: "Apple" | "Goo
   await expect(page).toHaveURL(`${origin}/app/recent`);
 }
 
-async function scheduleDeletion(page: Page) {
-  const confirm = page.getByRole("button", { name: "Schedule deletion", exact: true });
-  await expect(confirm).toBeVisible();
+async function deleteAccountWithApple(page: Page) {
+  await deleteAccount(page);
+  await page
+    .getByRole("dialog", { name: "Delete account?" })
+    .getByRole("button", { name: "Continue with Apple", exact: true })
+    .click();
+}
+
+async function deleteAccount(page: Page) {
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Delete account", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Delete account?" });
+  const emailField = dialog.getByRole("textbox", { name: "Email address" });
+  await emailField.fill((await emailField.getAttribute("placeholder")) ?? "");
+  const confirm = dialog.getByRole("button", { name: "Delete account", exact: true });
+  await expect(confirm).toBeEnabled();
   await expect
     .poll(() =>
       page

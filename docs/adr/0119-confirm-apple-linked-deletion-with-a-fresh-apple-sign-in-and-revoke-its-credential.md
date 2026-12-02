@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Confirm an Apple-linked deletion with a fresh Apple sign-in and revoke its credential
 
 App Store Review Guideline 5.1.1(v) requires that deleting an account created with Sign in with Apple revokes the app's Apple tokens through Apple's REST API. Revoking needs a token Apple issued to Cup: a refresh token or an access token. Supabase completes the Apple sign-in and hands Cup's client Apple's refresh token once, right after the redirect (`provider_refresh_token`), and does not keep it for Cup. The map [cup-audio/cup#465](https://github.com/cup-audio/cup/issues/465) decided where that token comes from at deletion in [#478](https://github.com/cup-audio/cup/issues/478) and how the confirmation asks for it in [#513](https://github.com/cup-audio/cup/issues/513); the spec [#519](https://github.com/cup-audio/cup/issues/519) collected the decisions, and [#522](https://github.com/cup-audio/cup/issues/522) built them for the web.

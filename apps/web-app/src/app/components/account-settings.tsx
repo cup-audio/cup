@@ -4,8 +4,11 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { Temporal } from "temporal-polyfill";
 
-import { SignInButtons } from "#src/app/components/sign-in-dialog.js";
+import { ConfirmationSignIn } from "#src/app/components/confirmation-sign-in.js";
 import { DSButton } from "#src/app/design-system/button.js";
+import { ArrowRightIcon } from "#src/app/design-system/icons.js";
+import { textStyles } from "#src/app/design-system/text-styles.js";
+import { composeClassnames } from "#src/app/utils.js";
 import type { SignInMethod } from "#src/auth/account-session.js";
 import {
   confirmationMismatchCopy,
@@ -13,7 +16,41 @@ import {
 } from "#src/data-fetching/account-confirmation.js";
 import { accountQuery } from "#src/data-fetching/account.js";
 
-const SIGN_IN_METHOD_ORDER: readonly SignInMethod[] = ["apple", "google", "test-account"];
+const styles = {
+  email: css`
+    color: var(--color-ink-40);
+    overflow-wrap: anywhere;
+  `,
+  rows: css`
+    display: grid;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    margin-block-start: var(--spacing-base);
+    list-style: none;
+  `,
+  row: css`
+    display: flex;
+    gap: var(--spacing-gutter);
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 32px;
+    padding: 0;
+
+    color: var(--color-ink);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--border-radius-sm);
+
+    &:disabled {
+      color: var(--color-ink-40);
+      cursor: default;
+    }
+  `,
+} as const;
 
 export function AccountSettings({
   subject,
@@ -133,22 +170,7 @@ function ConfirmAccountChange({
   return (
     <section aria-label="Confirm account change">
       {signInMethod === undefined ? (
-        <>
-          <p>Sign in again to confirm {change}.</p>
-          <SignInButtons
-            signInMethods={SIGN_IN_METHOD_ORDER.filter((method) =>
-              acceptedMethods.includes(method),
-            )}
-            pendingMethod={undefined}
-            onSignIn={onSignIn}
-          />
-          {action === "delete" && acceptedMethods.includes("apple") && (
-            <p>
-              Can&apos;t sign in with Apple? Email{" "}
-              <a href="mailto:support@cup.audio">support@cup.audio</a>.
-            </p>
-          )}
-        </>
+        <ConfirmationSignIn action={action} acceptedMethods={acceptedMethods} onSignIn={onSignIn} />
       ) : (
         <>
           <p>

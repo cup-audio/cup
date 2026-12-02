@@ -22,13 +22,23 @@ export const signInWithGoogle =
       ? ios.signInWithGoogle
       : web.signInWithGoogle;
 export const signInWithApple =
-  platform === "ios" ? ios.signInWithApple : platform === "web" ? web.signInWithApple : undefined;
+  platform === "android"
+    ? android.signInWithApple
+    : platform === "ios"
+      ? ios.signInWithApple
+      : platform === "web"
+        ? web.signInWithApple
+        : undefined;
+export const completePendingSignIn =
+  platform === "android" ? android.completePendingSignIn : async () => {};
 export const takeCompletedAppleSignIn =
-  platform === "ios"
-    ? ios.takeCompletedAppleSignIn
-    : platform === "web"
-      ? web.takeCompletedAppleSignIn
-      : () => false;
+  platform === "android"
+    ? android.takeCompletedAppleSignIn
+    : platform === "ios"
+      ? ios.takeCompletedAppleSignIn
+      : platform === "web"
+        ? web.takeCompletedAppleSignIn
+        : () => false;
 export const appleCredentialOf =
   platform === "android"
     ? android.appleCredentialOf

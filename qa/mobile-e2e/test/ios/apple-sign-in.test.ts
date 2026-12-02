@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { useMobileApp } from "#src/fixtures.ts";
 import { asIosAppDevice } from "#src/ios/ios-app-device.ts";
 import {
+  confirmAccountEmail,
   pathname,
   startSignInFromLandingPage,
   waitForLandingPage,
@@ -69,31 +70,25 @@ test("confirms an Apple-linked deletion with the native sheet's authorization co
   await webView.$('a[aria-label="Back"]').click();
   await waitForRecents(webView, 1);
   await webView.$('a[aria-label="Account"]').click();
+  await webView.$("button=Delete account").click();
   const confirmDeletionWithApple = async () => {
-    await webView.$("button=Delete account…").click();
-    const confirmation = webView.$('section[aria-label="Confirm account change"]');
-    const continueWithApple = confirmation.$("button=Continue with Apple");
+    await confirmAccountEmail(webView);
+    await webView.$("button=Delete account").click();
+    const continueWithApple = webView.$("button=Continue with Apple");
     await continueWithApple.waitForEnabled({ timeout: 30_000 });
-    expect(await confirmation.$$("button").map((button) => button.getText())).toStrictEqual([
-      "Continue with Apple",
-      "Cancel",
-    ]);
     await continueWithApple.click();
-    const scheduleDeletion = webView.$("button=Schedule deletion");
-    await scheduleDeletion.waitForEnabled({ timeout: 30_000 });
-    return scheduleDeletion;
   };
 
-  const scheduleWithExpiredCode = await confirmDeletionWithApple();
-  app.authProvider.expireAppleAuthorizationCodes();
-  await scheduleWithExpiredCode.click();
+  app.authProvider.setAppleFailure("/auth/token");
+  await confirmDeletionWithApple();
   await webView.waitUntil(
     async () =>
       (await webView.$('[role="alert"]').getText()) ===
       "Apple couldn't confirm the deletion. Your account is still active, and nothing will be deleted. Try again.",
     { timeout: 30_000, timeoutMsg: "The expired Apple code did not show Apple's failure." },
   );
-  await (await confirmDeletionWithApple()).click();
+  app.authProvider.setAppleFailure(undefined);
+  await confirmDeletionWithApple();
   await waitForLandingPage(webView);
 
   const deletions = app.worker

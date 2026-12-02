@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { asAndroidAppDevice, type AndroidAppDevice } from "#src/android/android-app-device.ts";
 import { useMobileApp } from "#src/fixtures.ts";
 import {
+  confirmAccountEmail,
   pathname,
   SOURCE_URL,
   startSignInFromLandingPage,
@@ -114,9 +115,10 @@ test("confirms an Apple-linked deletion with Apple's refresh token from a fresh 
   await webView.$('a[aria-label="Back"]').click();
   await waitForRecents(webView, 1);
   await webView.$('a[aria-label="Account"]').click();
-  await webView.$("button=Delete account…").click();
-  const confirmation = webView.$('section[aria-label="Confirm account change"]');
-  const continueWithApple = confirmation.$("button=Continue with Apple");
+  await webView.$("button=Delete account").click();
+  await confirmAccountEmail(webView);
+  await webView.$("button=Delete account").click();
+  const continueWithApple = webView.$("button=Continue with Apple");
   await continueWithApple.waitForEnabled({ timeout: 30_000 });
 
   await continueWithApple.click();
@@ -124,9 +126,6 @@ test("confirms an Apple-linked deletion with Apple's refresh token from a fresh 
     .poll(() => device.focusedPackage(), { timeout: 30_000, interval: 500 })
     .toBe(APP_PACKAGE);
   webView = await device.webView();
-  const scheduleDeletion = webView.$("button=Schedule deletion");
-  await scheduleDeletion.waitForEnabled({ timeout: 30_000 });
-  await scheduleDeletion.click();
   await waitForLandingPage(webView);
 
   expect(app.authProvider.exchanges()).toBe(2);

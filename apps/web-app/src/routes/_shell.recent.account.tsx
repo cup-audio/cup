@@ -40,7 +40,10 @@ function AccountDialog(): React.ReactNode {
   const subject = session?.user.id;
   const [step, setStep] = React.useState<"settings" | "delete">(() => {
     const pending = readPendingAccountChallenge();
-    return pending?.action === "delete" && pending.subject === subject ? "delete" : "settings";
+    return pending?.action === "delete" &&
+      (pending.subject === subject || pending.signInMethod !== undefined)
+      ? "delete"
+      : "settings";
   });
 
   if (session && step === "delete") {
