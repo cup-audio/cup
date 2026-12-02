@@ -58,14 +58,12 @@ test(
     await expect(page.getByRole("list", { name: "Tracks" }).getByRole("link")).toHaveCount(1);
     await expect(page.locator("main")).toHaveScreenshot("private-recents.png");
     await page.goto(`${origin}/app/recent/account`);
-    await page.getByRole("button", { name: "Delete account…" }).click();
-    await expect(page.getByRole("button", { name: "Schedule deletion" })).toBeVisible();
+    await deleteAccount(page);
     await expect.poll(() => authProvider.exchanges()).toBe(2);
     expect(authProvider.authorizationRequests().at(-1)).toMatchObject({
       prompt: "select_account",
       max_age: "0",
     });
-    await scheduleDeletion(page);
     await expect(page).toHaveURL(`${origin}/app/`);
     await expect.poll(async () => (await page.request.get(trackUrl)).status()).toBe(403);
     expectConsoleError(/^Failed to load resource: the server responded with a status of 403/);
@@ -183,8 +181,8 @@ test("signup keeps trial conversions separate from the new account and its Recen
   await expect(ownConversions).toHaveAttribute("href", new URL(privateUrl).pathname);
   expect(importRequests).toBe(0);
   await page.goto(`${origin}/app/recent/account`);
-  await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-  await scheduleDeletion(page);
+  await deleteAccount(page);
+  await expect(page).toHaveURL(`${origin}/app/`);
   await expect.poll(async () => (await page.request.get(privateTrackUrl)).status()).toBe(403);
   expect((await page.request.get(origin + new URL(privateTrackUrl).pathname)).status()).toBe(401);
   expect(
@@ -222,8 +220,7 @@ test("signed-in accounts skip trial credentials and signed-out users can reopen 
   await expect(page).toHaveURL(`${origin}/app/recent`);
   expect(trialRequests).toBe(0);
   await page.goto(`${origin}/app/recent/account`);
-  await page.getByRole("button", { name: "Delete account…", exact: true }).click();
-  await scheduleDeletion(page);
+  await deleteAccount(page);
   await expect(page).toHaveURL(`${origin}/app/`);
   await page.goto(trialUrl);
   await expect(page).toHaveURL(`${origin}/app/trials/${grant.grantId}`);
@@ -460,9 +457,16 @@ test("a listener deletes a track from its detail view, and the duration it used 
   expect((await readAccount(page, origin)).balance.available).toBe(remainingAllowance);
 });
 
-async function scheduleDeletion(page: Page) {
-  const confirm = page.getByRole("button", { name: "Schedule deletion", exact: true });
-  await expect(confirm).toBeVisible();
+async function deleteAccount(page: Page) {
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Delete account", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Delete account?" });
+  const emailField = dialog.getByRole("textbox", { name: "Email address" });
+  await emailField.fill((await emailField.getAttribute("placeholder")) ?? "");
+  const confirm = dialog.getByRole("button", { name: "Delete account", exact: true });
+  await expect(confirm).toBeEnabled();
   await expect
     .poll(() =>
       page
@@ -540,7 +544,7 @@ test("account positions restore once and use last-write-wins across players", as
   if (document.status !== "ready") {
     throw new Error("Article not prepared");
   }
-  const unitId = document.narrationDocument.synchronizationUnits[1]!.id;
+  const unitId = document.narrationDocument.synchronizationUnits[2]!.id;
   const save = await page.evaluate(
     async (input) => {
       return (
@@ -580,8 +584,9 @@ test("account positions restore once and use last-write-wins across players", as
   );
   await second
     .locator(
-      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[2]!.id}"]`,
+      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[3]!.id}"]`,
     )
+    .first()
     .click();
   await expect(second.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await second.getByRole("button", { name: "Pause", exact: true }).click();
@@ -592,7 +597,7 @@ test("account positions restore once and use last-write-wins across players", as
       });
       return (await result.json()).playbackPosition?.synchronizationUnitId;
     })
-    .toBe(document.narrationDocument.synchronizationUnits[2]!.id);
+    .toBe(document.narrationDocument.synchronizationUnits[3]!.id);
   await expect(page.locator(`[data-synchronization-unit="${unitId}"]`)).toHaveAttribute(
     "aria-current",
     "true",
@@ -600,9 +605,11 @@ test("account positions restore once and use last-write-wins across players", as
   await page.reload();
   await waitForAudiobook(page);
   await expect(
-    page.locator(
-      `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[2]!.id}"]`,
-    ),
+    page
+      .locator(
+        `[data-synchronization-unit="${document.narrationDocument.synchronizationUnits[3]!.id}"]`,
+      )
+      .first(),
   ).toHaveAttribute("aria-current", "true");
   await expect
     .poll(async () => (await (await fetch(origin + "/__qa/speech-calls")).json()).length)

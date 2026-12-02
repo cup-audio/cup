@@ -1,13 +1,19 @@
+import { css } from "@linaria/core";
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import React from "react";
 
 import { AccountLoadError, AccountLoading } from "#src/app/components/account-load-states.js";
 import { AccountSettings } from "#src/app/components/account-settings.js";
 import { CrashReportsSetting } from "#src/app/components/crash-reports-setting.js";
+import { DeleteAccountConfirmation } from "#src/app/components/delete-account-confirmation.js";
 import { PageTitle } from "#src/app/components/page-title.js";
 import { DSDialog } from "#src/app/design-system/dialog.js";
 import { useCloseRecentsDialog } from "#src/app/use-close-recents-dialog.js";
 import { useAccountSession } from "#src/auth/hooks.js";
+import {
+  clearAccountChallenge,
+  readPendingAccountChallenge,
+} from "#src/data-fetching/account-confirmation-storage.js";
 import { useIsAccountConfirmationPending } from "#src/data-fetching/account-confirmation.js";
 import { accountQuery } from "#src/data-fetching/account.js";
 import { hasCrashReportsSwitch } from "#src/platform/crash-reporting.js";
@@ -31,6 +37,31 @@ export const Route = createFileRoute("/_shell/recent/account")({
 
 function AccountDialog(): React.ReactNode {
   const session = useAccountSession();
+  const subject = session?.user.id;
+  const [step, setStep] = React.useState<"settings" | "delete">(() => {
+    const pending = readPendingAccountChallenge();
+    return pending?.action === "delete" && pending.subject === subject ? "delete" : "settings";
+  });
+
+  if (session && step === "delete") {
+    return (
+      <DeleteAccountConfirmation
+        key={session.user.id}
+        subject={session.user.id}
+        email={session.user.email}
+        renderFrame={({ content, actions, focusesFirstField }) => (
+          <AccountDialogFrame
+            title={<>Delete account?</>}
+            onClose={clearAccountChallenge}
+            focusesFirstField={focusesFirstField}
+            buttonGroupChildren={actions}
+          >
+            {content}
+          </AccountDialogFrame>
+        )}
+      />
+    );
+  }
 
   return (
     <AccountDialogFrame>
@@ -40,6 +71,7 @@ function AccountDialog(): React.ReactNode {
           subject={session.user.id}
           email={session.user.email}
           purpose="settings"
+          onDeleteAccount={() => setStep("delete")}
         />
       )}
       {hasCrashReportsSwitch() && <CrashReportsSetting />}
@@ -47,10 +79,23 @@ function AccountDialog(): React.ReactNode {
   );
 }
 
-function AccountDialogFrame({ children }: { children: React.ReactNode }): React.JSX.Element {
+function AccountDialogFrame({
+  title = <>Account settings</>,
+  onClose,
+  focusesFirstField = false,
+  buttonGroupChildren,
+  children,
+}: {
+  title?: React.ReactNode;
+  onClose?: () => void;
+  focusesFirstField?: boolean;
+  buttonGroupChildren?: React.ReactNode;
+  children: React.ReactNode;
+}): React.JSX.Element {
   const close = useCloseRecentsDialog(Route.id);
   const isConfirmationPending = useIsAccountConfirmationPending();
   const closeButtonRef = React.useRef<HTMLButtonElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -59,17 +104,28 @@ function AccountDialogFrame({ children }: { children: React.ReactNode }): React.
         open
         onOpenChange={(open) => {
           if (!open && !isConfirmationPending) {
+            onClose?.();
             close();
           }
         }}
-        initialFocus={closeButtonRef}
+        initialFocus={() =>
+          (focusesFirstField && contentRef.current?.querySelector("input")) ||
+          closeButtonRef.current
+        }
         finalFocus={undefined}
-        title={<>Account settings</>}
-        cancelButtonText={<>Close</>}
+        title={title}
         cancelButtonDisabled={isConfirmationPending}
         cancelButtonRef={closeButtonRef}
+        buttonGroupChildren={buttonGroupChildren}
       >
-        {children}
+        <div
+          ref={contentRef}
+          className={css`
+            display: contents;
+          `}
+        >
+          {children}
+        </div>
       </DSDialog>
     </>
   );

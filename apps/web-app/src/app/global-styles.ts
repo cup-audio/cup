@@ -128,7 +128,7 @@ export const cssBase = css`
       --line-height-h3: 20px;
       --line-height-h4: 22px;
       --line-height-h5: 24px;
-      --line-height-paragraph: 32px;
+      --line-height-paragraph: 24px;
       --line-height-tagline: 14px;
       --line-height-label: 12px;
       --line-height-display: 55px;
@@ -136,6 +136,7 @@ export const cssBase = css`
 
       --spacing-base: 8px;
       --spacing-gutter: 12px;
+      --spacing-overlay: 24px;
       --app-padding-block: calc(1.5 * var(--spacing-base));
       --app-padding-inline: calc(2 * var(--spacing-base));
       --app-max-width: 800px;

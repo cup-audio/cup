@@ -119,6 +119,22 @@ test(
   },
 );
 
+test("the title and subtitle play without a highlight", async ({ mount, page }) => {
+  await captureNarrationAudio(page);
+
+  const component = await mount("routes/_shell.audiobooks.$conversionId/GatesNotesArticle");
+  const title = component.locator('[data-synchronization-unit="narration-unit-0001"]');
+  const subtitle = component.locator('[data-synchronization-unit="narration-unit-0002"]');
+
+  await title.click();
+  await expect(component.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
+  await expect(title).not.toHaveAttribute("aria-current");
+
+  await subtitle.click();
+  await expectPlayingFrom(page, 5);
+  await expect(subtitle).not.toHaveAttribute("aria-current");
+});
+
 test("tapping a link plays nothing and offers to open it in a popover", async ({ mount, page }) => {
   await captureNarrationAudio(page);
   await page
@@ -748,7 +764,7 @@ test(
     await expect(component.getByRole("heading", { name: title })).toBeVisible();
 
     const segment = component.locator('[data-synchronization-unit="narration-unit-0005"]');
-    await segment.scrollIntoViewIfNeeded();
+    await segment.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await segment.click();
     await expect(segment).toHaveAttribute("aria-current", "true");
     await expect(topBar.getByText(title)).toBeVisible();
@@ -761,10 +777,8 @@ test(
       }
     });
     await expect.poll(async () => (await readNarrationAudio(page)).currentTime).toBe(20);
-    expect(await segment.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
-      "rgba(18, 18, 18, 0.08)",
-    );
-    expect(await segment.evaluate((element) => getComputedStyle(element).fontWeight)).toBe("400");
+    await expect(segment).toHaveCSS("background-color", "rgba(18, 18, 18, 0.08)");
+    await expect(segment).toHaveCSS("font-weight", "400");
     await expect(page).toHaveScreenshot("account-audiobook-scrolled.png");
 
     await page.evaluate(() => window.scrollTo({ top: 0 }));
@@ -1457,10 +1471,9 @@ test("polls after the first one that brings the narration document omit it, and 
 
   await component.getByRole("button", { name: "Play", exact: true }).click();
   await expectPlayingFrom(page, 0);
-  await expect(component.locator('[data-synchronization-unit="unit-1"]')).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  const firstBodySegment = component.locator('[data-synchronization-unit="unit-2"]');
+  await firstBodySegment.click();
+  await expect(firstBodySegment).toHaveAttribute("aria-current", "true");
 });
 
 test("a track URL renewed without the narration document plays, highlights and saves its position from the held document", async ({
@@ -1487,14 +1500,13 @@ test("a track URL renewed without the narration document plays, highlights and s
   expect(queries[0]).toBeNull();
   expect(queries.length).toBeGreaterThanOrEqual(2);
   expect(new Set(queries.slice(1))).toStrictEqual(new Set(["omit"]));
-  await expect(component.locator('[data-synchronization-unit="unit-1"]')).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
+  const firstBodySegment = component.locator('[data-synchronization-unit="unit-2"]');
+  await firstBodySegment.click();
+  await expect(firstBodySegment).toHaveAttribute("aria-current", "true");
   await playerSheet.getByRole("button", { name: "Pause", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => Reflect.get(window, "savedPositions")))
-    .toContainEqual(expect.objectContaining({ synchronizationUnitId: "unit-1" }));
+    .toContainEqual(expect.objectContaining({ synchronizationUnitId: "unit-2" }));
 });
 
 test("the page title names the audiobook once it has loaded", async ({ mount, page }) => {

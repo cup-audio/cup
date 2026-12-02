@@ -63,7 +63,7 @@ test("a card preloads its track only once no dialog covers it", async ({ mount, 
   });
   await mount("routes/_shell.recent/OneReadyItemBehindAccountDialog");
   const dialog = page.getByRole("dialog", { name: "Account settings" });
-  await expect(dialog.getByText("Delete account…")).toBeVisible();
+  await expect(dialog.getByText("Delete account")).toBeVisible();
   await expectCoversLoaded(page);
   await page.waitForTimeout(500);
   expect(preloads).toEqual([]);
@@ -604,7 +604,7 @@ test("a start that succeeds after Back closed the Add dialog leaves the listener
   await expect(dialog).toHaveCount(0);
   await component.getByRole("link", { name: "Account", exact: true }).click();
   const accountDialog = page.getByRole("dialog", { name: "Account settings" });
-  await expect(accountDialog.getByText("Delete account…")).toBeVisible();
+  await expect(accountDialog.getByText("Delete account")).toBeVisible();
 
   const accountRefresh = page.waitForResponse(
     (response) => new URL(response.url()).pathname === "/api/account",
@@ -620,7 +620,7 @@ test("a start that succeeds after Back closed the Add dialog leaves the listener
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   );
-  await expect(accountDialog.getByText("Delete account…")).toBeVisible();
+  await expect(accountDialog.getByText("Delete account")).toBeVisible();
 });
 
 test("closing an Add dialog that was not opened from Recents shows Recents", async ({
@@ -898,7 +898,7 @@ test("reopening the account dialog shows the cached account while it is requeste
   const component = await mount("routes/_shell.recent/RevisitingScreens");
   const dialog = page.getByRole("dialog", { name: "Account settings" });
   await component.getByRole("link", { name: "Account", exact: true }).click();
-  await expect(dialog.getByText("Delete account…", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Delete account", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await stayAway(page);
@@ -907,7 +907,7 @@ test("reopening the account dialog shows the cached account while it is requeste
   const recordedBefore = (await readLoadingStateRecord(page)).length;
   await component.getByRole("link", { name: "Account", exact: true }).click();
 
-  await expect(dialog.getByText("Delete account…", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Delete account", { exact: true })).toBeVisible();
   expect(await readLoadingStatesSince(page, recordedBefore)).toEqual([]);
   await releaseResponses(page, "account");
 });
@@ -1416,7 +1416,7 @@ test("the page title names Recent, and the Add dialog while it is open", async (
 test("the page title names the account dialog while it is open", async ({ mount, page }) => {
   await mount("routes/_shell.recent/OneReadyItemBehindAccountDialog");
   const dialog = page.getByRole("dialog", { name: "Account settings" });
-  await expect(dialog.getByText("Delete account…")).toBeVisible();
+  await expect(dialog.getByText("Delete account")).toBeVisible();
   await expect(page).toHaveTitle("Account · Cup");
 
   await dialog.getByRole("button", { name: "Close", exact: true }).click();

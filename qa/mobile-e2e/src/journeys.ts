@@ -59,6 +59,16 @@ export async function waitForLandingPage(webView: WebdriverIO.Browser): Promise<
   });
 }
 
+export async function confirmAccountEmail(webView: WebdriverIO.Browser): Promise<void> {
+  const emailField = webView.$('input[type="email"]');
+  const email = await emailField.getAttribute("placeholder");
+  if (email === null) {
+    throw new Error("The account email field has no placeholder.");
+  }
+  await emailField.setValue(email);
+  await webView.$("button=Delete account").waitForEnabled({ timeout: 10_000 });
+}
+
 export const NARRATION_LINK_URL = "https://source.example.test/deterministic-fakes";
 
 export async function openNarrationLink(webView: WebdriverIO.Browser): Promise<void> {

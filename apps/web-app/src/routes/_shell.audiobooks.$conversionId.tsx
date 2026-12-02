@@ -489,7 +489,11 @@ function SegmentHighlight({
       check.assert(narrationDocumentElement);
 
       const segmentElements =
-        unitId === undefined ? [] : findSegmentElements(narrationDocumentElement, unitId);
+        unitId === undefined
+          ? []
+          : findSegmentElements(narrationDocumentElement, unitId).filter(
+              (segmentElement) => !isSourceHeading(narrationDocumentElement, segmentElement),
+            );
       for (const segmentElement of segmentElements) {
         segmentElement.setAttribute("aria-current", "true");
       }
@@ -648,7 +652,7 @@ function NarrationDocument({
           color: var(--color-ink-60);
 
           & > article > * {
-            margin-block-end: var(--line-height-paragraph);
+            margin-block-end: calc(4 * var(--spacing-base));
           }
 
           & > article > h1,
@@ -668,6 +672,17 @@ function NarrationDocument({
 
           & > article > [data-source-host] {
             color: var(--color-ink-40);
+          }
+
+          :where([data-synchronization-unit]:not([data-scroll-card] *)) {
+            border-radius: var(--spacing-gutter);
+            box-shadow: 0 0 0 var(--spacing-gutter) transparent;
+
+            @media (prefers-reduced-motion: no-preference) {
+              transition-timing-function: ease-in-out;
+              transition-duration: 400ms;
+              transition-property: color, background-color, box-shadow;
+            }
           }
 
           [aria-current="true"] {
@@ -698,6 +713,17 @@ function findTitle(
   const [title] = units[0] ? findSegmentElements(narrationDocumentElement, units[0].id) : [];
   check.assert(title, "The narration document has no title.");
   return title;
+}
+
+const SOURCE_HEADING_SELECTOR = [
+  ":scope > article > h1:nth-child(1 of :not(button))",
+  ":scope > article > hgroup:nth-child(1 of :not(button)) > *",
+].join(", ");
+
+function isSourceHeading(narrationDocumentElement: HTMLElement, segmentElement: Element): boolean {
+  return [...narrationDocumentElement.querySelectorAll(SOURCE_HEADING_SELECTOR)].includes(
+    segmentElement,
+  );
 }
 
 function findSegmentElements(narrationDocumentElement: HTMLElement, unitId: string): Element[] {
