@@ -65,10 +65,11 @@ export function DeleteAccountConfirmation({
   });
 
   const isFetching = useIsFetching() > 0;
+  const canResume = hasReturnedFromSignIn && !isPending && !isFetching;
 
   React.useEffect(() => {
     const settled = new AbortController();
-    if (!isFetching) {
+    if (canResume) {
       void (async () => {
         await waitForImages();
         if (!settled.signal.aborted) {
@@ -77,7 +78,7 @@ export function DeleteAccountConfirmation({
       })();
     }
     return () => settled.abort();
-  }, [isFetching]);
+  }, [canResume]);
 
   const content = (
     <>
