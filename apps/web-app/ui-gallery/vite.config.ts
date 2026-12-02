@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { defineConfig, mergeConfig, type Plugin } from "vite";
+import { defineConfig, mergeConfig, type Plugin, type UserConfig } from "vite";
 
 import { createWebAppViteConfig, WEB_APP_DIRECTORY } from "@cup/web-app/vite";
 
 const GALLERY_PATH = "ui-gallery/index.html";
+const MOCK_SERVICE_WORKER_PATH = "ui-gallery/mockServiceWorker.js";
 const SOURCE_MODULE_PATTERN = /^\/src\/(?<modulePath>.+)\.tsx?$/;
 
 function printGalleryUrls(): Plugin {
@@ -23,6 +24,19 @@ function printGalleryUrls(): Plugin {
         }
         printUrls();
       };
+    },
+  };
+}
+
+function serveMockServiceWorker(): Plugin {
+  return {
+    name: "cup:serve-mock-service-worker",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use(`/${MOCK_SERVICE_WORKER_PATH}`, (_request, response) => {
+        response.setHeader("Content-Type", "text/javascript");
+        response.end(fs.readFileSync(path.join(WEB_APP_DIRECTORY, MOCK_SERVICE_WORKER_PATH)));
+      });
     },
   };
 }
@@ -56,9 +70,8 @@ function createSourceModuleEntries(): Record<string, string> {
   );
 }
 
-export default mergeConfig(
-  createWebAppViteConfig(),
-  defineConfig({
+export default defineConfig(({ command }) =>
+  mergeConfig(createWebAppViteConfig(), {
     root: WEB_APP_DIRECTORY,
     build: {
       outDir: "playwright-output/gallery",
@@ -66,7 +79,7 @@ export default mergeConfig(
       rolldownOptions: {
         input: {
           gallery: path.join(WEB_APP_DIRECTORY, GALLERY_PATH),
-          ...createSourceModuleEntries(),
+          ...(command === "build" ? createSourceModuleEntries() : {}),
         },
         output: {
           entryFileNames: (chunk) =>
@@ -75,10 +88,11 @@ export default mergeConfig(
         preserveEntrySignatures: "strict",
       },
     },
-    plugins: [printGalleryUrls(), serveSourceModulesAtTheirPaths()],
+    experimental: { bundledDev: true },
+    plugins: [printGalleryUrls(), serveMockServiceWorker(), serveSourceModulesAtTheirPaths()],
     server: {
       port: 3100,
       strictPort: true,
     },
-  }),
+  } satisfies UserConfig),
 );
