@@ -7,7 +7,12 @@ import {
   type AndroidLaunchArguments,
 } from "#src/android/android-app-device.ts";
 import { useMobileApp } from "#src/fixtures.ts";
-import { signInFromLandingPage, waitForLandingPage, waitForRecents } from "#src/journeys.ts";
+import {
+  confirmAccountEmail,
+  signInFromLandingPage,
+  waitForLandingPage,
+  waitForRecents,
+} from "#src/journeys.ts";
 
 const app = useMobileApp();
 
@@ -499,9 +504,7 @@ async function openAccountDeletion(webView: WebdriverIO.Browser) {
   await waitForRecents(webView, 1);
   await webView.$('a[aria-label="Account"]').click();
   await webView.$("button=Delete account").click();
-  const emailField = webView.$('input[type="email"]');
-  await emailField.setValue(await emailField.getAttribute("placeholder"));
-  await webView.$("button=Delete account").waitForEnabled({ timeout: 10_000 });
+  await confirmAccountEmail(webView);
 }
 
 async function deleteAccount(device: AndroidAppDevice, webView: WebdriverIO.Browser) {

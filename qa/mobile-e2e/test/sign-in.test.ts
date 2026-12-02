@@ -4,6 +4,7 @@ import type { RecordedRequest } from "@cup/test-worker";
 
 import { useMobileApp } from "#src/fixtures.ts";
 import {
+  confirmAccountEmail,
   pathname,
   signInFromHomeLink,
   signInFromLandingPage,
@@ -87,11 +88,8 @@ test("stays signed out after signing out and relaunching", async () => {
 
   await webView.$('a[aria-label="Account"]').click();
   await webView.$("button=Delete account").click();
-  const emailField = webView.$('input[type="email"]');
-  await emailField.setValue(await emailField.getAttribute("placeholder"));
-  const deleteAccount = webView.$("button=Delete account");
-  await deleteAccount.waitForEnabled({ timeout: 10_000 });
-  await deleteAccount.click();
+  await confirmAccountEmail(webView);
+  await webView.$("button=Delete account").click();
   await app.device.continueGoogleSignIn();
   await waitForLandingPage(webView);
 
