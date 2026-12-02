@@ -9,6 +9,13 @@ The gallery renders the web app's stories for exploration and for the [component
 - Resetting a story remounts its frame instead of changing the frame's `src`, which would add a history entry, so that going back would navigate only the frame.
 - Hiding the thumbnail strip hides it instead of unmounting it, so showing it again does not reload its frames.
 
+## Development server
+
+- `dev:gallery` runs Vite's experimental full bundle mode (`experimental.bundledDev`), which serves the gallery as one bundle instead of one request per module: about 3,100 requests per page load dropped to under 400, and the visible thumbnails rendered in half the time (measured on 2026-12-02 with Vite 8.3.8). An edit reloads the page.
+- In the development server the gallery page is the only entry. The build adds one entry per source module for the component tests, and in full bundle mode those entries made the page fail with plugin-react's "can't detect preamble" error.
+- Full bundle mode serves only the bundle and `public/`, so [`vite.config.ts`](vite.config.ts) serves the mock service worker that `msw init` copies into this directory.
+- The web app's own development server stays unbundled: in full bundle mode, its first reload moved components into a shared chunk that runs before the entry sets up React Refresh, so every later page load failed with the same error.
+
 ## Stories
 
 - A story module creates at most one router, and an account story creates one per mount that starts at the story's path ([account fixtures](../src/ui-gallery/account-fixtures.tsx)). TanStack Router initializes route objects in place, and navigating a router that an earlier story mounted lets that story's still mounted tree react to it.
