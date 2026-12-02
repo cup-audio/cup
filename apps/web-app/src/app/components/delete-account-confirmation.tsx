@@ -1,4 +1,5 @@
 import { css } from "@linaria/core";
+import { useIsFetching } from "@tanstack/react-query";
 import React from "react";
 
 import { wavyRuleFormStyles } from "#src/app/components/source-url-form.js";
@@ -19,6 +20,19 @@ const styles = {
     }
   `,
 } as const;
+
+async function waitForImages(): Promise<void> {
+  const loading = [...document.images].filter((image) => !image.complete);
+  await Promise.all(
+    loading.map(
+      (image) =>
+        new Promise<void>((resolve) => {
+          image.addEventListener("load", () => resolve(), { once: true });
+          image.addEventListener("error", () => resolve(), { once: true });
+        }),
+    ),
+  );
+}
 
 function isConfirmationEmail(typed: string, email: string | undefined): boolean {
   return (
@@ -50,9 +64,20 @@ export function DeleteAccountConfirmation({
     }
   });
 
+  const isFetching = useIsFetching() > 0;
+
   React.useEffect(() => {
-    resumeDeletion();
-  }, []);
+    const settled = new AbortController();
+    if (!isFetching) {
+      void (async () => {
+        await waitForImages();
+        if (!settled.signal.aborted) {
+          resumeDeletion();
+        }
+      })();
+    }
+    return () => settled.abort();
+  }, [isFetching]);
 
   const content = (
     <>
