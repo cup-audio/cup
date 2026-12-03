@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import url from "node:url";
 
 import { TEST_ACCOUNT } from "#src/auth-provider.ts";
 import { REQUEST_LOG_PREFIX } from "#src/request-log.ts";
@@ -56,6 +57,12 @@ type StartTestWorkerOptions = RestartOptions & {
 };
 
 const PACKAGE_ROOT = path.resolve(import.meta.dirname, "..");
+const SUPERVISOR_PATH = path.join(import.meta.dirname, "wrangler-supervisor.ts");
+const WRANGLER_PATH = path.join(
+  path.dirname(url.fileURLToPath(import.meta.resolve("wrangler/package.json"))),
+  "bin",
+  "wrangler.js",
+);
 
 export async function startTestWorker(options: StartTestWorkerOptions = {}): Promise<TestWorker> {
   const port = await reservePort();
@@ -74,10 +81,11 @@ export async function startTestWorker(options: StartTestWorkerOptions = {}): Pro
     environment["WRANGLER_SEND_METRICS"] = "false";
     logs.push(`Starting Wrangler scenario ${scenario}.`);
     workerProcess = childProcess.spawn(
-      "pnpm",
+      process.execPath,
       [
-        "exec",
-        "wrangler",
+        SUPERVISOR_PATH,
+        process.execPath,
+        WRANGLER_PATH,
         "dev",
         "--config",
         "wrangler.jsonc",
@@ -124,7 +132,7 @@ export async function startTestWorker(options: StartTestWorkerOptions = {}): Pro
           ? []
           : ["--var", `QA_TRACK_BYTES_PER_SECOND:${trackBytesPerSecond}`]),
       ],
-      { cwd: PACKAGE_ROOT, detached: true, env: environment, stdio: ["ignore", "pipe", "pipe"] },
+      { cwd: PACKAGE_ROOT, detached: true, env: environment, stdio: ["pipe", "pipe", "pipe"] },
     );
     captureProcessOutput(workerProcess, logs, options.streamLogs ?? false);
     await waitUntilReady(origin, workerProcess, logs);

@@ -30,6 +30,7 @@ const config: KnipConfig = {
       ignoreBinaries: ["openssl"],
     },
     "qa/test-worker": {
+      entry: ["src/wrangler-supervisor.ts"],
       ignoreDependencies: ["@cup/cloudflare-worker"],
     },
     "libs/narration-source-analysis": {
