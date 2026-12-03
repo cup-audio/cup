@@ -16,23 +16,27 @@ Each gate's prerequisites and steps are data in [`src/gates.ts`](src/gates.ts); 
 
 Knip runs after Build, because it loads the Worker's Vite configuration, which needs the built web app. App E2E runs before mobile E2E, not alongside it. Running the two at the same time was tried on 2026-11-13 ([#311](https://github.com/cup-audio/cup/issues/311)) with the runner starting both steps at once, and rejected: it was neither stable nor faster. In two uncached deploy gates the CPU was 97 % and 99 % busy while both ran, against 68 % for mobile E2E alone; app E2E's 8 workers took 2 min 30 s and 2 min 20 s instead of 55 s and failed on timeouts (1 and 5 tests, all in `accounts.test.ts`), and mobile E2E took 5 min 18 s and 5 min 9 s instead of 4 min 9 s, Android 222 to 234 s instead of 165 s and iOS 305 to 314 s instead of 244 s. So the two steps together took longer than in sequence, 5 min 4 s. Fewer app E2E workers would leave the CPU room, but app E2E alone then takes 83 s at 4 workers to 149 s at 2 ([its runtime](../../qa/e2e/README.md#runtime)), against at most 55 s to save.
 
+A remeasurement on 2026-12-03 ([research](https://github.com/cup-audio/cup/tree/research/runtime-verification-contention/docs/research/runtime-verification-contention)) found memory running out before the CPU. With app E2E started 90 s into mobile E2E, every suite passed, but app E2E took 2.0 min instead of 1.0 min, Android 686 s instead of 570 s and iOS 366 s instead of 306 s; the memory compressor reached 20 GB and macOS swapped out about 6.3 GB. The Android emulator alone holds 12 GB, the iOS simulator 9.9 GB and Docker's VM 8.3 GB of the Mac's 36 GB.
+
 ## Deploy gate runtime
 
 Measured on 2026-11-13 ([#311](https://github.com/cup-audio/cup/issues/311)) on the Apple M4 Max (14 cores) with nothing else running, against the [baseline](https://github.com/cup-audio/cup/issues/296) of 2026-11-12 on `0a9452e2`, before the [faster gates spec](https://github.com/cup-audio/cup/issues/303). Uncached is a fresh clone with an empty Turbo cache; cached is the same commit run again in that clone. The cached baseline, 13 min 29 s, reran every E2E suite.
 
-| Step                                                                                      | Uncached baseline | Uncached now   | Cached now |
-| ----------------------------------------------------------------------------------------- | ----------------- | -------------- | ---------- |
-| Env, submodule, format and docs checks, Turbo boundaries                                  | 5.4 s             | 3.4 s          | 3.0 s      |
-| Build                                                                                     | 20.2 s            | 10.1 s         | 0.1 s      |
-| Lint                                                                                      | 6.3 s             | 5.1 s          | 0.1 s      |
-| Test                                                                                      | 7 min 40 s        | 2 min 22 s     | 0.6 s      |
-| Knip, brand-assets check, zizmor                                                          | 5.1 s             | 4.2 s          | 3.2 s      |
-| Source-material E2E                                                                       | 4.2 s             | 4.4 s          | 0.3 s      |
-| App E2E                                                                                   | 4 min 51 s        | 54.5 s         | 0.7 s      |
-| Mobile E2E (baseline: Android 2 min 20 s, then iOS 5 min 38 s; now both at the same time) | 7 min 58 s        | 4 min 5 s      | 0.3 s      |
-| **Total**                                                                                 | **21 min 11 s**   | **7 min 50 s** | **9.9 s**  |
+| Step                                                                                      | Uncached baseline | Uncached 2026-11-13 | Cached 2026-11-13 |
+| ----------------------------------------------------------------------------------------- | ----------------- | ------------------- | ----------------- |
+| Env, submodule, format and docs checks, Turbo boundaries                                  | 5.4 s             | 3.4 s               | 3.0 s             |
+| Build                                                                                     | 20.2 s            | 10.1 s              | 0.1 s             |
+| Lint                                                                                      | 6.3 s             | 5.1 s               | 0.1 s             |
+| Test                                                                                      | 7 min 40 s        | 2 min 22 s          | 0.6 s             |
+| Knip, brand-assets check, zizmor                                                          | 5.1 s             | 4.2 s               | 3.2 s             |
+| Source-material E2E                                                                       | 4.2 s             | 4.4 s               | 0.3 s             |
+| App E2E                                                                                   | 4 min 51 s        | 54.5 s              | 0.7 s             |
+| Mobile E2E (baseline: Android 2 min 20 s, then iOS 5 min 38 s; now both at the same time) | 7 min 58 s        | 4 min 5 s           | 0.3 s             |
+| **Total**                                                                                 | **21 min 11 s**   | **7 min 50 s**      | **9.9 s**         |
 
 The narration evals were skipped in every run, since their library was not affected. A cached run replays every Turbo task, the E2E suites included, so its remaining seconds are the checks outside Turbo.
+
+The mobile step has grown since: on 2026-12-03 both platforms in parallel took 10.4 min, mostly Android's playback tests ([mobile E2E runtime](../../qa/mobile-e2e/docs/debugging.md#runtime)).
 
 ## What a run does
 
