@@ -19,7 +19,7 @@ The [index](../README.md) lists every page, directly or through the `README.md` 
 
 ## Before design or implementation
 
-Read the [glossary](../GLOSSARY.md), then the [index](../README.md), then the architecture pages and ADRs that touch the area. Surface required documents that are missing. Use the glossary's terms in issues, specs, tests and code, in place of the synonyms it lists under _Avoid_. The glossary is the sole vocabulary authority: a concept it lacks is either invented language (reconsider it) or a real gap (resolve its meaning and necessity with the `domain-modeling` skill before using it).
+Read the [glossary](../GLOSSARY.md), then the [index](../README.md), then the architecture pages and ADRs that touch the area. Surface required documents that are missing. Use the glossary's terms in issues, specs, tests and code, in place of the synonyms it lists under _Avoid_. The glossary is the sole authority for Cup's domain vocabulary: a domain concept it lacks is either invented language (reconsider it) or a real gap (resolve its meaning and necessity with the `domain-modeling` skill before using it). Engineering vocabulary, such as validation gates or the runtime verification lock, belongs to the page that owns it, not to the glossary.
 
 For Cloudflare runtime, configuration and design decisions, follow the [Cloudflare documentation guidance](cloudflare.md).
 

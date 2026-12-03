@@ -1,6 +1,6 @@
 # Runtime verification lock
 
-This package holds the [runtime verification lock](../../docs/GLOSSARY.md#runtime-verification-lock): a lock for the whole Mac that a heavy test suite holds while it runs, so at most one heavy suite runs at a time and the others wait. [ADR 0115](../../docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md) records why. The package also holds the directory lock it is built on, which the mobile E2E suite uses for its own setup locks ([isolation](../../qa/mobile-e2e/docs/isolation.md#parallel-platforms)), and the `ps` start time reader both use to tell a live holder from a reused process ID.
+This package holds the runtime verification lock: a lock for the whole Mac that a heavy test suite holds while it runs, so at most one heavy suite runs at a time and the others wait. [ADR 0115](../../docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md) records why. The package also holds the directory lock it is built on, which the mobile E2E suite uses for its own setup locks ([isolation](../../qa/mobile-e2e/docs/isolation.md#parallel-platforms)), and the `ps` start time reader both use to tell a live holder from a reused process ID.
 
 ## Usage
 
