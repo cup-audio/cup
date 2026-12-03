@@ -41,11 +41,11 @@ const RELEASING_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 export async function withDirectoryLock<T>(
   options: LockOptions,
-  action: (holder: LockHolder) => Promise<T>,
+  action: () => Promise<T>,
 ): Promise<T> {
   const lock = await acquireDirectoryLock(options);
   try {
-    return await action(lock.holder);
+    return await action();
   } finally {
     await lock.release();
   }

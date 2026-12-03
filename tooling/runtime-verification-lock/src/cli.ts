@@ -35,6 +35,7 @@ async function runHoldingLock(
   const forwardTermination = () => child.kill("SIGTERM");
   process.on("SIGINT", ignoreInterrupt);
   process.on("SIGTERM", forwardTermination);
+  process.on("SIGHUP", forwardTermination);
   try {
     return await new Promise((resolve, reject) => {
       child.on("error", reject);
@@ -45,5 +46,6 @@ async function runHoldingLock(
   } finally {
     process.off("SIGINT", ignoreInterrupt);
     process.off("SIGTERM", forwardTermination);
+    process.off("SIGHUP", forwardTermination);
   }
 }

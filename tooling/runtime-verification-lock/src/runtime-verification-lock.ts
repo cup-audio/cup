@@ -22,7 +22,7 @@ export type RuntimeVerificationLockOptions = {
 
 export const RUNTIME_VERIFICATION_LOCK_ENV = "CUP_RUNTIME_VERIFICATION_LOCK";
 
-export const RUNTIME_VERIFICATION_LOCK_PATH = path.join(
+const RUNTIME_VERIFICATION_LOCK_PATH = path.join(
   os.homedir(),
   ".cache",
   "cup",
