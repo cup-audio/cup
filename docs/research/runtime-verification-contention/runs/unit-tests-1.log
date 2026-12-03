@@ -1,0 +1,11 @@
+
+   • turbo 2.11.11
+   • Packages in scope: @cup/accounts, @cup/api-rpc.client, @cup/api-server, @cup/audiobook-production, @cup/brand-assets, @cup/cloudflare-worker, @cup/comment-ratchet, @cup/config-oxlint, @cup/conversion-contracts, @cup/conversion-grants, @cup/create-audiobook-from-url-workflow, @cup/drizzle-migrations, @cup/duration-ledger, @cup/e2e, @cup/env-setup, @cup/errors, @cup/fidelity-check, @cup/listener-api.client, @cup/listener-api.routes, @cup/loading-state-recorder, @cup/mobile-app, @cup/mobile-e2e, @cup/mp3-encoding, @cup/narration-document-creation, @cup/narration-source-analysis, @cup/operator-api.client, @cup/operator-api.routes, @cup/operator-cli, @cup/prepare-declaration-build, @cup/prepare-source-material, @cup/registry, @cup/resend-stub, @cup/rolling-limits, @cup/sentry-stub, @cup/source-maps, @cup/telemetry.browser, @cup/telemetry.cloudflare, @cup/telemetry.core, @cup/test-worker, @cup/time-stretching, @cup/toolchain-key, @cup/validation-gates, @cup/workspace-checks, @patricktree-stack/config-oxfmt, @patricktree-stack/config-oxlint, @patricktree-stack/config-playwright, @patricktree-stack/config-stylelint, @patricktree-stack/config-turbo-typescript, @patricktree-stack/config-typescript, @patricktree-stack/config-vitest, @patricktree-stack/config-wyw-in-js, @patricktree-stack/mermaid-check, @patricktree-stack/submodule-check, @patricktree-stack/test-utils-node, @patricktree-stack/utils-ecma
+   • Running turbo:test in 55 packages
+   • Remote caching disabled
+
+
+ Tasks:    37 successful, 37 total
+Cached:    0 cached, 37 total
+  Time:    24.909s 
+

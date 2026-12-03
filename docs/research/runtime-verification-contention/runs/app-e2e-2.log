@@ -1,0 +1,187 @@
+$ playwright test
+
+Running 88 tests using 8 workers
+
+(node:53210) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53214) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53211) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53213) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53208) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53209) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/88] [mobile-chromium] › test-e2e/routing.test.ts:172:1 › signed out, Recents and its dialogs redirect home, account recovery offers sign-in, and the old History and account pages are gone @visual
+[2/88] [mobile-chromium] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://create-audiobook-from-url.patricktree.me and redeems them @visual
+[3/88] [mobile-chromium] › test-e2e/routing.test.ts:221:3 › with the local test account › a test-account sign-in from the sign-in link replaces home with Recents without a page load @visual
+[4/88] [mobile-chromium] › test-e2e/routing.test.ts:111:1 › exchanges a legacy trial link's credential after redirect and supports refresh @visual
+[5/88] [mobile-chromium] › test-e2e/routing.test.ts:196:1 › after a cancelled submission, a Google sign-in from the sign-in link lands on Recents, not on the submitted URL @visual
+[6/88] [mobile-chromium] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://cup-audio.com and redeems them @visual
+[7/88] [mobile-chromium] › test-e2e/routing.test.ts:83:1 › follows homepage and app entry redirects and loads assets under app @visual
+[8/88] [mobile-chromium] › test-e2e/accounts.test.ts:13:1 › Google PKCE signup resumes conversion, protects Recents and media, and supports deletion recovery @visual
+[9/88] [mobile-chromium] › test-e2e/routing.test.ts:246:1 › signed in, home redirects to Recents, which opens the account dialog and the masked Add dialog @visual
+[10/88] [mobile-chromium] › test-e2e/visual-states.test.ts:9:1 › shows the open trial URL input screen @visual
+[11/88] [mobile-chromium] › test-e2e/visual-tag.test.ts:16:1 › a screenshot assertion in a test with the visual tag passes its options to Playwright @visual
+(node:53567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:53568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[12/88] [desktop-chromium] › test-e2e/accounts.test.ts:13:1 › Google PKCE signup resumes conversion, protects Recents and media, and supports deletion recovery @visual
+[13/88] [desktop-chromium] › test-e2e/accounts.test.ts:113:1 › signup keeps trial conversions separate from the new account and its Recents
+(node:53617) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[14/88] [desktop-chromium] › test-e2e/accounts.test.ts:200:1 › signed-in accounts skip trial credentials and signed-out users can reopen trial links
+(node:53659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[15/88] [desktop-chromium] › test-e2e/accounts.test.ts:232:1 › trial OAuth callback redirect does not depend on working authentication
+(node:53661) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[16/88] [desktop-chromium] › test-e2e/accounts.test.ts:258:1 › root auth handles signup and session restoration without account navigation
+(node:53752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[17/88] [desktop-chromium] › test-e2e/accounts.test.ts:300:1 › a signed-in session refreshes its expired access token and keeps working, also after a reload
+[18/88] [desktop-chromium] › test-e2e/accounts.test.ts:386:1 › failed sign-in leaves anonymous trial access available
+(node:53915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[19/88] [desktop-chromium] › test-e2e/accounts.test.ts:418:1 › a listener deletes a track from its detail view, and the duration it used stays spent
+[20/88] [desktop-chromium] › test-e2e/accounts.test.ts:492:1 › a rate-limited resumed conversion waits for explicit retry and keeps its idempotency key
+[21/88] [desktop-chromium] › test-e2e/accounts.test.ts:529:1 › account positions restore once and use last-write-wins across players
+[22/88] [desktop-chromium] › test-e2e/conversion.test.ts:15:1 › generates audio for the whole document, then plays its narration track
+[23/88] [desktop-chromium] › test-e2e/conversion.test.ts:144:1 › trial article links require the owning grant session for reading, and media its signed URL
+(node:54124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[24/88] [desktop-chromium] › test-e2e/conversion.test.ts:234:3 › segment failure and recovery › keeps prepared text after synthesis failure and retries the failed segments
+[25/88] [desktop-chromium] › test-e2e/conversion.test.ts:260:3 › preparation recovery › retries preparation on the same article and then generates its audio
+[26/88] [desktop-chromium] › test-e2e/duration-allowance.test.ts:16:1 › charges every segment by encoded duration and reuses audio across reloads and retries
+[27/88] [desktop-chromium] › test-e2e/duration-allowance.test.ts:47:1 › a document exceeding the allowance stays readable, reserves nothing, and can be retried
+[28/88] [desktop-chromium] › test-e2e/duration-allowance.test.ts:77:3 › in-flight reservations › reserves the whole document while every segment is generated at once
+[29/88] [desktop-chromium] › test-e2e/duration-allowance.test.ts:118:3 › in-flight reservations › a second conversion reserves nothing while the first holds the allowance, and overruns are capped
+[30/88] [desktop-chromium] › test-e2e/navigation.test.ts:12:1 › Recents and a track opened again show their cached content while each is requested again
+[31/88] [desktop-chromium] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://cup-audio.com and redeems them @visual
+[32/88] [desktop-chromium] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://create-audiobook-from-url.patricktree.me and redeems them @visual
+[33/88] [desktop-chromium] › test-e2e/routing.test.ts:58:1 › redirects the homepage, app entry, and legacy trial URLs @request-only
+[34/88] [desktop-chromium] › test-e2e/routing.test.ts:83:1 › follows homepage and app entry redirects and loads assets under app @visual
+[35/88] [desktop-chromium] › test-e2e/routing.test.ts:111:1 › exchanges a legacy trial link's credential after redirect and supports refresh @visual
+[36/88] [desktop-chromium] › test-e2e/routing.test.ts:143:1 › returns real 404s outside the app and for missing assets @request-only
+[37/88] [desktop-chromium] › test-e2e/routing.test.ts:172:1 › signed out, Recents and its dialogs redirect home, account recovery offers sign-in, and the old History and account pages are gone @visual
+[38/88] [desktop-chromium] › test-e2e/routing.test.ts:196:1 › after a cancelled submission, a Google sign-in from the sign-in link lands on Recents, not on the submitted URL @visual
+[39/88] [desktop-chromium] › test-e2e/routing.test.ts:221:3 › with the local test account › a test-account sign-in from the sign-in link replaces home with Recents without a page load @visual
+[40/88] [desktop-chromium] › test-e2e/routing.test.ts:246:1 › signed in, home redirects to Recents, which opens the account dialog and the masked Add dialog @visual
+[41/88] [desktop-chromium] › test-e2e/telemetry-request-guard.test.ts:7:3 › a test whose page requests https://o1.ingest.de.sentry.io/api/1/envelope/ fails
+[42/88] [desktop-chromium] › test-e2e/telemetry-request-guard.test.ts:7:3 › a test whose page requests https://app.example.test/_/e fails
+[43/88] [desktop-chromium] › test-e2e/visual-states.test.ts:9:1 › shows the open trial URL input screen @visual
+[44/88] [desktop-chromium] › test-e2e/visual-tag.test.ts:4:1 › a screenshot assertion in a test without the visual tag fails, naming the tag
+[45/88] [desktop-chromium] › test-e2e/visual-tag.test.ts:16:1 › a screenshot assertion in a test with the visual tag passes its options to Playwright @visual
+(node:54862) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[46/88] [mobile-webkit] › test-e2e/accounts.test.ts:13:1 › Google PKCE signup resumes conversion, protects Recents and media, and supports deletion recovery @visual
+(node:54866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[47/88] [mobile-webkit] › test-e2e/accounts.test.ts:113:1 › signup keeps trial conversions separate from the new account and its Recents
+(node:54922) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[48/88] [mobile-webkit] › test-e2e/accounts.test.ts:200:1 › signed-in accounts skip trial credentials and signed-out users can reopen trial links
+(node:54926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[49/88] [mobile-webkit] › test-e2e/accounts.test.ts:232:1 › trial OAuth callback redirect does not depend on working authentication
+(node:54986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[50/88] [mobile-webkit] › test-e2e/accounts.test.ts:258:1 › root auth handles signup and session restoration without account navigation
+(node:54995) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[51/88] [mobile-webkit] › test-e2e/accounts.test.ts:300:1 › a signed-in session refreshes its expired access token and keeps working, also after a reload
+(node:55077) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[52/88] [mobile-webkit] › test-e2e/accounts.test.ts:386:1 › failed sign-in leaves anonymous trial access available
+[53/88] [mobile-webkit] › test-e2e/accounts.test.ts:418:1 › a listener deletes a track from its detail view, and the duration it used stays spent
+(node:55151) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[54/88] [mobile-webkit] › test-e2e/accounts.test.ts:492:1 › a rate-limited resumed conversion waits for explicit retry and keeps its idempotency key
+[55/88] [mobile-webkit] › test-e2e/accounts.test.ts:529:1 › account positions restore once and use last-write-wins across players
+[56/88] [mobile-webkit] › test-e2e/conversion.test.ts:15:1 › generates audio for the whole document, then plays its narration track
+[57/88] [mobile-webkit] › test-e2e/conversion.test.ts:144:1 › trial article links require the owning grant session for reading, and media its signed URL
+[58/88] [mobile-webkit] › test-e2e/conversion.test.ts:234:3 › segment failure and recovery › keeps prepared text after synthesis failure and retries the failed segments
+[59/88] [mobile-webkit] › test-e2e/conversion.test.ts:260:3 › preparation recovery › retries preparation on the same article and then generates its audio
+[60/88] [mobile-webkit] › test-e2e/duration-allowance.test.ts:16:1 › charges every segment by encoded duration and reuses audio across reloads and retries
+[61/88] [mobile-webkit] › test-e2e/duration-allowance.test.ts:47:1 › a document exceeding the allowance stays readable, reserves nothing, and can be retried
+[62/88] [mobile-webkit] › test-e2e/duration-allowance.test.ts:77:3 › in-flight reservations › reserves the whole document while every segment is generated at once
+[63/88] [mobile-webkit] › test-e2e/duration-allowance.test.ts:118:3 › in-flight reservations › a second conversion reserves nothing while the first holds the allowance, and overruns are capped
+[64/88] [mobile-webkit] › test-e2e/navigation.test.ts:12:1 › Recents and a track opened again show their cached content while each is requested again
+[65/88] [mobile-webkit] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://cup-audio.com and redeems them @visual
+[66/88] [mobile-webkit] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://create-audiobook-from-url.patricktree.me and redeems them @visual
+[67/88] [mobile-webkit] › test-e2e/routing.test.ts:83:1 › follows homepage and app entry redirects and loads assets under app @visual
+[68/88] [mobile-webkit] › test-e2e/routing.test.ts:111:1 › exchanges a legacy trial link's credential after redirect and supports refresh @visual
+[69/88] [mobile-webkit] › test-e2e/routing.test.ts:172:1 › signed out, Recents and its dialogs redirect home, account recovery offers sign-in, and the old History and account pages are gone @visual
+[70/88] [mobile-webkit] › test-e2e/routing.test.ts:196:1 › after a cancelled submission, a Google sign-in from the sign-in link lands on Recents, not on the submitted URL @visual
+[71/88] [mobile-webkit] › test-e2e/routing.test.ts:221:3 › with the local test account › a test-account sign-in from the sign-in link replaces home with Recents without a page load @visual
+[72/88] [mobile-webkit] › test-e2e/routing.test.ts:246:1 › signed in, home redirects to Recents, which opens the account dialog and the masked Add dialog @visual
+[73/88] [mobile-webkit] › test-e2e/telemetry-request-guard.test.ts:7:3 › a test whose page requests https://o1.ingest.de.sentry.io/api/1/envelope/ fails
+[74/88] [mobile-webkit] › test-e2e/telemetry-request-guard.test.ts:7:3 › a test whose page requests https://app.example.test/_/e fails
+[75/88] [mobile-webkit] › test-e2e/visual-states.test.ts:9:1 › shows the open trial URL input screen @visual
+[76/88] [mobile-webkit] › test-e2e/visual-tag.test.ts:4:1 › a screenshot assertion in a test without the visual tag fails, naming the tag
+[77/88] [mobile-webkit] › test-e2e/visual-tag.test.ts:16:1 › a screenshot assertion in a test with the visual tag passes its options to Playwright @visual
+(node:56106) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[78/88] [desktop-webkit] › test-e2e/accounts.test.ts:13:1 › Google PKCE signup resumes conversion, protects Recents and media, and supports deletion recovery @visual
+(node:56108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[79/88] [desktop-webkit] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://cup-audio.com and redeems them @visual
+(node:56111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[80/88] [desktop-webkit] › test-e2e/routing.test.ts:10:3 › carries trial credentials across the redirect from https://create-audiobook-from-url.patricktree.me and redeems them @visual
+(node:56224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:56225) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[81/88] [desktop-webkit] › test-e2e/routing.test.ts:83:1 › follows homepage and app entry redirects and loads assets under app @visual
+[82/88] [desktop-webkit] › test-e2e/routing.test.ts:111:1 › exchanges a legacy trial link's credential after redirect and supports refresh @visual
+(node:56240) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[83/88] [desktop-webkit] › test-e2e/routing.test.ts:172:1 › signed out, Recents and its dialogs redirect home, account recovery offers sign-in, and the old History and account pages are gone @visual
+[84/88] [desktop-webkit] › test-e2e/routing.test.ts:196:1 › after a cancelled submission, a Google sign-in from the sign-in link lands on Recents, not on the submitted URL @visual
+[85/88] [desktop-webkit] › test-e2e/routing.test.ts:221:3 › with the local test account › a test-account sign-in from the sign-in link replaces home with Recents without a page load @visual
+(node:56409) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[86/88] [desktop-webkit] › test-e2e/routing.test.ts:246:1 › signed in, home redirects to Recents, which opens the account dialog and the masked Add dialog @visual
+[87/88] [desktop-webkit] › test-e2e/visual-states.test.ts:9:1 › shows the open trial URL input screen @visual
+[88/88] [desktop-webkit] › test-e2e/visual-tag.test.ts:16:1 › a screenshot assertion in a test with the visual tag passes its options to Playwright @visual
+  4 skipped
+  84 passed (59.9s)

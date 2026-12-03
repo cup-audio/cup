@@ -1,0 +1,68 @@
+<style>
+  .wrap { display: grid; gap: 24px; }
+  .seg-wrap { overflow-x: auto; }
+  .ui-table td, .ui-table th { white-space: nowrap; }
+  .tbl { overflow-x: auto; }
+  select { font: inherit; color: var(--foreground); background: var(--background); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; }
+</style>
+<div class="wrap">
+  <div>
+    <div class="ui-header">
+      <div class="ui-title" id="title"></div>
+      <div class="ui-sub">Mean CPU cores busy across the whole Mac while each suite ran alone, out of 14. Apple M4 Max, 36 GB, 2026-12-03, sampled once a second with <code>top</code>; the idle Mac is the floor.</div>
+    </div>
+    <div id="bars"></div>
+  </div>
+  <div>
+    <div class="ui-header">
+      <div class="ui-title" id="ltitle"></div>
+      <div class="ui-sub ui-row" style="flex-wrap: wrap;">Cores busy over one run of <select id="pick" aria-label="Suite"></select></div>
+    </div>
+    <div id="line"></div>
+  </div>
+  <div>
+    <div class="ui-header">
+      <div class="ui-title">Each suite's main consumer and memory</div>
+      <div class="ui-sub">Wall times of every run; CPU-seconds and means averaged over runs; p95, memory and swap are the worst run. Memory is the main consumer's resident footprint at its peak.</div>
+    </div>
+    <div class="tbl"><table class="ui-table"><thead><tr>
+      <th>Suite</th><th class="num">Runs</th><th class="num">Wall s</th><th class="num">CPU-s</th><th class="num">Mean</th><th class="num">p95</th><th class="num">≥ 90 % s</th><th>Main consumer</th><th class="num">Its cores</th><th class="num">Its GB</th><th class="num">Swap-outs</th>
+    </tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="ui-caption" style="margin-top: 8px;">Suites ran the package scripts directly (no Turbo cache) with the workspace build cached. Mobile E2E ran once per variant because one Android run now takes about 9.5 min. The Docker VM's 8.3 GB footprint stays resident even when idle. Swap-outs count 16 KB pages.</div>
+  </div>
+</div>
+<script>
+{
+  const D = __DATA__;
+  const N = 14;
+  const solo = D.filter(d => d.name !== "Idle Mac" && d.name !== "App E2E during mobile E2E");
+  const heavy = solo.filter(d => d.mean >= 0.75 * N);
+  const list = heavy.map(d => d.name.replace("Web app component tests", "component tests").replace("Unit tests, other packages", "unit tests"));
+  const joined = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0];
+  document.getElementById("title").textContent = `${joined[0].toUpperCase() + joined.slice(1)} each keep at least ${Math.min(...heavy.map(d => d.mean)).toFixed(1)} of 14 cores busy on their own`;
+  ui.bars(document.getElementById("bars"), {
+    items: D.map(d => ({ label: d.name, value: d.mean, highlight: d.mean >= 0.75 * N, muted: d.name === "Idle Mac" })),
+    max: N, format: v => v.toFixed(1) + " cores",
+  });
+  const pick = document.getElementById("pick");
+  D.forEach((d, i) => { const o = document.createElement("option"); o.value = i; o.textContent = d.name; pick.append(o); });
+  const el = document.getElementById("line");
+  let chart;
+  const render = () => {
+    const d = D[+pick.value];
+    const sat = d.cores.filter(c => c >= 0.9 * N).length / d.cores.length;
+    document.getElementById("ltitle").textContent = `${d.name}: ${Math.round(sat * 100)} % of the run at 90 % CPU or more`;
+    const opts = { x: d.t.map(t => Math.round(t) + " s"), series: [{ name: "cores", values: d.cores, highlight: true }], min: 0, max: N, labels: false, format: v => v.toFixed(1), annotations: [{ type: "rule", y: N, label: "14 cores" }], tooltipTitle: i => Math.round(d.t[i]) + " s into the run" };
+    if (chart) chart.update(opts); else chart = ui.line(el, opts);
+  };
+  pick.addEventListener("change", render);
+  render();
+  const tb = document.getElementById("tb");
+  for (const d of D) {
+    const tr = document.createElement("tr");
+    const cells = [d.name, d.runs, d.wall.map(w => Math.round(w)).join(", "), d.cpu_s, d.mean.toFixed(1), d.p95.toFixed(1), d.over90, d.main, d.main_cores.toFixed(1), d.main_mem.toFixed(1), d.swapouts.toLocaleString("en")];
+    cells.forEach((c, i) => { const td = document.createElement("td"); td.textContent = c; if (i !== 0 && i !== 7) td.className = "num ui-num"; tr.append(td); });
+    tb.append(tr);
+  }
+}
+</script>

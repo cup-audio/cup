@@ -1,0 +1,45 @@
+$ node src/run-e2e.ts --project android
+
+ RUN  v5.1.0 /Users/pkerschbaum/workspace/cup/qa/mobile-e2e
+
+ ✓ |android| test/android/playback.test.ts (13 tests) 457938ms
+   ✓ the first Play starts a foreground media session that shows the audiobook and its position 16699ms
+   ✓ media keys and the notification's buttons and seek bar act on the player without the page, and each saves the position 30696ms
+   ✓ Close in the notification ends a playing session, which saves the position, and the page keeps it 23906ms
+   ✓ a listen with the screen off and Cup in the background keeps playing and saving in an unfrozen process 127718ms
+   ✓ a call and transient audio focus requests pause the player and resume it, and a duck request pauses it 6318ms
+   ✓ expired URLs end a paused session, and the next Play renews them and plays from where it stopped 36309ms
+   ✓ a track URL the server refuses ends the playing session, and the next Play renews it and plays 42081ms
+   ✓ a lost connection pauses the player with an error, and Play from the notification or the page continues where it stopped 27053ms
+   ✓ a playing session survives a swipe from recents and keeps saving, reopening Cup takes it over, and a swipe while paused ends it 22216ms
+   ✓ a session a call pauses survives a swipe from recents and plays on after the call 21338ms
+   ✓ signing out saves the position one last time through the position URL and ends the session 11118ms
+   ✓ a position the native stop could not save is saved when the listener signs out 35802ms
+   ✓ after the foreground grace a paused session keeps its notification, whose Play works, and hiding it ends the session 50741ms
+ ✓ |android| test/android/telemetry.test.ts (3 tests) 27458ms
+   ✓ a shell JS error and a native crash arrive with the account ID, and no installation ID outlives a launch 6614ms
+   ✓ a renderer crash brings Cup back on Recents and reaches the stub through the tunnel 5478ms
+   ✓ after turning crash reports off and restarting, a native crash sends nothing and Sentry's files are gone 13497ms
+ ✓ |android| test/sign-in.test.ts (3 tests) 22206ms
+   ✓ signs in from the home page's sign-in link and lands on Recents loaded from the test Worker 3282ms
+   ✓ refreshes the session when Cup comes back from the background after its access token expired 8670ms
+   ✓ stays signed out after signing out and relaunching 8451ms
+ ✓ |android| test/android/share.test.ts (3 tests) 16353ms
+   ✓ a share while Cup is not running starts its conversion 7044ms
+   ✓ a share while Cup is running starts a conversion of the URL in the shared text 4770ms
+   ✓ a share while signed out fills the landing page's start form and asks to sign in 2745ms
+ ✓ |android| test/android/back-button.test.ts (2 tests) 14356ms
+   ✓ Back from the Add dialog and from a track returns to Recents 6281ms
+   ✓ Back on the first screen puts Cup in the background without finishing it 6281ms
+ ✓ |android| test/android/add-account-cancel.test.ts (1 test) 11487ms
+   ✓ cancelling Google's add-account screen returns to a usable landing page 9668ms
+ ✓ |android| test/native-networking.test.ts (1 test) 7880ms
+   ✓ a conversion started from the Add dialog reaches the Worker through native networking 6053ms
+ ✓ |android| test/android/external-links.test.ts (1 test) 6787ms
+   ✓ a narration document link and Open original page open in the system browser 4981ms
+
+ Test Files  8 passed (8)
+      Tests  27 passed (27)
+   Start at  13:22:06
+   Duration  570.31s (tests 100%)
+

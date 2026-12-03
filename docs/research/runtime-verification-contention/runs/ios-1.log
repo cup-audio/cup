@@ -1,0 +1,31 @@
+$ node src/run-e2e.ts --project ios
+
+ RUN  v5.1.0 /Users/pkerschbaum/workspace/cup/qa/mobile-e2e
+
+ ✓ |ios| test/sign-in.test.ts (3 tests) 65429ms
+   ✓ signs in from the home page's sign-in link and lands on Recents loaded from the test Worker 18346ms
+   ✓ refreshes the session when Cup comes back from the background after its access token expired 16364ms
+   ✓ stays signed out after signing out and relaunching 17722ms
+ ✓ |ios| test/ios/telemetry.test.ts (2 tests) 60052ms
+   ✓ a shell JS error and a native crash arrive with the account ID, and no installation ID outlives a launch 27311ms
+   ✓ after turning crash reports off and restarting, a native crash sends nothing and Sentry's files are gone 25676ms
+ ✓ |ios| test/ios/share-sheet.test.ts (2 tests) 47914ms
+   ✓ a signed-in share from Safari starts Cup and the conversion of the page 28104ms
+   ✓ a signed-out share from Safari starts Cup, fills the landing page's start form and asks to sign in 12736ms
+ ✓ |ios| test/ios/share.test.ts (4 tests) 46715ms
+   ✓ a share fills the landing page's start form and asks to sign in 7576ms
+   ✓ a share that starts Cup fills the landing page's start form and asks to sign in 6566ms
+   ✓ a signed-in share while Cup is running starts its conversion 10430ms
+   ✓ a signed-in share that starts Cup starts its conversion 15053ms
+ ✓ |ios| test/native-networking.test.ts (1 test) 18640ms
+   ✓ a conversion started from the Add dialog reaches the Worker through native networking 11582ms
+ ✓ |ios| test/ios/external-links.test.ts (1 test) 20824ms
+   ✓ a narration document link and Open original page open in Safari 13720ms
+ ✓ |ios| test/ios/safe-area.test.ts (1 test) 18000ms
+   ✓ the audiobook page's Back link stays below the status bar, and a backdrop covers it on Recents 10899ms
+
+ Test Files  7 passed (7)
+      Tests  14 passed (14)
+   Start at  13:32:04
+   Duration  306.00s (tests 100%)
+

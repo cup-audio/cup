@@ -1,0 +1,28 @@
+$ playwright test
+[WebServer] (node:62099) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 14 tests using 2 workers
+
+(node:62165) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+(node:62166) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+[2/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://blog.cloudflare.com/kitesurf/
+[3/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://www.gatesnotes.com/a-turbulent-ai-era-and-critical-choices-to-make
+[4/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://www.derstandard.at/story/3000000346146/byd-will-mit-neuer-luxus-limousine-rolls-royce-und-maybach-konkurrenz-machen
+[5/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://developers.openai.com/blog/maintaining-software-with-the-gpt-6-family
+[6/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://www.washingtonpost.com/politics/2026/10/28/these-seven-races-will-determine-which-party-controls-senate/
+[7/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://en.wikipedia.org/wiki/Kitesurfing
+[8/14] test-e2e/prepare-source-material.test.ts:165:3 › prepares source material for https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/
+[9/14] test-e2e/prepare-source-material.test.ts:209:3 › takes the source title from the first visibly rendered h1 (JavaScript enabled: false)
+[10/14] test-e2e/prepare-source-material.test.ts:209:3 › takes the source title from the first visibly rendered h1 (JavaScript enabled: true)
+[11/14] test-e2e/prepare-source-material.test.ts:249:3 › leaves screen-reader-only content out of the source material (JavaScript enabled: false)
+[12/14] test-e2e/prepare-source-material.test.ts:249:3 › leaves screen-reader-only content out of the source material (JavaScript enabled: true)
+[13/14] test-e2e/prepare-source-material.test.ts:294:1 › loads a cover image as a browser navigation carrying the source page as referrer
+[14/14] test-e2e/prepare-source-material.test.ts:530:1 › a test whose page requests Sentry fails
+  14 passed (3.4s)

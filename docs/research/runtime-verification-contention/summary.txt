@@ -1,0 +1,51 @@
+idle                               exit=0 wall=  60.0s cpu=   58s mean= 1.0 p95= 1.3 peak= 1.8 >90%=  0s compr=2.86 unused_min=3.53 swap i/o=84/0
+   cores: {'other': 0.45, 'macos': 0.33}
+   mem:   {'other': 9.94, 'docker-vm': 8.3, 'macos': 1.99, 'playwright-browsers': 1.5, 'gradle-java': 0.64, 'node': 0.34}
+components-1                       exit=0 wall= 157.4s cpu= 1882s mean=12.0 p95=13.1 peak=13.3 >90%= 55s compr=2.86 unused_min=0.09 swap i/o=2215/0
+   cores: {'docker-vm': 9.28, 'node': 1.59, 'other': 0.45, 'macos': 0.27}
+   mem:   {'other': 11.39, 'docker-vm': 8.34, 'node': 3.08, 'macos': 2.02, 'gradle-java': 0.64}
+components-2                       exit=0 wall= 154.3s cpu= 1875s mean=12.2 p95=13.5 peak=13.7 >90%= 68s compr=1.71 unused_min=0.09 swap i/o=357/0
+   cores: {'docker-vm': 9.37, 'node': 1.6, 'other': 0.46, 'macos': 0.36}
+   mem:   {'other': 11.37, 'docker-vm': 8.33, 'node': 3.16, 'macos': 2.08, 'gradle-java': 0.64}
+components-3                       exit=0 wall= 153.5s cpu= 1844s mean=12.0 p95=13.1 peak=13.2 >90%= 59s compr=1.65 unused_min=0.09 swap i/o=118/0
+   cores: {'docker-vm': 9.33, 'node': 1.56, 'other': 0.45, 'macos': 0.26}
+   mem:   {'other': 11.37, 'docker-vm': 8.33, 'node': 3.03, 'macos': 1.98, 'gradle-java': 0.64}
+unit-tests-1                       exit=0 wall=  25.1s cpu=  302s mean=12.1 p95=14.0 peak=14.0 >90%= 18s compr=18.0 unused_min=0.03 swap i/o=34339/85080
+   cores: {'esbuild': 2.32, 'node': 1.9, 'other': 1.54, 'workerd-wrangler': 0.82, 'macos': 0.66, 'gradle-java': 0.37, 'docker-vm': 0.19}
+   mem:   {'esbuild': 14.58, 'other': 12.6, 'node': 8.39, 'docker-vm': 8.3, 'workerd-wrangler': 2.62, 'macos': 2.01, 'gradle-java': 0.82}
+unit-tests-2                       exit=0 wall=  20.1s cpu=  248s mean=12.3 p95=14.0 peak=14.0 >90%= 15s compr=17.0 unused_min=0.03 swap i/o=1367/0
+   cores: {'esbuild': 2.57, 'node': 1.77, 'other': 1.15, 'workerd-wrangler': 0.81, 'macos': 0.51, 'docker-vm': 0.29, 'gradle-java': 0.2}
+   mem:   {'esbuild': 14.27, 'other': 11.61, 'docker-vm': 8.29, 'node': 6.43, 'workerd-wrangler': 2.13, 'macos': 1.99, 'gradle-java': 0.84}
+unit-tests-3                       exit=0 wall=  22.3s cpu=  278s mean=12.5 p95=14.0 peak=14.0 >90%= 17s compr=17.0 unused_min=0.02 swap i/o=7711/39408
+   cores: {'esbuild': 2.96, 'node': 1.82, 'other': 1.37, 'workerd-wrangler': 0.72, 'macos': 0.62, 'docker-vm': 0.26, 'gradle-java': 0.14}
+   mem:   {'esbuild': 14.82, 'other': 10.9, 'docker-vm': 8.32, 'node': 6.49, 'macos': 2.06, 'workerd-wrangler': 1.75, 'gradle-java': 0.84}
+app-e2e-1                          exit=0 wall=  60.6s cpu=  751s mean=12.4 p95=14.0 peak=14.0 >90%= 48s compr=5.51 unused_min=0.74 swap i/o=20502/0
+   cores: {'docker-vm': 4.67, 'node': 1.16, 'workerd-wrangler': 0.93, 'other': 0.68, 'esbuild': 0.6, 'macos': 0.38}
+   mem:   {'other': 11.64, 'docker-vm': 8.36, 'node': 6.88, 'esbuild': 4.32, 'workerd-wrangler': 2.41, 'macos': 2.01, 'gradle-java': 0.77}
+app-e2e-2                          exit=0 wall=  60.4s cpu=  759s mean=12.6 p95=14.0 peak=14.0 >90%= 48s compr=6.12 unused_min=0.08 swap i/o=422/0
+   cores: {'docker-vm': 4.68, 'node': 1.32, 'workerd-wrangler': 1.01, 'other': 0.76, 'esbuild': 0.49, 'macos': 0.38}
+   mem:   {'other': 11.69, 'docker-vm': 8.38, 'node': 7.74, 'esbuild': 4.37, 'workerd-wrangler': 2.38, 'macos': 2.01, 'gradle-java': 0.77}
+app-e2e-3                          exit=0 wall=  60.7s cpu=  758s mean=12.5 p95=14.0 peak=14.0 >90%= 49s compr=6.98 unused_min=0.07 swap i/o=552/0
+   cores: {'docker-vm': 4.67, 'node': 1.22, 'workerd-wrangler': 1.03, 'other': 0.65, 'esbuild': 0.55, 'macos': 0.39}
+   mem:   {'other': 11.57, 'docker-vm': 8.37, 'node': 7.86, 'esbuild': 3.89, 'workerd-wrangler': 2.41, 'macos': 2.02, 'gradle-java': 0.77}
+source-material-e2e-1              exit=0 wall=   3.8s cpu=   18s mean= 4.7 p95= 7.4 peak= 7.9 >90%=  0s compr=3.61 unused_min=12.0 swap i/o=276/0
+   cores: {'docker-vm': 2.58, 'node': 0.8, 'other': 0.53, 'macos': 0.35}
+   mem:   {'other': 9.81, 'docker-vm': 8.35, 'macos': 1.96, 'node': 1.18, 'gradle-java': 0.77}
+source-material-e2e-2              exit=0 wall=   3.7s cpu=   18s mean= 4.8 p95= 7.5 peak= 7.8 >90%=  0s compr=3.51 unused_min=12.0 swap i/o=44/0
+   cores: {'docker-vm': 2.68, 'node': 0.76, 'other': 0.49, 'macos': 0.33}
+   mem:   {'other': 11.48, 'docker-vm': 8.32, 'macos': 1.97, 'node': 1.08, 'gradle-java': 0.77}
+source-material-e2e-3              exit=0 wall=   3.7s cpu=   18s mean= 4.8 p95= 7.4 peak= 7.6 >90%=  0s compr=3.48 unused_min=12.0 swap i/o=40/0
+   cores: {'docker-vm': 2.69, 'node': 0.74, 'other': 0.47, 'macos': 0.34}
+   mem:   {'other': 10.46, 'docker-vm': 8.28, 'macos': 1.95, 'node': 1.07, 'gradle-java': 0.77}
+android-1                          exit=0 wall= 572.4s cpu= 2505s mean= 4.4 p95=10.3 peak=12.9 >90%= 10s compr=4.61 unused_min=0.08 swap i/o=2338/0
+   cores: {'android-emulator': 3.12, 'other': 0.42, 'macos': 0.3}
+   mem:   {'other': 12.08, 'android-emulator': 12.02, 'docker-vm': 8.3, 'macos': 2.02, 'node': 1.39, 'gradle-java': 0.82, 'esbuild': 0.56, 'workerd-wrangler': 0.54}
+ios-1                              exit=0 wall= 309.7s cpu= 2074s mean= 6.7 p95=10.9 peak=14.0 >90%=  8s compr=11.0 unused_min=0.1 swap i/o=7785/0
+   cores: {'ios-simulator': 2.36, 'macos': 1.54, 'other': 0.98, 'xcodebuild-wda': 0.15, 'node': 0.08}
+   mem:   {'other': 18.88, 'ios-simulator': 9.9, 'docker-vm': 8.3, 'macos': 2.22, 'node': 1.36, 'gradle-java': 0.83, 'esbuild': 0.55, 'workerd-wrangler': 0.29, 'xcodebuild-wda': 0.23}
+mobile-both-1                      exit=1 wall= 626.1s cpu= 4353s mean= 7.0 p95=14.0 peak=14.0 >90%=102s compr=13.0 unused_min=0.1 swap i/o=1506/0
+   cores: {'android-emulator': 2.67, 'ios-simulator': 1.67, 'other': 0.77, 'macos': 0.52, 'xcodebuild-wda': 0.08, 'node': 0.07}
+   mem:   {'android-emulator': 12.02, 'other': 11.36, 'ios-simulator': 9.56, 'node': 2.2, 'macos': 2.17, 'esbuild': 1.15, 'gradle-java': 0.95, 'workerd-wrangler': 0.73, 'xcodebuild-wda': 0.28, 'docker-vm': 0.24}
+contention-app-e2e-plus-mobile     exit=0 wall= 688.4s cpu= 5321s mean= 7.7 p95=14.0 peak=14.0 >90%=171s compr=20.0 unused_min=0.04 swap i/o=125614/413689
+   cores: {'android-emulator': 2.52, 'ios-simulator': 1.54, 'other': 0.88, 'macos': 0.6, 'docker-vm': 0.45, 'node': 0.2, 'workerd-wrangler': 0.13, 'esbuild': 0.1, 'xcodebuild-wda': 0.07}
+   mem:   {'other': 11.8, 'android-emulator': 11.02, 'ios-simulator': 9.87, 'docker-vm': 8.3, 'node': 7.81, 'esbuild': 5.52, 'workerd-wrangler': 2.56, 'macos': 2.26, 'gradle-java': 0.94, 'xcodebuild-wda': 0.26}
