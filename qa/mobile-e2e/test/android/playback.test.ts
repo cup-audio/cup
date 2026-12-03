@@ -17,15 +17,14 @@ import {
 const app = useMobileApp();
 
 const APP_PACKAGE = "audio.cup.app";
+const SETTINGS_PACKAGE = "com.android.settings";
 const PLAYER = 'footer[aria-label="Player"]';
 const SKIP_MILLISECONDS = 15_000;
 const SAVE_INTERVAL_MILLISECONDS = 5_000;
 const SAVE_WAIT_MILLISECONDS = 20_000;
 const MP3_SEEK_TOLERANCE_MILLISECONDS = 100;
 const POSITION_TOLERANCE_MILLISECONDS = 2_500;
-const LOCKED_LISTEN_MILLISECONDS = 120_000;
 const LOCKED_SAVE_INTERVAL_LIMIT_MILLISECONDS = 7_000;
-const LOCKED_CHECK_INTERVAL_MILLISECONDS = 20_000;
 const SHORT_URL_LIFETIME_SECONDS = 30;
 const TRACK_BYTES_PER_SECOND = 32_000;
 const MEDIA_ERROR_MESSAGE = "Audio could not be played. Press Play to try again.";
@@ -160,55 +159,62 @@ test("Close in the notification ends a playing session, which saves the position
   await waitForCupMediaSession(device, "PLAYING");
 });
 
-test(
-  "a listen with the screen off and Cup in the background keeps playing and saving in an unfrozen process",
-  { timeout: LOCKED_LISTEN_MILLISECONDS + 240_000 },
-  async () => {
-    const device = asAndroidAppDevice(app.device);
-    await app.worker.restart("long-speech");
-    const opened = await openNewAudiobook(device);
-    const { conversionId } = opened;
-    let { webView } = opened;
-    expect(await readDuration(webView)).toBeGreaterThan(LOCKED_LISTEN_MILLISECONDS + 30_000);
-    await webView.$(`${PLAYER} button[aria-label="Play"]`).click();
-    await waitForPlayButton(webView, "Pause");
-    await waitForCupMediaSession(device, "PLAYING");
-    const startPosition = await readPosition(webView);
+test("a listen with the screen off and Cup in the background keeps playing and saving in an unfrozen process", async () => {
+  const device = asAndroidAppDevice(app.device);
+  const minimumLockedMilliseconds = 2 * (await device.freezerDebounceMilliseconds());
+  await app.worker.restart("long-speech");
+  const opened = await openNewAudiobook(device);
+  const { conversionId } = opened;
+  let { webView } = opened;
+  expect(await readDuration(webView)).toBeGreaterThan(minimumLockedMilliseconds + 60_000);
+  await webView.$(`${PLAYER} button[aria-label="Play"]`).click();
+  await waitForPlayButton(webView, "Pause");
+  await waitForCupMediaSession(device, "PLAYING");
+  const startPosition = await readPosition(webView);
 
+  await device.background();
+  let lockedMilliseconds = 0;
+  try {
+    await device.openSystemSettings();
     await device.background();
+    await expect.poll(() => device.previousProcess(), { timeout: 15_000 }).toBe(SETTINGS_PACKAGE);
     await device.turnScreenOff();
-    try {
-      const savesBefore = positionSaves(conversionId).length;
-      const lockedAt = performance.now();
-      for (
-        let elapsed = 0;
-        elapsed < LOCKED_LISTEN_MILLISECONDS;
-        elapsed += LOCKED_CHECK_INTERVAL_MILLISECONDS
-      ) {
-        await timers.setTimeout(LOCKED_CHECK_INTERVAL_MILLISECONDS);
-        expect(await device.isFrozen()).toBe(false);
-        expect(await cupMediaPlaybackService(device)).toMatch(/\bisForeground=true\b/u);
-      }
-      expect(await cupMediaSession(device)).toMatch(/\bstate=PlaybackState \{state=PLAYING\(3\)/u);
-      const lockedSaves = positionSaves(conversionId).length - savesBefore;
-      const lockedMilliseconds = performance.now() - lockedAt;
-      expect(lockedSaves).toBeGreaterThanOrEqual(
-        Math.floor(lockedMilliseconds / LOCKED_SAVE_INTERVAL_LIMIT_MILLISECONDS) - 1,
-      );
-      expect(lockedSaves).toBeLessThanOrEqual(
-        Math.ceil(lockedMilliseconds / SAVE_INTERVAL_MILLISECONDS) + 1,
-      );
-    } finally {
-      await device.turnScreenOnAndUnlock();
+    const savesBefore = positionSaves(conversionId).length;
+    const lockedAt = performance.now();
+    for (
+      let saves = savesBefore;
+      performance.now() - lockedAt < minimumLockedMilliseconds;
+      saves = positionSaves(conversionId).length
+    ) {
+      await expect
+        .poll(() => positionSaves(conversionId).length, {
+          timeout: SAVE_WAIT_MILLISECONDS,
+          message: "The Worker received no listening-position save while the screen was off.",
+        })
+        .toBeGreaterThan(saves);
+      expect(await device.isFrozen()).toBe(false);
+      expect(await cupMediaPlaybackService(device)).toMatch(/\bisForeground=true\b/u);
     }
-    await device.bringToForeground();
-    webView = await device.webView();
-    await expect
-      .poll(() => readPosition(webView), { timeout: 10_000 })
-      .toBeGreaterThan(startPosition + LOCKED_LISTEN_MILLISECONDS - 10_000);
-    await waitForPlayButton(webView, "Pause");
-  },
-);
+    expect(await cupMediaSession(device)).toMatch(/\bstate=PlaybackState \{state=PLAYING\(3\)/u);
+    const lockedSaves = positionSaves(conversionId).length - savesBefore;
+    lockedMilliseconds = performance.now() - lockedAt;
+    expect(lockedSaves).toBeGreaterThanOrEqual(
+      Math.floor(lockedMilliseconds / LOCKED_SAVE_INTERVAL_LIMIT_MILLISECONDS) - 1,
+    );
+    expect(lockedSaves).toBeLessThanOrEqual(
+      Math.ceil(lockedMilliseconds / SAVE_INTERVAL_MILLISECONDS) + 1,
+    );
+  } finally {
+    await device.turnScreenOnAndUnlock();
+    await device.removeSystemSettingsFromRecents();
+  }
+  await device.bringToForeground();
+  webView = await device.webView();
+  await expect
+    .poll(() => readPosition(webView), { timeout: 10_000 })
+    .toBeGreaterThan(startPosition + lockedMilliseconds - POSITION_TOLERANCE_MILLISECONDS);
+  await waitForPlayButton(webView, "Pause");
+});
 
 test("a call and transient audio focus requests pause the player and resume it, and a duck request pauses it", async () => {
   const device = asAndroidAppDevice(app.device);
