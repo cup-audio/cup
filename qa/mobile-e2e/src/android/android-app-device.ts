@@ -308,6 +308,34 @@ export class AndroidAppDevice implements AppDevice {
     ]);
   }
 
+  async openSystemSettings(): Promise<void> {
+    await this.adb(["shell", "am", "start", "-W", "-a", "android.settings.SETTINGS"]);
+  }
+
+  async removeSystemSettingsFromRecents(): Promise<void> {
+    const { stdout } = await this.adb(["shell", "dumpsys", "activity", "recents"]);
+    const taskIds = stdout.matchAll(
+      /\bTask\{\w+ #(\d+) type=standard A=\d+:com\.android\.settings\b/gu,
+    );
+    for (const [, taskId = ""] of taskIds) {
+      await this.adb(["shell", "am", "stack", "remove", taskId]);
+    }
+  }
+
+  async previousProcess(): Promise<string | undefined> {
+    const { stdout } = await this.adb(["shell", "dumpsys", "activity", "oom"]);
+    return /\bmPreviousProcess: ProcessRecord\{\w+ \d+:([^/\s]+)\//u.exec(stdout)?.[1];
+  }
+
+  async freezerDebounceMilliseconds(): Promise<number> {
+    const { stdout } = await this.adb(["shell", "dumpsys", "activity", "cao"]);
+    const timeout = /\bfreeze_debounce_timeout=(\d+)\b/u.exec(stdout)?.[1];
+    if (timeout === undefined) {
+      throw new Error(`The cached apps freezer reports no debounce timeout:\n${stdout}`);
+    }
+    return Number(timeout);
+  }
+
   async isFrozen(): Promise<boolean> {
     const { stdout } = await this.adb(["shell", "dumpsys", "activity", "processes", APP_PACKAGE]);
     const record = stdout
