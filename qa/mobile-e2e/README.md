@@ -35,7 +35,7 @@ From the repository root:
 pnpm run test:e2e:mobile
 ```
 
-This runs this package's Turbo tasks `turbo:e2e:android` and `turbo:e2e:ios` at the same time, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name, so the interleaved logs stay readable, lets one platform finish when the other fails, and exits non-zero unless both passed. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as one step, both platforms in parallel, as five consecutive warm parallel runs allowed ([#301](https://github.com/cup-audio/cup/issues/301)).
+This runs this package's Turbo tasks `turbo:e2e:android` and `turbo:e2e:ios` at the same time, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name, so the interleaved logs stay readable, lets one platform finish when the other fails, and exits non-zero unless both passed. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as one step, both platforms in parallel, as five consecutive warm parallel runs allowed ([#301](https://github.com/cup-audio/cup/issues/301)). Every run command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) for the whole run, both platforms included, and waits while another heavy suite on the Mac holds it.
 
 To run one platform:
 
@@ -60,7 +60,7 @@ The [test Worker's cost and network boundary](../test-worker/README.md#cost-and-
 - [`src/fixtures.ts`](src/fixtures.ts): `useMobileApp()` opens the spec file's session, gives each test its own Worker, and with `sentryStub: true` its own Sentry stub, and keeps a failed test's artifacts.
 - [`src/failure-artifacts.ts`](src/failure-artifacts.ts): the output folder and the artifacts captured through the Appium session.
 - [`src/journeys.ts`](src/journeys.ts) and [`src/share-assertions.ts`](src/share-assertions.ts): WebView journeys and share assertions that specs of several platforms share.
-- [`src/run-owner.ts`](src/run-owner.ts) and [`src/clean-devices.ts`](src/clean-devices.ts): which run a device belongs to, and the sweep of [leftover devices](docs/isolation.md#leftover-devices).
+- [`src/run-owner.ts`](src/run-owner.ts) and [`src/clean-devices.ts`](src/clean-devices.ts): which run a device belongs to, read with the [lock package's](../../tooling/runtime-verification-lock/README.md) `ps` start times, and the sweep of [leftover devices](docs/isolation.md#leftover-devices).
 - [`src/android/`](src/android/): the Android preflight check, build, emulator and global setup.
 - [`src/ios/`](src/ios/): the iOS preflight check, build, simulator, WebDriverAgent build, `::1` relay, the page Safari shares and global setup.
 - [`test/`](test/): specs every platform runs; platform-only specs go in `test/<platform>/`.

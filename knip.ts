@@ -29,6 +29,9 @@ const config: KnipConfig = {
     "qa/e2e": {
       ignoreBinaries: ["openssl"],
     },
+    "qa/mobile-e2e": {
+      entry: ["src/run-e2e.ts"],
+    },
     "qa/test-worker": {
       entry: ["src/wrangler-supervisor.ts"],
       ignoreDependencies: ["@cup/cloudflare-worker"],

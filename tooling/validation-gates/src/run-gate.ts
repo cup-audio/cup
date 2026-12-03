@@ -1,5 +1,7 @@
 import process from "node:process";
 
+import { withRuntimeVerificationLock } from "@cup/runtime-verification-lock/runtime-verification-lock";
+
 import type { Gate } from "#src/gates.ts";
 import { findTrackedChanges, runGit } from "#src/git.ts";
 import { runCommand } from "#src/run-command.ts";
@@ -77,11 +79,12 @@ async function runStep(result: StepResult): Promise<string | undefined> {
   }
 
   log(`${step.name}: ${step.command.join(" ")}`);
-  const stepStartedAt = performance.now();
-  const { exitCode, output } = step.isReplayMarked
-    ? await runCommand(step.command, { output: "teed", env: { ...process.env, FORCE_COLOR: "1" } })
-    : await runCommand(step.command, { output: "streamed" });
-  const durationMs = performance.now() - stepStartedAt;
+  const { exitCode, output, durationMs } = step.isHeavy
+    ? await withRuntimeVerificationLock(
+        { command: `pnpm gate (${step.name}): ${step.command.join(" ")}` },
+        (env) => runTimedStep(step, env),
+      )
+    : await runTimedStep(step, process.env);
 
   if (exitCode !== 0) {
     result.outcome = { status: "failed", durationMs };
@@ -93,6 +96,17 @@ async function runStep(result: StepResult): Promise<string | undefined> {
     isReplayed: step.isReplayMarked === true && isEveryE2eTaskReplayed(output),
   };
   return undefined;
+}
+
+async function runTimedStep(
+  step: Step,
+  env: NodeJS.ProcessEnv,
+): Promise<{ exitCode: number; output: string; durationMs: number }> {
+  const startedAt = performance.now();
+  const { exitCode, output } = step.isReplayMarked
+    ? await runCommand(step.command, { output: "teed", env: { ...env, FORCE_COLOR: "1" } })
+    : await runCommand(step.command, { output: "streamed", env });
+  return { exitCode, output, durationMs: performance.now() - startedAt };
 }
 
 function isEveryE2eTaskReplayed(output: string): boolean {

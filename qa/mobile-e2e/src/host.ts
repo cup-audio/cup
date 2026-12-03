@@ -1,9 +1,6 @@
 import childProcess from "node:child_process";
 import { once } from "node:events";
-import fs from "node:fs/promises";
 import net from "node:net";
-import path from "node:path";
-import { Temporal } from "temporal-polyfill";
 
 export type CommandResult = {
   readonly exitCode: number;
@@ -16,8 +13,6 @@ type RunOptions = {
   env?: NodeJS.ProcessEnv;
   successExitCodes?: readonly number[];
 };
-
-const TAKEOVER_ABANDONED_AFTER_MS = 10_000;
 
 export async function run(
   command: string,
@@ -89,88 +84,6 @@ export async function stopChild(child: childProcess.ChildProcess, graceMs = 10_0
   clearTimeout(timeout);
 }
 
-export async function withLock<T>(
-  options: { lockPath: string; waitingFor: string; timeoutMs: number },
-  action: () => Promise<T>,
-): Promise<T> {
-  const { lockPath } = options;
-
-  await waitFor(
-    options.waitingFor,
-    async () => {
-      try {
-        await fs.mkdir(lockPath);
-        await fs.writeFile(path.join(lockPath, "pid"), String(process.pid));
-        return true;
-      } catch (error) {
-        if (!isErrorWithCode(error, "EEXIST")) {
-          throw error;
-        }
-      }
-      const holder = await readLockHolder(lockPath);
-      if (holder !== undefined && !isProcessAlive(holder)) {
-        await takeOverStaleLock(lockPath);
-      }
-      return undefined;
-    },
-    options.timeoutMs,
-  );
-  try {
-    return await action();
-  } finally {
-    await fs.rm(lockPath, { recursive: true, force: true });
-  }
-}
-
-async function readLockHolder(lockPath: string): Promise<number | undefined> {
-  const holder = Number.parseInt(
-    await fs.readFile(path.join(lockPath, "pid"), "utf8").catch(() => ""),
-    10,
-  );
-  return Number.isInteger(holder) ? holder : undefined;
-}
-
-async function takeOverStaleLock(lockPath: string): Promise<void> {
-  const takeoverPath = `${lockPath}.takeover`;
-  try {
-    await fs.mkdir(takeoverPath);
-  } catch (error) {
-    if (!isErrorWithCode(error, "EEXIST")) {
-      throw error;
-    }
-    await removeAbandonedTakeover(takeoverPath);
-    return;
-  }
-
-  try {
-    const holder = await readLockHolder(lockPath);
-    if (holder !== undefined && !isProcessAlive(holder)) {
-      await fs.rm(lockPath, { recursive: true, force: true });
-    }
-  } finally {
-    await fs.rm(takeoverPath, { recursive: true, force: true });
-  }
-}
-
-async function removeAbandonedTakeover(takeoverPath: string): Promise<void> {
-  const stats = await fs.stat(takeoverPath).catch(() => undefined);
-  if (
-    stats !== undefined &&
-    Temporal.Now.instant().epochMilliseconds - stats.mtimeMs > TAKEOVER_ABANDONED_AFTER_MS
-  ) {
-    await fs.rm(takeoverPath, { recursive: true, force: true });
-  }
-}
-
 export function isErrorWithCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
-}
-
-function isProcessAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return !isErrorWithCode(error, "ESRCH");
-  }
 }

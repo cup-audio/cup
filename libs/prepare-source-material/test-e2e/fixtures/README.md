@@ -16,6 +16,8 @@ Run the suite from the repository root:
 pnpm test:e2e:source-material
 ```
 
+It holds the [runtime verification lock](../../../../tooling/runtime-verification-lock/README.md) and waits while another heavy suite on the Mac holds it.
+
 The expected cleaned HTML lives beside the test in one `../<fixture>.html` file per fixture. Update those snapshots only for intentional preparation changes:
 
 ```sh

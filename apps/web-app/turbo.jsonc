@@ -4,6 +4,7 @@
   "tasks": {
     "turbo:test": {
       "outputs": ["playwright-output/**"],
+      "passThroughEnv": ["CUP_RUNTIME_VERIFICATION_LOCK"],
     },
   },
 }

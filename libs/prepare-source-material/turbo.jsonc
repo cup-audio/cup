@@ -16,7 +16,12 @@
       ],
       "outputs": [],
       "env": ["CI", "PWDEBUG"],
-      "passThroughEnv": ["DOCKER_CONFIG", "DOCKER_CONTEXT", "DOCKER_HOST"],
+      "passThroughEnv": [
+        "DOCKER_CONFIG",
+        "DOCKER_CONTEXT",
+        "DOCKER_HOST",
+        "CUP_RUNTIME_VERIFICATION_LOCK",
+      ],
     },
   },
 }

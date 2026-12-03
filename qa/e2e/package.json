@@ -8,9 +8,9 @@
   },
   "scripts": {
     "clean": "del-cli --dot=true \"*.tsbuildinfo\" \"playwright-output\"",
-    "test:e2e": "playwright test",
+    "test:e2e": "runtime-verification-lock playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:update": "playwright test --update-snapshots",
+    "test:e2e:update": "pnpm run test:e2e --update-snapshots",
     "turbo:build": "tsc --build ./tsconfig.json",
     "turbo:e2e": "toolchain-key check .toolchain/playwright.json --suite 'app E2E' && pnpm run test:e2e",
     "turbo:e2e:toolchain": "toolchain-key playwright --output .toolchain/playwright.json",
@@ -27,6 +27,7 @@
   "devDependencies": {
     "@cup/config-oxlint": "workspace:*",
     "@cup/loading-state-recorder": "workspace:*",
+    "@cup/runtime-verification-lock": "workspace:*",
     "@cup/sentry-stub": "workspace:*",
     "@cup/toolchain-key": "workspace:*",
     "@patricktree-stack/config-playwright": "workspace:*",

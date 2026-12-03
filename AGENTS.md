@@ -64,6 +64,8 @@ Test suites can run concurrently in several checkouts. Each run starts its own s
 
 Tests are never retried: leave Vitest `retry` and Playwright `retries` at their default of 0 in configs and individual tests (an explicit 0 is fine), and fix a flaky test instead of retrying it.
 
+Heavy suites run one at a time on the Mac under the [runtime verification lock](tooling/runtime-verification-lock/README.md): the web app component tests (also within `pnpm test`), app E2E, source-material E2E and mobile E2E take it in every entry point, and a gate takes it before a heavy step ([ADR 0115](docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md)). Waiting for the lock is expected, and a waiting run prints which command in which checkout holds it; do not kill a waiting run or take the lock by hand. Because no other heavy suite competes with it, a timeout in a heavy suite is a real failure to diagnose, not a reason to rerun.
+
 Tests that exercise Resend use the [Resend stub](qa/resend-stub/README.md). Its live contract test, `pnpm test:resend-live`, sends real email, so only the operator runs it.
 
 Tests that exercise Sentry use the [Sentry stub](qa/sentry-stub/README.md). No test, and no local development, sends to the real Sentry ([on/off rules](docs/architecture/observability.md#nothing-is-sent-outside-production)).

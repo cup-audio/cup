@@ -1,0 +1,57 @@
+{
+  "name": "@cup/runtime-verification-lock",
+  "private": true,
+  "bin": {
+    "runtime-verification-lock": "./src/cli.ts"
+  },
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./directory-lock": {
+      "types": "./dist/types/directory-lock.d.ts",
+      "default": "./src/directory-lock.ts"
+    },
+    "./process-start-time": {
+      "types": "./dist/types/process-start-time.d.ts",
+      "default": "./src/process-start-time.ts"
+    },
+    "./runtime-verification-lock": {
+      "types": "./dist/types/runtime-verification-lock.d.ts",
+      "default": "./src/runtime-verification-lock.ts"
+    }
+  },
+  "scripts": {
+    "build": "turbo run turbo:build",
+    "clean": "del-cli --dot=true \"dist\" \"*.tsbuildinfo\"",
+    "lint": "turbo run turbo:lint",
+    "lint:fix": "turbo run turbo:lint:fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "turbo:build": "prepare-declaration-build --declaration-output-dir ./dist/types --build-info-file ./dist/tsconfig.build.tsbuildinfo --source-package-json ./src/package.json && tsc --build ./tsconfig.json",
+    "turbo:lint": "oxlint --type-aware --max-warnings 0 .",
+    "turbo:lint:fix": "pnpm run turbo:lint --fix",
+    "turbo:test": "pnpm run test"
+  },
+  "dependencies": {
+    "@commander-js/extra-typings": "^15.1.0",
+    "commander": "^15.1.0",
+    "temporal-polyfill": "^1.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cup/config-oxlint": "workspace:*",
+    "@cup/prepare-declaration-build": "workspace:*",
+    "@patricktree-stack/config-typescript": "workspace:*",
+    "@patricktree-stack/config-vitest": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

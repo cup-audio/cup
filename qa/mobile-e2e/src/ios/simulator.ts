@@ -1,15 +1,14 @@
 import childProcess from "node:child_process";
 import crypto from "node:crypto";
 
+import {
+  readProcessStartTimes,
+  type StartTimeLookup,
+} from "@cup/runtime-verification-lock/process-start-time";
+
 import { run } from "#src/host.ts";
 import type { IosHost } from "#src/ios/preflight.ts";
-import {
-  isRunOwnerAlive,
-  readProcessStartTimes,
-  readRunOwner,
-  type RunOwner,
-  type StartTimeLookup,
-} from "#src/run-owner.ts";
+import { isRunOwnerAlive, readRunOwner, type RunOwner } from "#src/run-owner.ts";
 
 export type Simulator = {
   readonly udid: string;

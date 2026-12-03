@@ -383,3 +383,9 @@ _Avoid_: WebView crash, renderer crash, WebContent crash
 Cup's own address on its domain through which the web app and the mobile apps send their error reports and traces, so that blockers of the error tracker's domain do not drop them and no listener's IP address is passed on.
 
 _Avoid_: proxy, Sentry tunnel
+
+## runtime verification lock
+
+The lock for the whole Mac that a heavy test suite holds while it runs, so at most one heavy suite runs on the Mac at a time and every other run waits for it. A validation gate takes it before a heavy step and passes it down to the suite.
+
+_Avoid_: lease, test lock, heavy-run lock
