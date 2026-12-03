@@ -23,6 +23,7 @@
         "DOCKER_HOST",
         "E2E_RETAIN_STATE",
         "E2E_STREAM_WRANGLER",
+        "CUP_RUNTIME_VERIFICATION_LOCK",
       ],
     },
   },

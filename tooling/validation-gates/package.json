@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
+    "@cup/runtime-verification-lock": "workspace:*",
     "commander": "^15.1.0",
     "zod": "^4.6.7"
   },

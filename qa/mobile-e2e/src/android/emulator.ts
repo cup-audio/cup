@@ -6,12 +6,14 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { withDirectoryLock } from "@cup/runtime-verification-lock/directory-lock";
+
 import {
   SYSTEM_IMAGE_PACKAGE,
   SYSTEM_IMAGE_PLATFORM,
   type AndroidHost,
 } from "#src/android/preflight.ts";
-import { isErrorWithCode, run, stopChild, waitFor, withLock } from "#src/host.ts";
+import { isErrorWithCode, run, stopChild, waitFor } from "#src/host.ts";
 
 export type Emulator = {
   readonly serial: string;
@@ -138,7 +140,7 @@ async function prepareSnapshot(host: AndroidHost): Promise<void> {
     return;
   }
 
-  await withLock(
+  await withDirectoryLock(
     {
       lockPath: PREPARATION_LOCK,
       waitingFor: "another run to finish preparing the emulator snapshot",

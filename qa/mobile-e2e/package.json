@@ -10,21 +10,21 @@
     "devices:clean": "node src/clean-devices.ts",
     "preflight": "node src/preflight.ts",
     "test": "vitest run --config vitest.unit.config.ts",
-    "test:e2e": "node src/run-e2e.ts",
+    "test:e2e": "runtime-verification-lock node src/run-e2e.ts",
     "turbo:build": "tsc --build ./tsconfig.json",
-    "turbo:e2e:android": "toolchain-key check .toolchain/android.json --suite 'Android mobile E2E' && vitest run --project android",
-    "turbo:e2e:ios": "toolchain-key check .toolchain/ios.json --suite 'iOS mobile E2E' && vitest run --project ios",
+    "turbo:e2e:android": "toolchain-key check .toolchain/android.json --suite 'Android mobile E2E' && runtime-verification-lock vitest run --project android",
+    "turbo:e2e:ios": "toolchain-key check .toolchain/ios.json --suite 'iOS mobile E2E' && runtime-verification-lock vitest run --project ios",
     "turbo:e2e:toolchain": "node src/toolchain-key.ts --output-dir .toolchain",
     "turbo:lint": "oxlint --type-aware --max-warnings 0 .",
     "turbo:lint:fix": "pnpm run turbo:lint --fix",
     "turbo:test": "pnpm run test"
   },
   "dependencies": {
+    "@cup/runtime-verification-lock": "workspace:*",
     "@cup/sentry-stub": "workspace:*",
     "@cup/test-worker": "workspace:*",
     "@cup/toolchain-key": "workspace:*",
     "appium": "4.0.0",
-    "temporal-polyfill": "^1.0.8",
     "webdriverio": "10.2.0"
   },
   "devDependencies": {

@@ -14,6 +14,7 @@ type Step = {
   command: [string, ...string[]];
   findSkipReason?: () => Promise<string | undefined>;
   isReplayMarked?: boolean;
+  isHeavy?: boolean;
 };
 
 export type Gate = {
@@ -95,7 +96,7 @@ const REVIEW_GATE: Gate = {
     { name: "Turbo boundaries", command: ["pnpm", "run", "boundaries"] },
     { name: "Build", command: turboRun("turbo:build") },
     { name: "Lint", command: turboRun("turbo:lint") },
-    { name: "Test", command: turboRun("turbo:test") },
+    { name: "Test", command: turboRun("turbo:test"), isHeavy: true },
     { name: "Knip", command: ["pnpm", "run", "declutter"] },
     { name: "Brand-assets check", command: ["pnpm", "run", "brand-assets:check"] },
     { name: "Zizmor", command: ["pnpm", "run", "zizmor"] },
@@ -103,6 +104,7 @@ const REVIEW_GATE: Gate = {
       name: "Source-material E2E",
       command: ["pnpm", "run", "test:e2e:source-material"],
       isReplayMarked: true,
+      isHeavy: true,
     },
     {
       name: "Narration evals",
@@ -120,7 +122,12 @@ const MERGE_GATE: Gate = {
   prerequisites: [...REVIEW_GATE.prerequisites],
   steps: [
     ...REVIEW_GATE.steps,
-    { name: "App E2E", command: ["pnpm", "run", "test:e2e:app"], isReplayMarked: true },
+    {
+      name: "App E2E",
+      command: ["pnpm", "run", "test:e2e:app"],
+      isReplayMarked: true,
+      isHeavy: true,
+    },
   ],
 };
 
@@ -129,7 +136,12 @@ const DEPLOY_GATE: Gate = {
   prerequisites: [CHECKOUT_DEPLOYABLE, ...MERGE_GATE.prerequisites, MOBILE_TOOLCHAINS_READY],
   steps: [
     ...MERGE_GATE.steps,
-    { name: "Mobile E2E", command: ["pnpm", "run", "test:e2e:mobile"], isReplayMarked: true },
+    {
+      name: "Mobile E2E",
+      command: ["pnpm", "run", "test:e2e:mobile"],
+      isReplayMarked: true,
+      isHeavy: true,
+    },
   ],
 };
 

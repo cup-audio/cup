@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { parseProcessStartTimes } from "#src/run-owner.ts";
+import { parseProcessStartTimes } from "#src/process-start-time.ts";
 
 test("reads each process's start time from `ps`, to the second", () => {
   const startTimeOf = parseProcessStartTimes(

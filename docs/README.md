@@ -78,6 +78,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Terraform infrastructure](../terraform/README.md)                                   | Manage infrastructure state, provider configuration, and manual prerequisites                                          |
 | [Declaration builds](declaration-builds.md)                                          | Understand source and declaration package scopes, compiler settings, and build caching                                 |
 | [Validation gates](../tooling/validation-gates/README.md)                            | How the gate runner composes gates, runs them and prints the summary; the gates themselves are in AGENTS.md            |
+| [Runtime verification lock](../tooling/runtime-verification-lock/README.md)          | Let one heavy test suite at a time run on the Mac, and queue the others                                                |
 | [Toolchain key](../tooling/toolchain-key/README.md)                                  | Write the host toolchain versions an E2E suite runs on, for its cached Turbo task to hash                              |
 | [Brand assets](../tooling/brand-assets/README.md)                                    | Maintain generated application branding                                                                                |
 | [Source maps](../tooling/source-maps/README.md)                                      | Inject Sentry debug IDs into a build and move its source maps out of what is served                                    |

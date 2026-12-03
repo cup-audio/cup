@@ -4,7 +4,9 @@ import nodeModule from "node:module";
 import path from "node:path";
 import { remote } from "webdriverio";
 
-import { reservePort, run, stopChild, waitFor, withLock } from "#src/host.ts";
+import { withDirectoryLock } from "@cup/runtime-verification-lock/directory-lock";
+
+import { reservePort, run, stopChild, waitFor } from "#src/host.ts";
 
 export type AppiumServer = {
   readonly port: number;
@@ -33,7 +35,7 @@ export async function startAppium(options: {
 }): Promise<AppiumServer> {
   const environment = { ...options.env, APPIUM_HOME };
   await fs.mkdir(APPIUM_HOME, { recursive: true });
-  await withLock(
+  await withDirectoryLock(
     {
       lockPath: DRIVER_INSTALLATION_LOCK,
       waitingFor: "another run to finish installing Appium drivers",

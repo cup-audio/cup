@@ -24,6 +24,7 @@
         "JAVA_HOME",
         "E2E_RETAIN_STATE",
         "E2E_STREAM_WRANGLER",
+        "CUP_RUNTIME_VERIFICATION_LOCK",
       ],
     },
     "turbo:e2e:ios": {
@@ -37,7 +38,12 @@
         { "mode": "jit", "globs": [".toolchain/ios.json"] },
       ],
       "outputs": [],
-      "passThroughEnv": ["DEVELOPER_DIR", "E2E_RETAIN_STATE", "E2E_STREAM_WRANGLER"],
+      "passThroughEnv": [
+        "DEVELOPER_DIR",
+        "E2E_RETAIN_STATE",
+        "E2E_STREAM_WRANGLER",
+        "CUP_RUNTIME_VERIFICATION_LOCK",
+      ],
     },
   },
 }

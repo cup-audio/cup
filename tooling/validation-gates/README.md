@@ -38,6 +38,10 @@ The narration evals were skipped in every run, since their library was not affec
 
 The mobile step has grown since: on 2026-12-03 both platforms in parallel took 10.4 min, mostly Android's playback tests ([mobile E2E runtime](../../qa/mobile-e2e/docs/debugging.md#runtime)).
 
+## The runtime verification lock
+
+The heavy steps, Test, source-material E2E, app E2E and mobile E2E, run under the [runtime verification lock](../runtime-verification-lock/README.md), so a gate never runs a heavy suite while another run on the Mac does ([ADR 0115](../../docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md)). A step marks itself with `isHeavy` in [`src/gates.ts`](src/gates.ts). The runner takes the lock before it starts the step's command, which calls Turbo, and passes the lock's token down in `CUP_RUNTIME_VERIFICATION_LOCK`, so the suite inside does not wait for its own gate. Taking it before Turbo, not inside the suite, matters when two agents gate the same inputs: the second reaches Turbo only after the first has written its pass, and replays it. The step's duration counts from when the runner holds the lock, so a wait for another run's suite is not in the summary; the waiting run prints who holds the lock instead. The runner releases the lock when the step ends, so the cheap steps between heavy ones run without it.
+
 ## What a run does
 
 1. It describes the commit: the short SHA, marked "with uncommitted changes" when tracked files differ from it, since the gate then ran on other code.

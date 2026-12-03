@@ -70,6 +70,8 @@ Run the component tests from the repository root:
 pnpm --filter '@cup/web-app' test:components
 ```
 
+The command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) and waits while another heavy suite on the Mac holds it; so does the root `pnpm test`, which runs these tests too. `test:components:ui` does not take it.
+
 After intentional visual changes, regenerate the Docker baselines and review the images under `apps/web-app/snapshots`:
 
 ```sh
