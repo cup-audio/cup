@@ -161,12 +161,12 @@ test("Close in the notification ends a playing session, which saves the position
 
 test("a listen with the screen off and Cup in the background keeps playing and saving in an unfrozen process", async () => {
   const device = asAndroidAppDevice(app.device);
-  const lockedListenMilliseconds = 2 * (await device.freezerDebounceMilliseconds());
+  const minimumLockedMilliseconds = 2 * (await device.freezerDebounceMilliseconds());
   await app.worker.restart("long-speech");
   const opened = await openNewAudiobook(device);
   const { conversionId } = opened;
   let { webView } = opened;
-  expect(await readDuration(webView)).toBeGreaterThan(lockedListenMilliseconds + 60_000);
+  expect(await readDuration(webView)).toBeGreaterThan(minimumLockedMilliseconds + 60_000);
   await webView.$(`${PLAYER} button[aria-label="Play"]`).click();
   await waitForPlayButton(webView, "Pause");
   await waitForCupMediaSession(device, "PLAYING");
@@ -183,7 +183,7 @@ test("a listen with the screen off and Cup in the background keeps playing and s
     const lockedAt = performance.now();
     for (
       let saves = savesBefore;
-      performance.now() - lockedAt < lockedListenMilliseconds;
+      performance.now() - lockedAt < minimumLockedMilliseconds;
       saves = positionSaves(conversionId).length
     ) {
       await expect
