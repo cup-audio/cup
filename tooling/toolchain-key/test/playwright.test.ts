@@ -21,7 +21,12 @@ test("writes the reason as the image ID, the same on every run, when the Playwri
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), "toolchain-key-"));
   directories.push(directory);
   const keyFile = path.join(directory, "nested", "playwright.json");
-  const env = { ...process.env, DOCKER_HOST: `unix://${path.join(directory, "no-docker.sock")}` };
+  const binDirectory = path.join(directory, "bin");
+  await writeStoppedContainer(binDirectory);
+  const env = {
+    ...process.env,
+    PATH: `${binDirectory}${path.delimiter}${process.env["PATH"] ?? ""}`,
+  };
 
   await execFile(process.execPath, [CLI, "playwright", "--output", keyFile], { env });
   const firstKey = await fs.readFile(keyFile, "utf8");
@@ -35,7 +40,7 @@ test("writes the reason as the image ID, the same on every run, when the Playwri
       tag: expect.stringMatching(
         /^patricktree-stack\/playwright-server:v\d+\.\d+\.\d+-[0-9a-f]{12}$/,
       ),
-      id: { unreadable: expect.stringContaining("docker image inspect") },
+      id: { unreadable: expect.stringContaining("container image inspect") },
     },
   });
 });
@@ -46,12 +51,12 @@ test("builds a missing Playwright Server image, so the first run writes the same
   const keyFile = path.join(directory, "playwright.json");
   const buildLog = path.join(directory, "builds.log");
   const binDirectory = path.join(directory, "bin");
-  await writeFakeDocker(binDirectory);
+  await writeFakeContainer(binDirectory);
   const env = {
     ...process.env,
     PATH: `${binDirectory}${path.delimiter}${process.env["PATH"] ?? ""}`,
-    FAKE_DOCKER_BUILT_IMAGE: path.join(directory, "built-image"),
-    FAKE_DOCKER_BUILD_LOG: buildLog,
+    FAKE_CONTAINER_BUILT_IMAGE: path.join(directory, "built-image"),
+    FAKE_CONTAINER_BUILD_LOG: buildLog,
   };
 
   await execFile(process.execPath, [CLI, "playwright", "--output", keyFile], { env });
@@ -61,7 +66,7 @@ test("builds a missing Playwright Server image, so the first run writes the same
 
   expect(secondKey).toBe(firstKey);
   expect(JSON.parse(firstKey)).toMatchObject({
-    serverImage: { id: "sha256:built-by-fake-docker" },
+    serverImage: { id: "built-by-fake-container" },
   });
   const builds = (await fs.readFile(buildLog, "utf8")).trim().split("\n");
   expect(builds).toHaveLength(1);
@@ -77,7 +82,7 @@ test("keys and builds the same Playwright Server image as the global setup of th
   const binDirectory = path.join(directory, "bin");
   const globalSetupLog = path.join(directory, "global-setup.log");
   const readerLog = path.join(directory, "reader.log");
-  await writeFailingDocker(binDirectory);
+  await writeFailingContainer(binDirectory);
   const env = {
     ...process.env,
     PATH: `${binDirectory}${path.delimiter}${process.env["PATH"] ?? ""}`,
@@ -95,18 +100,18 @@ test("keys and builds the same Playwright Server image as the global setup of th
       "const { default: globalSetup } = await import(process.argv[1]); await globalSetup();",
       url.pathToFileURL(globalSetup).href,
     ],
-    { env: { ...env, FAKE_DOCKER_LOG: globalSetupLog } },
+    { env: { ...env, FAKE_CONTAINER_LOG: globalSetupLog } },
   ).then(
     () => "passed",
     (error: unknown) => (error instanceof Error ? error.message : String(error)),
   );
   await execFile(process.execPath, [CLI, "playwright", "--output", keyFile], {
-    env: { ...env, FAKE_DOCKER_LOG: readerLog },
+    env: { ...env, FAKE_CONTAINER_LOG: readerLog },
   });
 
   expect(globalSetupRun).toContain("Could not build the Playwright Server image");
-  const globalSetupCalls = await readDockerCalls(globalSetupLog);
-  const readerCalls = await readDockerCalls(readerLog);
+  const globalSetupCalls = await readContainerCalls(globalSetupLog);
+  const readerCalls = await readContainerCalls(readerLog);
   const globalSetupTag = globalSetupCalls
     .find((call) => call.startsWith("image inspect "))
     ?.split(" ")
@@ -121,50 +126,50 @@ test("keys and builds the same Playwright Server image as the global setup of th
   expect(readerCalls.filter((call) => call.startsWith("build "))).toStrictEqual([globalSetupBuild]);
 });
 
-async function readDockerCalls(log: string): Promise<string[]> {
+async function readContainerCalls(log: string): Promise<string[]> {
   return (await fs.readFile(log, "utf8")).trim().split("\n");
 }
 
-async function writeFailingDocker(binDirectory: string): Promise<void> {
-  await fs.mkdir(binDirectory, { recursive: true });
-  const docker = path.join(binDirectory, "docker");
-  await fs.writeFile(
-    docker,
-    [
-      "#!/bin/sh",
-      'echo "$*" >> "${FAKE_DOCKER_LOG}"',
-      'if [ "$1" = "image" ]; then',
-      '  echo "Error response from daemon: No such image" >&2',
-      "  exit 1",
-      "fi",
-      'echo "fake docker fails every build" >&2',
-      "exit 1",
-      "",
-    ].join("\n"),
-  );
-  await fs.chmod(docker, 0o755);
+async function writeStoppedContainer(binDirectory: string): Promise<void> {
+  await writeExecutable(path.join(binDirectory, "container"), [
+    "#!/bin/sh",
+    'echo "Error: apiserver is not running and not registered with launchd" >&2',
+    "exit 1",
+  ]);
 }
 
-async function writeFakeDocker(binDirectory: string): Promise<void> {
-  await fs.mkdir(binDirectory, { recursive: true });
-  const docker = path.join(binDirectory, "docker");
-  await fs.writeFile(
-    docker,
-    [
-      "#!/bin/sh",
-      'if [ "$1" = "build" ]; then',
-      '  echo "$*" >> "${FAKE_DOCKER_BUILD_LOG}"',
-      '  touch "${FAKE_DOCKER_BUILT_IMAGE}"',
-      "  exit 0",
-      "fi",
-      'if [ -f "${FAKE_DOCKER_BUILT_IMAGE}" ]; then',
-      "  echo sha256:built-by-fake-docker",
-      "  exit 0",
-      "fi",
-      'echo "Error response from daemon: No such image: ${6}" >&2',
-      "exit 1",
-      "",
-    ].join("\n"),
-  );
-  await fs.chmod(docker, 0o755);
+async function writeFailingContainer(binDirectory: string): Promise<void> {
+  await writeExecutable(path.join(binDirectory, "container"), [
+    "#!/bin/sh",
+    'echo "$*" >> "${FAKE_CONTAINER_LOG}"',
+    'if [ "$1" = "image" ]; then',
+    '  echo "Error: image not found: ${3}" >&2',
+    "  exit 1",
+    "fi",
+    'echo "fake container fails every build" >&2',
+    "exit 1",
+  ]);
+}
+
+async function writeFakeContainer(binDirectory: string): Promise<void> {
+  await writeExecutable(path.join(binDirectory, "container"), [
+    "#!/bin/sh",
+    'if [ "$1" = "build" ]; then',
+    '  echo "$*" >> "${FAKE_CONTAINER_BUILD_LOG}"',
+    '  touch "${FAKE_CONTAINER_BUILT_IMAGE}"',
+    "  exit 0",
+    "fi",
+    'if [ -f "${FAKE_CONTAINER_BUILT_IMAGE}" ]; then',
+    '  echo \'[{"id":"built-by-fake-container"}]\'',
+    "  exit 0",
+    "fi",
+    'echo "Error: image not found: ${3}" >&2',
+    "exit 1",
+  ]);
+}
+
+async function writeExecutable(file: string, lines: string[]): Promise<void> {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  await fs.writeFile(file, [...lines, ""].join("\n"));
+  await fs.chmod(file, 0o755);
 }

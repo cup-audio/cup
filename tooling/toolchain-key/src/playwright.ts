@@ -13,7 +13,7 @@ export type PlaywrightToolchainKey = {
   serverImage: { tag: string; id: string | Unreadable };
 };
 
-const DOCKER_COMMAND_TIMEOUT_MS = 15_000;
+const CONTAINER_COMMAND_TIMEOUT_MS = 15_000;
 
 const execFile = util.promisify(childProcess.execFile);
 
@@ -27,8 +27,8 @@ export async function readPlaywrightToolchainKey(): Promise<PlaywrightToolchainK
 }
 
 async function readImageId(image: PlaywrightServerImage): Promise<string | Unreadable> {
-  const inspectArgs = ["image", "inspect", "--format", "{{.Id}}", image.tag];
-  return readVersion(`\`docker ${inspectArgs.join(" ")}\``, async () => {
+  const inspectArgs = ["image", "inspect", image.tag];
+  return readVersion(`\`container ${inspectArgs.join(" ")}\``, async () => {
     let id = await inspectImageId(inspectArgs);
     if (id === undefined) {
       await buildPlaywrightServerImage(image);
@@ -43,10 +43,10 @@ async function readImageId(image: PlaywrightServerImage): Promise<string | Unrea
 
 async function inspectImageId(inspectArgs: string[]): Promise<string | undefined> {
   try {
-    const { stdout } = await execFile("docker", inspectArgs, {
-      timeout: DOCKER_COMMAND_TIMEOUT_MS,
+    const { stdout } = await execFile("container", inspectArgs, {
+      timeout: CONTAINER_COMMAND_TIMEOUT_MS,
     });
-    return stdout.trim();
+    return readImageIdFromInspectOutput(stdout);
   } catch (error) {
     if (isNoSuchImageError(error)) {
       return undefined;
@@ -55,11 +55,25 @@ async function inspectImageId(inspectArgs: string[]): Promise<string | undefined
   }
 }
 
+function readImageIdFromInspectOutput(stdout: string): string {
+  const parsed: unknown = JSON.parse(stdout);
+  const image: unknown = Array.isArray(parsed) ? parsed[0] : undefined;
+  if (
+    typeof image === "object" &&
+    image !== null &&
+    "id" in image &&
+    typeof image.id === "string"
+  ) {
+    return image.id;
+  }
+  return "";
+}
+
 function isNoSuchImageError(error: unknown): boolean {
   return (
     typeof error === "object" &&
     error !== null &&
     "stderr" in error &&
-    /no such image/i.test(String(error.stderr))
+    /no such image|image not found/i.test(String(error.stderr))
   );
 }

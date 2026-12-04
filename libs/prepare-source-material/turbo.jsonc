@@ -4,7 +4,6 @@
   "tasks": {
     "turbo:e2e:toolchain": {
       "cache": false,
-      "passThroughEnv": ["DOCKER_CONFIG", "DOCKER_CONTEXT", "DOCKER_HOST"],
     },
     "turbo:e2e": {
       "cache": true,
@@ -16,12 +15,7 @@
       ],
       "outputs": [],
       "env": ["CI", "PWDEBUG"],
-      "passThroughEnv": [
-        "DOCKER_CONFIG",
-        "DOCKER_CONTEXT",
-        "DOCKER_HOST",
-        "CUP_RUNTIME_VERIFICATION_LOCK",
-      ],
+      "passThroughEnv": ["CUP_RUNTIME_VERIFICATION_LOCK"],
     },
   },
 }

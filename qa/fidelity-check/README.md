@@ -30,7 +30,7 @@ A story with an open dialog, such as `routes/_shell.recent/AddDialog`, is compar
 
 A design tool and a browser never rasterize text and edges identically, so a pixel-exact comparison would always fail; the check compares bands of ink instead.
 
-- The command checks its options before it starts Playwright, so an option error comes with the usage and costs no Playwright start. The run needs Playwright's test runner for the gallery server, the Docker browser and the component tests' `mount` fixture.
+- The command checks its options before it starts Playwright, so an option error comes with the usage and costs no Playwright start. The run needs Playwright's test runner for the gallery server, the container's browser and the component tests' `mount` fixture.
 - Playwright runs the comparison in a process of its own, so the checked [inputs](../../apps/web-app/fidelity-check/inputs.ts) reach it as environment variables.
 - The command forwards `SIGINT` and `SIGTERM` to Playwright: a signal sent to the command's process alone, such as a CI timeout's, would otherwise leave Playwright and its gallery server running.
 - The [run](../../apps/web-app/fidelity-check/run.ts) renders at a device scale factor of 3, as on a phone, and the screenshot is scaled down to the image's size: text at 1x snaps to whole pixels, unlike the design's render.
