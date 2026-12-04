@@ -31,7 +31,9 @@ const FOREGROUND_GRACE_EXTRA = "cupTestForegroundGraceSeconds";
 const WEBVIEW_CONTEXT = `WEBVIEW_${APP_PACKAGE}`;
 const FOCUS_PROBE_ACTION = `${APP_PACKAGE}.FOCUS_PROBE`;
 const SYSTEM_UI_PACKAGE = "com.android.systemui";
+const SETTINGS_PACKAGE = "com.android.settings";
 const RECENTS_SWIPE_DURATION_MILLISECONDS = 200;
+const RECENTS_SWIPE_START_FRACTION = 0.9;
 const RECENTS_SWIPE_ATTEMPTS = 3;
 const RECENTS_DISMISS_TIMEOUT_MILLISECONDS = 5_000;
 
@@ -175,6 +177,11 @@ export class AndroidAppDevice implements AppDevice {
   }
 
   async leaveAndTerminate(): Promise<void> {
+    await this.leave();
+    await this.terminate();
+  }
+
+  async leave(): Promise<void> {
     await this.background();
     await waitFor(
       "Cup's activity to stop",
@@ -191,7 +198,6 @@ export class AndroidAppDevice implements AppDevice {
       },
       10_000,
     );
-    await this.terminate();
   }
 
   async clearAppData(): Promise<void> {
@@ -310,6 +316,21 @@ export class AndroidAppDevice implements AppDevice {
 
   async openSystemSettings(): Promise<void> {
     await this.adb(["shell", "am", "start", "-W", "-a", "android.settings.SETTINGS"]);
+    await waitFor(
+      "the Settings activity to be visible",
+      async () => {
+        const { stdout } = await this.adb([
+          "shell",
+          "dumpsys",
+          "activity",
+          "-p",
+          SETTINGS_PACKAGE,
+          "activities",
+        ]);
+        return /\bnowVisible=true\b/u.test(stdout) ? true : undefined;
+      },
+      10_000,
+    );
   }
 
   async removeSystemSettingsFromRecents(): Promise<void> {
@@ -505,7 +526,7 @@ export class AndroidAppDevice implements AppDevice {
     const centerX = Math.round(location.x + width / 2);
     const swipe = {
       startX: centerX,
-      startY: Math.round(location.y + height / 2),
+      startY: Math.round(location.y + height * RECENTS_SWIPE_START_FRACTION),
       endX: centerX,
       endY: 0,
     };
