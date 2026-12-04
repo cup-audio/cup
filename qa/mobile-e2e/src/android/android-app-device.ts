@@ -183,21 +183,7 @@ export class AndroidAppDevice implements AppDevice {
 
   async leave(): Promise<void> {
     await this.background();
-    await waitFor(
-      "Cup's activity to stop",
-      async () => {
-        const { stdout } = await this.adb([
-          "shell",
-          "dumpsys",
-          "activity",
-          "-p",
-          APP_PACKAGE,
-          "activities",
-        ]);
-        return /\bstate=STOPPED\b/u.test(stdout) ? true : undefined;
-      },
-      10_000,
-    );
+    await this.waitForActivities("Cup's activity to stop", APP_PACKAGE, /\bstate=STOPPED\b/u);
   }
 
   async clearAppData(): Promise<void> {
@@ -316,20 +302,10 @@ export class AndroidAppDevice implements AppDevice {
 
   async openSystemSettings(): Promise<void> {
     await this.adb(["shell", "am", "start", "-W", "-a", "android.settings.SETTINGS"]);
-    await waitFor(
+    await this.waitForActivities(
       "the Settings activity to be visible",
-      async () => {
-        const { stdout } = await this.adb([
-          "shell",
-          "dumpsys",
-          "activity",
-          "-p",
-          SETTINGS_PACKAGE,
-          "activities",
-        ]);
-        return /\bnowVisible=true\b/u.test(stdout) ? true : undefined;
-      },
-      10_000,
+      SETTINGS_PACKAGE,
+      /\bnowVisible=true\b/u,
     );
   }
 
@@ -506,6 +482,28 @@ export class AndroidAppDevice implements AppDevice {
   async appDataPaths(): Promise<string[]> {
     const { stdout } = await this.adb(["shell", "run-as", APP_PACKAGE, "find", "."]);
     return stdout.split("\n").filter((line) => line !== "");
+  }
+
+  private async waitForActivities(
+    description: string,
+    packageName: string,
+    pattern: RegExp,
+  ): Promise<void> {
+    await waitFor(
+      description,
+      async () => {
+        const { stdout } = await this.adb([
+          "shell",
+          "dumpsys",
+          "activity",
+          "-p",
+          packageName,
+          "activities",
+        ]);
+        return pattern.test(stdout) ? true : undefined;
+      },
+      10_000,
+    );
   }
 
   private async swipeCupsCardUp(): Promise<Swipe> {
