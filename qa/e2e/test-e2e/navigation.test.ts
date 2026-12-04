@@ -34,14 +34,14 @@ test("Recents and a track opened again show their cached content while each is r
   await page.goto(`${origin}/app/recent`);
   const track = page.getByRole("list", { name: "Tracks" }).getByRole("link");
   await expect(track).toHaveCount(1);
-  await isPreloaded;
+  await (await isPreloaded).finished();
   const recordedOnColdStart = (await readLoadingStateRecord(page)).length;
   const isHistoryRefreshed = page.waitForResponse((response) => {
     return new URL(response.url()).pathname === HISTORY_PATH;
   });
   await track.click();
   await waitForAudiobook(page);
-  await isHistoryRefreshed;
+  await (await isHistoryRefreshed).finished();
   await stayAway(page);
 
   const historyRequests = await holdRequests(page, (pathname) => pathname === HISTORY_PATH);
