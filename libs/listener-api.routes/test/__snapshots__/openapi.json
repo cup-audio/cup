@@ -30,8 +30,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
-                "additionalProperties": false
+                "properties": {}
               }
             }
           }
@@ -6374,8 +6373,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {},
-                "additionalProperties": false
+                "properties": {}
               }
             }
           }
