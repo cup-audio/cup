@@ -34,6 +34,8 @@ const SHARE_SHEET = {
 } as const;
 
 const SIGN_IN_PROMPT_CONTINUE = 'type == "XCUIElementTypeButton" AND label == "Continue"';
+const SIGN_IN_PROMPT_TAPS = 3;
+const SIGN_IN_PROMPT_CLOSE_TIMEOUT_MILLISECONDS = 5_000;
 
 export async function openIosAppDevice(target: IosTarget): Promise<IosAppDevice> {
   const [wdaLocalPort, mjpegServerPort] = [await reservePort(), await reservePort()];
@@ -189,11 +191,22 @@ export class IosAppDevice implements AppDevice {
   async continueGoogleSignIn(): Promise<void> {
     await this.driver.switchContext("NATIVE_APP");
     await this.tap(SIGN_IN_PROMPT_CONTINUE, "The prompt to sign in with localhost");
-    await this.driver.$(`-ios predicate string:${SIGN_IN_PROMPT_CONTINUE}`).waitForExist({
-      reverse: true,
-      timeout: 10_000,
-      timeoutMsg: "The prompt to sign in with localhost stayed open.",
-    });
+    const continueButton = this.driver.$(`-ios predicate string:${SIGN_IN_PROMPT_CONTINUE}`);
+    for (let taps = 1; ; taps++) {
+      const isClosed = await continueButton
+        .waitForExist({ reverse: true, timeout: SIGN_IN_PROMPT_CLOSE_TIMEOUT_MILLISECONDS })
+        .then(
+          () => true,
+          () => false,
+        );
+      if (isClosed) {
+        break;
+      }
+      if (taps === SIGN_IN_PROMPT_TAPS) {
+        throw new Error(`The prompt to sign in with localhost stayed open after ${taps} taps.`);
+      }
+      await continueButton.click().catch(() => undefined);
+    }
     await this.webView();
   }
 

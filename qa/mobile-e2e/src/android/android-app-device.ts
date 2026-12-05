@@ -31,7 +31,9 @@ const FOREGROUND_GRACE_EXTRA = "cupTestForegroundGraceSeconds";
 const WEBVIEW_CONTEXT = `WEBVIEW_${APP_PACKAGE}`;
 const FOCUS_PROBE_ACTION = `${APP_PACKAGE}.FOCUS_PROBE`;
 const SYSTEM_UI_PACKAGE = "com.android.systemui";
+const SETTINGS_PACKAGE = "com.android.settings";
 const RECENTS_SWIPE_DURATION_MILLISECONDS = 200;
+const RECENTS_SWIPE_START_FRACTION = 0.9;
 const RECENTS_SWIPE_ATTEMPTS = 3;
 const RECENTS_DISMISS_TIMEOUT_MILLISECONDS = 5_000;
 
@@ -175,23 +177,13 @@ export class AndroidAppDevice implements AppDevice {
   }
 
   async leaveAndTerminate(): Promise<void> {
-    await this.background();
-    await waitFor(
-      "Cup's activity to stop",
-      async () => {
-        const { stdout } = await this.adb([
-          "shell",
-          "dumpsys",
-          "activity",
-          "-p",
-          APP_PACKAGE,
-          "activities",
-        ]);
-        return /\bstate=STOPPED\b/u.test(stdout) ? true : undefined;
-      },
-      10_000,
-    );
+    await this.leave();
     await this.terminate();
+  }
+
+  async leave(): Promise<void> {
+    await this.background();
+    await this.waitForActivities("Cup's activity to stop", APP_PACKAGE, /\bstate=STOPPED\b/u);
   }
 
   async clearAppData(): Promise<void> {
@@ -310,6 +302,11 @@ export class AndroidAppDevice implements AppDevice {
 
   async openSystemSettings(): Promise<void> {
     await this.adb(["shell", "am", "start", "-W", "-a", "android.settings.SETTINGS"]);
+    await this.waitForActivities(
+      "the Settings activity to be visible",
+      SETTINGS_PACKAGE,
+      /\bnowVisible=true\b/u,
+    );
   }
 
   async removeSystemSettingsFromRecents(): Promise<void> {
@@ -487,6 +484,28 @@ export class AndroidAppDevice implements AppDevice {
     return stdout.split("\n").filter((line) => line !== "");
   }
 
+  private async waitForActivities(
+    description: string,
+    packageName: string,
+    pattern: RegExp,
+  ): Promise<void> {
+    await waitFor(
+      description,
+      async () => {
+        const { stdout } = await this.adb([
+          "shell",
+          "dumpsys",
+          "activity",
+          "-p",
+          packageName,
+          "activities",
+        ]);
+        return pattern.test(stdout) ? true : undefined;
+      },
+      10_000,
+    );
+  }
+
   private async swipeCupsCardUp(): Promise<Swipe> {
     const card = this.driver.$(`android=new UiSelector().resourceIdMatches(".*:id/snapshot")`);
     await card.waitForExist({ timeout: 10_000 });
@@ -505,7 +524,7 @@ export class AndroidAppDevice implements AppDevice {
     const centerX = Math.round(location.x + width / 2);
     const swipe = {
       startX: centerX,
-      startY: Math.round(location.y + height / 2),
+      startY: Math.round(location.y + height * RECENTS_SWIPE_START_FRACTION),
       endX: centerX,
       endY: 0,
     };

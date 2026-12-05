@@ -35,7 +35,7 @@ test("the first Play starts a foreground media session that shows the audiobook 
   const { webView, title, durationMilliseconds, conversionId } = await openNewAudiobook(device);
 
   await webView.$(`${PLAYER} button[aria-label="Forward 15 seconds"]`).click();
-  await expect.poll(() => readPosition(webView)).toBe(SKIP_MILLISECONDS);
+  await expect.poll(() => readPosition(webView), { timeout: 10_000 }).toBe(SKIP_MILLISECONDS);
   await waitForSaveAfter(conversionId, 0);
   expect(await cupMediaSession(device)).toBeUndefined();
   expect(await cupMediaPlaybackService(device)).toBeUndefined();
@@ -172,7 +172,7 @@ test("a listen with the screen off and Cup in the background keeps playing and s
   await waitForCupMediaSession(device, "PLAYING");
   const startPosition = await readPosition(webView);
 
-  await device.background();
+  await device.leave();
   let lockedMilliseconds = 0;
   try {
     await device.openSystemSettings();
