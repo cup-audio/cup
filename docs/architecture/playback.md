@@ -42,7 +42,7 @@ stateDiagram-v2
     --
     state adoption {
       [*] --> notStarted
-      notStarted --> findingRunningPlayer: ADOPT
+      notStarted --> findingRunningPlayer: FIND_RUNNING_PLAYER
       findingRunningPlayer --> awaitingAccount: found
       awaitingAccount --> fetchingAudiobook: account known, the listener's
       fetchingAudiobook --> handingOver: handed to playback
