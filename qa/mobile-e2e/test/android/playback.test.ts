@@ -412,6 +412,7 @@ test(
 
     const workerPort = Number(new URL(app.apiOrigin).port);
     let savesBeforeSignOut: number;
+    let exposedAgain = false;
     await device.unexposeHostPort(workerPort);
     try {
       await app.worker.restart("long-speech");
@@ -423,8 +424,9 @@ test(
       await device.hideMediaControls();
       await waitForSessionToEnd(device, 15_000);
     } finally {
-      await device.exposeHostPort(workerPort);
+      exposedAgain = await device.exposeHostPort(workerPort);
     }
+    expect(exposedAgain, `port ${workerPort} was taken on the emulator`).toBe(true);
     await timers.setTimeout(5_000);
     expect(positionSaves(conversionId)).toHaveLength(savesBeforeSignOut);
 
@@ -620,6 +622,8 @@ async function loseConnectionUntilPlaybackFails(
 ): Promise<number> {
   const workerPort = Number(new URL(app.apiOrigin).port);
   const cutAt = await readPosition(webView);
+  let failedAt: number;
+  let exposedAgain = false;
   await device.unexposeHostPort(workerPort);
   try {
     await app.worker.restart("long-speech");
@@ -628,12 +632,13 @@ async function loseConnectionUntilPlaybackFails(
       .toContain(MEDIA_ERROR_MESSAGE);
     await waitForPlayButton(webView, "Play");
     expect(await cupMediaSession(device)).toMatch(/\bstate=PlaybackState \{state=ERROR\(7\)/u);
-    const failedAt = await readPosition(webView);
+    failedAt = await readPosition(webView);
     expect(failedAt).toBeGreaterThan(cutAt);
-    return failedAt;
   } finally {
-    await device.exposeHostPort(workerPort);
+    exposedAgain = await device.exposeHostPort(workerPort);
   }
+  expect(exposedAgain, `port ${workerPort} was taken on the emulator`).toBe(true);
+  return failedAt;
 }
 
 async function expectToPlayOnFrom(
