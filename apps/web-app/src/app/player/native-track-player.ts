@@ -81,6 +81,7 @@ export type NativePlayerServices = {
   setInterval(callback: () => void, intervalMilliseconds: number): () => void;
   onVisible(callback: () => void): () => void;
   cachePosition(conversionId: string, position: PlaybackPosition): void;
+  reportFailure(message: string): (error: unknown) => void;
 };
 
 const POSITION_UPDATE_INTERVAL_MILLISECONDS = 250;
@@ -126,7 +127,7 @@ export function createRunningPlayerFinder(
     try {
       ({ state } = await plugin.getState());
     } catch (error) {
-      console.error("The media playback plugin did not report its state.", error);
+      services.reportFailure("The media playback plugin did not report its state.")(error);
       return null;
     }
     if (!state || state.closedReason !== null) {
@@ -140,7 +141,7 @@ export function createRunningPlayerFinder(
         new NativeTrackPlayer(session, plugin, services, { kind: "adopt", state }),
       discard: () => {
         plugin.close({ position: "discard" }).catch((error: unknown) => {
-          console.error("The media playback plugin did not close its session.", error);
+          services.reportFailure("The media playback plugin did not close its session.")(error);
         });
       },
     };
@@ -301,7 +302,9 @@ class NativeTrackPlayer implements Player {
     this.stateListener
       .then((handle) => handle.remove())
       .catch((error: unknown) => {
-        console.error("The media playback plugin did not remove its state listener.", error);
+        this.services.reportFailure("The media playback plugin did not remove its state listener.")(
+          error,
+        );
       });
     this.session.close();
     if (ending === "unload") {
@@ -364,7 +367,7 @@ class NativeTrackPlayer implements Player {
         this.handleState(state);
       }
     } catch (error) {
-      console.error("The media playback plugin did not report its state.", error);
+      this.services.reportFailure("The media playback plugin did not report its state.")(error);
     }
   }
 
@@ -453,7 +456,7 @@ class NativeTrackPlayer implements Player {
 
   private send(call: Promise<unknown>) {
     call.catch((error: unknown) => {
-      console.error("The media playback plugin rejected a command.", error);
+      this.services.reportFailure("The media playback plugin rejected a command.")(error);
       if (this.isClosed) {
         return;
       }

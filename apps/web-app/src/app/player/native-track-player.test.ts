@@ -149,6 +149,7 @@ function createHost({
   const visibility = new Set<() => void>();
   const fetched: string[] = [];
   const cached: string[] = [];
+  const reportedFailures: unknown[][] = [];
   let account = initialAccount;
   const nativeServices = {
     now: () => clock.now,
@@ -164,6 +165,9 @@ function createHost({
     onVisible: (callback: () => void) => {
       visibility.add(callback);
       return () => visibility.delete(callback);
+    },
+    reportFailure: (message: string) => (error: unknown) => {
+      reportedFailures.push([message, error]);
     },
   };
 
@@ -219,6 +223,7 @@ function createHost({
     saved,
     cached,
     fetched,
+    reportedFailures,
     clock,
     setAccount,
     tick,
@@ -537,22 +542,18 @@ test("releasing an audiobook being deleted closes the native session without sav
 });
 
 test("a state listener the plugin fails to remove is reported, not left as an unhandled rejection", async () => {
-  const { host, plugin } = createHost();
+  const { host, plugin, reportedFailures } = createHost();
   host.showConversion("first", FIRST);
   host.playShown();
   const removalError = new Error("The bridge is gone.");
   plugin.listenerRemovalError = removalError;
-  const reported: unknown[][] = [];
-  const consoleError = console.error;
-  console.error = (...args: unknown[]) => reported.push(args);
-  try {
-    host.unload();
-    await settle();
-  } finally {
-    console.error = consoleError;
-  }
 
-  expect(reported).toEqual([[expect.any(String), removalError]]);
+  host.unload();
+  await settle();
+
+  expect(reportedFailures).toEqual([
+    ["The media playback plugin did not remove its state listener.", removalError],
+  ]);
 });
 
 test("loading another audiobook sets it in the running session without closing it", () => {

@@ -14,6 +14,7 @@ import { authStateSnapshot, subscribeAuthState } from "#src/auth/account-session
 import { fetchAudiobookForPlayer, getLocalPlaybackPosition } from "#src/data-fetching/reader.js";
 import { mediaSession } from "#src/platform/media-session.js";
 import { STOP_PLAYBACK_EVENT_NAME } from "#src/playback-events.js";
+import { reportFailure } from "#src/report-failure.js";
 
 const PlayerHostContext = React.createContext<PlayerHost | null>(null);
 
@@ -40,9 +41,9 @@ export function PlayerHostProvider({ children }: { children: React.ReactNode }) 
 
   React.useEffect(
     function adoptWhatPlaysWhenThePageStarts() {
-      host.adoptRunningPlayer().catch((error: unknown) => {
-        console.error("The player could not take over what played when the page started.", error);
-      });
+      host
+        .adoptRunningPlayer()
+        .catch(reportFailure("The player could not take over what played when the page started."));
     },
     [host],
   );

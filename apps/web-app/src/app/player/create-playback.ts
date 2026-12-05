@@ -14,6 +14,7 @@ import {
 import type { CreatePlayer, FindRunningPlayer } from "#src/app/player/player.js";
 import { cachePlaybackPosition, savePlaybackPosition } from "#src/data-fetching/reader.js";
 import { mediaPlaybackPlugin } from "#src/platform/media-playback.android.js";
+import { reportFailure } from "#src/report-failure.js";
 
 export function createPlaybackSession(request: PlaybackSessionRequest): PlaybackSession {
   const services: PlaybackSessionServices = {
@@ -48,6 +49,7 @@ export function createPlatformPlayers(): {
     },
     onVisible: listenForVisible,
     cachePosition: cachePlaybackPosition,
+    reportFailure,
   };
   return {
     createPlayer: createNativePlayers(mediaPlaybackPlugin, services),

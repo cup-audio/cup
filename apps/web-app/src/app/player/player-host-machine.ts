@@ -715,7 +715,6 @@ function runEffect(description: string, effect: () => void) {
     effect();
   } catch (error) {
     const message = `The player could not ${description}.`;
-    console.error(message, error);
     reportFailure(message)(error);
   }
 }
