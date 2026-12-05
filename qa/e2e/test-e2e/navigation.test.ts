@@ -28,20 +28,20 @@ test("Recents and a track opened again show their cached content while each is r
 
   await recordLoadingStates(page);
   await page.clock.install();
-  const isPreloaded = page.waitForResponse((response) => {
+  const preloadResponse = page.waitForResponse((response) => {
     return new URL(response.url()).pathname === audiobookPath;
   });
   await page.goto(`${origin}/app/recent`);
   const track = page.getByRole("list", { name: "Tracks" }).getByRole("link");
   await expect(track).toHaveCount(1);
-  await isPreloaded;
+  await (await preloadResponse).finished();
   const recordedOnColdStart = (await readLoadingStateRecord(page)).length;
-  const isHistoryRefreshed = page.waitForResponse((response) => {
+  const historyResponse = page.waitForResponse((response) => {
     return new URL(response.url()).pathname === HISTORY_PATH;
   });
   await track.click();
   await waitForAudiobook(page);
-  await isHistoryRefreshed;
+  await (await historyResponse).finished();
   await stayAway(page);
 
   const historyRequests = await holdRequests(page, (pathname) => pathname === HISTORY_PATH);

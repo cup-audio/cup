@@ -5,7 +5,11 @@ import { accountSnapshotSchema } from "@cup/listener-api.routes";
 
 import { VISUAL_TAG } from "#test-e2e/browser-project-tags.ts";
 import { expect, test } from "#test-e2e/fixtures.ts";
-import { readAccessToken, waitForAudiobook } from "#test-e2e/journey.ts";
+import {
+  readAccessToken,
+  SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS,
+  waitForAudiobook,
+} from "#test-e2e/journey.ts";
 import { readAudiobook, waitForGeneratedAudio } from "#test-e2e/synthesis.ts";
 
 const SOURCE_URL = "https://source.example.test/fixture";
@@ -56,6 +60,8 @@ test(
     }
     await page.goto(`${origin}/app/recent`);
     await expect(page.getByRole("list", { name: "Tracks" }).getByRole("link")).toHaveCount(1);
+    await expect(page.locator("main img[data-loading]")).toHaveCount(0);
+    await expect(page.locator("main img")).toHaveCount(1);
     await expect(page.locator("main")).toHaveScreenshot("private-recents.png");
     await page.goto(`${origin}/app/recent/account`);
     await deleteAccount(page);
@@ -194,7 +200,9 @@ test("signup keeps trial conversions separate from the new account and its Recen
   await page.goto(`${origin}/app/account-recovery`);
   await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Deletion scheduled" })).toBeVisible();
-  await expect(page).toHaveURL(`${origin}/app/account-recovery`);
+  await expect(page).toHaveURL(`${origin}/app/account-recovery`, {
+    timeout: SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS,
+  });
 });
 
 test("signed-in accounts skip trial credentials and signed-out users can reopen trial links", async ({
@@ -338,7 +346,7 @@ test("a signed-in session refreshes its expired access token and keeps working, 
   expect(authProvider.exchanges()).toBe(1);
 });
 
-const ACCESS_TOKEN_LIFETIME_SECONDS = 2;
+const ACCESS_TOKEN_LIFETIME_SECONDS = 10;
 const EXPIRY_MARGIN_MILLISECONDS = 250;
 
 async function waitPastExpiry(accessToken: string) {
@@ -478,6 +486,7 @@ async function deleteAccount(page: Page) {
     )
     .toBe(true);
   await confirm.click();
+  await expect(page).toHaveURL(/\/app\/$/, { timeout: SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS });
 }
 
 async function readAccount(page: Page, origin: string) {

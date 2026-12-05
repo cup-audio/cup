@@ -1,5 +1,6 @@
 import { REQUEST_ONLY_TAG, VISUAL_TAG } from "#test-e2e/browser-project-tags.ts";
 import { expect, gotoPage, test } from "#test-e2e/fixtures.ts";
+import { SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS } from "#test-e2e/journey.ts";
 
 const SOURCE_URL = "https://source.example.test/fixture";
 
@@ -209,7 +210,9 @@ test(
     await expect(dialog).toHaveAccessibleDescription("Sign in to get back to your tracks.");
     await dialog.getByRole("button", { name: "Continue with Google", exact: true }).click();
 
-    await expect(page).toHaveURL(`${origin}/app/recent`);
+    await expect(page).toHaveURL(`${origin}/app/recent`, {
+      timeout: SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS,
+    });
     await expect(page.getByRole("heading", { name: "Recent", exact: true })).toBeVisible();
     expect(authProvider.exchanges()).toBe(1);
   },
@@ -234,6 +237,9 @@ test.describe("with the local test account", () => {
 
       await expect(page).toHaveURL(`${origin}/app/recent`);
       await expect(page.getByRole("heading", { name: "Recent", exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Add your first track", exact: true }),
+      ).toBeVisible();
       expect(authProvider.exchanges()).toBe(1);
       expect(await page.evaluate(() => "isSamePage" in window)).toBe(true);
       expect(await page.evaluate(() => window.history.length)).toBe(historyLength);

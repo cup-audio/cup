@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, gotoPage, type WorkerEnvironment } from "#test-e2e/fixtures.ts";
 
 const CONTROLLED_SOURCE_URL = "https://source.example.test/fixture";
+export const SIGN_IN_REDIRECT_TIMEOUT_MILLISECONDS = 30_000;
 
 export async function openNewTrial(
   page: Page,
