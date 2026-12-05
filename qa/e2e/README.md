@@ -6,7 +6,7 @@ The tests run against the [test Worker](../test-worker/README.md), which supplie
 
 ## Prerequisites
 
-- Docker with host networking support
+- Docker
 - The repository's Node.js and pnpm versions
 - `openssl` on the `PATH`, which signs the suite's local HTTPS certificate
 
@@ -48,7 +48,7 @@ When a navigation replaces a page, WebKit fails that page's pending loads, which
 - The detail view's Back link preloads its route once in view, and a conversion failure can show at once, so the recovery tests in [`conversion.test.ts`](test-e2e/conversion.test.ts) wait for `networkidle` before restarting the Worker, which would refuse a chunk still loading.
 - The player host never attaches its audio element to the document, so [`narration-audio.ts`](test-e2e/narration-audio.ts) keeps the first audio element created, which is the host's, reachable from the test.
 - React logs a failed request twice when the error screen lives in the route module rather than in a lazy chunk, which the web app keeps error screens out of, so a test that expects that error expects it twice.
-- A test waits for what it relies on to have finished rather than started, so it passes however slowly a page loads: a response's body (`response.finished()`) before the app counts it as data, a cover image before a screenshot, a sign-in redirect with its page load, and the page's data before a test goes back to `about:blank`, a navigation without a request that the fixtures' WebKit filter does not see, so a fetch it cancels logs `TypeError: Load failed`. Recents shows its heading while it loads, so the test waits for the empty state; `waitForLoadState("networkidle")` does not help there, because it resolves immediately for a page that went idle after it loaded.
+- A test waits for what it relies on to have finished rather than started, so it passes however slowly a page loads: a response's body (`response.finished()`) before the app counts it as data, a cover image before a screenshot, a sign-in redirect with its page load, and the page's data before a test goes back to `about:blank`, a navigation without a request that the fixtures' WebKit filter does not see, so a fetch it cancels logs `TypeError: Load failed`. Recents shows its heading while it loads, so the test waits for the empty state; `waitForLoadState("networkidle")` does not help there, because it resolves immediately for a page that went idle after it loaded. The browsers reach the test Worker through their connection to the [Playwright Server](../../.patricktree-stack/tooling/config-playwright/README.md#shared-playwright-server-container), where a page's requests queue behind each other: on 2026-12-04, when the server's container moved off host networking, 3 of 10 runs failed on such waits before they were fixed; WebKit then took 2.4 seconds to load and start a page after a redirect.
 - The suite's `expect` in [`fixtures.ts`](test-e2e/fixtures.ts) types `toHaveScreenshot` as the page's overload: `expect` of a `Locator | Page` is a union of page and locator assertions, whose overloaded methods TypeScript cannot call, and the page's options are a superset of the locator's.
 
 ## Runtime
