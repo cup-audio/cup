@@ -29,10 +29,10 @@ const TURBO_LS_OUTPUT = z.object({
   packages: z.object({ items: z.array(z.object({ name: z.string() })) }),
 });
 
-const DOCKER_RUNNING = commandPrerequisite(
-  "Docker running",
-  ["docker", "info"],
-  "Docker is not running (`docker info` failed); start Docker Desktop.",
+const CONTAINER_RUNNING = commandPrerequisite(
+  "Apple container running",
+  ["container", "system", "status"],
+  "Apple `container` is not running (`container system status` failed); run `container system start`.",
 );
 const UVX_INSTALLED = commandPrerequisite(
   "uvx installed",
@@ -86,7 +86,7 @@ const MOBILE_TOOLCHAINS_READY = commandPrerequisite(
 
 const REVIEW_GATE: Gate = {
   name: "review",
-  prerequisites: [DOCKER_RUNNING, UVX_INSTALLED, GH_AUTHENTICATED, ANDROID_JVM_TOOLCHAIN_READY],
+  prerequisites: [CONTAINER_RUNNING, UVX_INSTALLED, GH_AUTHENTICATED, ANDROID_JVM_TOOLCHAIN_READY],
   steps: [
     { name: "Env check", command: ["pnpm", "run", "env:check"] },
     { name: "Submodule check", command: ["pnpm", "run", "submodule:check"] },

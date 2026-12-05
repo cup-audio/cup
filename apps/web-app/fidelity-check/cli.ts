@@ -101,7 +101,7 @@ function launchPlaywright(inputs: FidelityCheckInputs, playwrightArgs: string[])
     {
       cwd: PACKAGE_DIRECTORY,
       stdio: "inherit",
-      // oxlint-disable-next-line node/no-process-env -- Playwright and Docker need the caller's environment.
+      // oxlint-disable-next-line node/no-process-env -- Playwright and `container` need the caller's environment.
       env: { ...process.env, ...toFidelityCheckEnvironment(inputs) },
     },
   );

@@ -6,11 +6,11 @@ The tests run against the [test Worker](../test-worker/README.md), which supplie
 
 ## Prerequisites
 
-- Docker with host networking support
+- Apple's [`container`](https://github.com/apple/container), running (`brew install container`, then `container system start`)
 - The repository's Node.js and pnpm versions
 - `openssl` on the `PATH`, which signs the suite's local HTTPS certificate
 
-The first test run downloads the pinned Playwright Docker image. Later runs reuse it.
+The first test run builds the Playwright Server image on the pinned Playwright image, which it downloads. Later runs reuse it.
 
 ## Run the tests
 
@@ -44,7 +44,7 @@ When a navigation replaces a page, WebKit fails that page's pending loads, which
 
 ## Test techniques
 
-- `defineConfig` replaces `globalSetup` instead of merging it, so [`playwright.config.ts`](playwright.config.ts) lists the shared configuration's Docker server setup again next to the suite's own.
+- `defineConfig` replaces `globalSetup` instead of merging it, so [`playwright.config.ts`](playwright.config.ts) lists the shared configuration's Playwright Server setup again next to the suite's own.
 - The detail view's Back link preloads its route once in view, and a conversion failure can show at once, so the recovery tests in [`conversion.test.ts`](test-e2e/conversion.test.ts) wait for `networkidle` before restarting the Worker, which would refuse a chunk still loading.
 - The player host never attaches its audio element to the document, so [`narration-audio.ts`](test-e2e/narration-audio.ts) keeps the first audio element created, which is the host's, reachable from the test.
 - React logs a failed request twice when the error screen lives in the route module rather than in a lazy chunk, which the web app keeps error screens out of, so a test that expects that error expects it twice.
@@ -85,7 +85,7 @@ pnpm run build
 pnpm --filter '@cup/e2e' test:e2e --debug
 ```
 
-Debug mode uses the locally installed browser instead of the Docker browser. Its snapshots have a platform-specific suffix and do not replace the Docker reference images.
+Debug mode uses the locally installed browser instead of the container's browser. Its snapshots have a platform-specific suffix and do not replace the `-docker` reference images.
 
 Playwright writes reports, traces, and failure screenshots to `qa/e2e/playwright-output`. To keep a failed test's Wrangler persistence directory for inspection, run:
 

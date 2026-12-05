@@ -1,6 +1,6 @@
 # UI gallery
 
-The gallery renders the web app's stories for exploration and for the [component tests](../README.md#component-tests-and-visual-coverage), which mount them in Chromium and WebKit through the Docker Playwright Server. These rules keep its stories and tests deterministic in both engines.
+The gallery renders the web app's stories for exploration and for the [component tests](../README.md#component-tests-and-visual-coverage), which mount them in Chromium and WebKit through the Playwright Server container. These rules keep its stories and tests deterministic in both engines.
 
 ## Gallery page
 

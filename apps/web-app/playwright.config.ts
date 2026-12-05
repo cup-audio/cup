@@ -50,12 +50,6 @@ export default defineConfig({
   ],
   use: {
     ...dockerConfig.use,
-    ...(dockerConfig.use?.connectOptions && {
-      connectOptions: {
-        ...dockerConfig.use.connectOptions,
-        exposeNetwork: "<loopback>",
-      },
-    }),
     baseURL: `http://127.0.0.1:${galleryPort}/ui-gallery/index.html?canvas=1`,
     serviceWorkers: "allow",
     colorScheme: "light",
