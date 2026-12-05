@@ -101,7 +101,7 @@ const deletionChallengeRoute = createRoute({
   path: "/api/account/deletion/challenge",
   request: {
     headers: routeBrowserMutationHeadersSchema,
-    body: { required: true, content: { "application/json": { schema: z.object({}).strict() } } },
+    body: { required: true, content: { "application/json": { schema: z.object({}) } } },
   },
   responses: {
     ...lifecycleResponses,
@@ -315,7 +315,7 @@ const retryConversionRoute = createRoute({
   request: {
     params: conversionParamsSchema,
     headers: routeBrowserMutationHeadersSchema,
-    body: { required: true, content: { "application/json": { schema: z.object({}).strict() } } },
+    body: { required: true, content: { "application/json": { schema: z.object({}) } } },
   },
   responses: {
     200: {

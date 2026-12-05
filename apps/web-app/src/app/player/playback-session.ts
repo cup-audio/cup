@@ -103,7 +103,6 @@ export class PlaybackSession {
     this.saves.subscribe({
       next: (snapshot) => this.publishSaveFailure(snapshot),
       error: (error: unknown) => {
-        console.error("The listening session stopped saving positions.", error);
         reportFailure("The listening session stopped saving positions.")(error);
       },
     });

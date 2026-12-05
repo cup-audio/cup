@@ -71,7 +71,6 @@ export class PlayerHost {
     this.actor.subscribe({
       next: (machineSnapshot) => this.publish(machineSnapshot),
       error: (error: unknown) => {
-        console.error("The player host stopped.", error);
         reportFailure("The player host stopped.")(error);
       },
     });

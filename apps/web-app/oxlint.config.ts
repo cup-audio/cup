@@ -35,6 +35,12 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ["src/**"],
+      rules: {
+        "eslint/no-console": "error",
+      },
+    },
+    {
       files: ["**"],
       rules: {
         "no-restricted-imports": restrictImports(API_CLIENT_RESTRICTION, API_ERROR_RESTRICTION),

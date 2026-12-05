@@ -106,12 +106,7 @@ Not managed here:
 
 The repository is public, so the destination address is the sensitive input variable `support_email_destination`, never committed. Store it as `TF_VAR_support_email_destination` in `terraform/.env.local`. When the destination is created or changed, Cloudflare mails it a verification link; the rules forward nothing until the operator clicks it. All rules share that one destination, so adding a rule for an already verified destination sends no new verification mail.
 
-Enabling Email Routing fails while the zone has an MX record that is not Cloudflare's, and `cup.audio` had a null MX and `v=spf1 -all` until this configuration replaced them. The first apply therefore runs in two steps from an up-to-date `main`, removing the two former records before enabling Email Routing:
-
-```sh
-node --env-file=terraform/.env.local --input-type=module -e 'import cp from "node:child_process"; process.exitCode = cp.spawnSync("terraform", ["-chdir=terraform/production", "apply", "-target=cloudflare_dns_record.cup_audio_null_mx", "-target=cloudflare_dns_record.cup_audio_spf"], {stdio: "inherit"}).status;'
-node --env-file=terraform/.env.local --input-type=module -e 'import cp from "node:child_process"; process.exitCode = cp.spawnSync("terraform", ["-chdir=terraform/production", "apply"], {stdio: "inherit"}).status;'
-```
+Enabling Email Routing fails while the zone has an MX record that is not Cloudflare's. `cup.audio` had a null MX and `v=spf1 -all`, so the first apply of [cup-audio/cup#428](https://github.com/cup-audio/cup/pull/428) had to remove those two records before enabling Email Routing. On 2026-12-05 a plan of `main` reported no changes, so production holds the configuration's records and Email Routing, and the first apply needs no repeat.
 
 ## Google Play uploader
 

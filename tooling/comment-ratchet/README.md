@@ -4,8 +4,8 @@ Cup bans code comments ([ADR 0037](../../docs/adr/0037-ban-code-comments-and-rat
 
 ## Checks
 
-- The oxlint rule `cup-comments/no-comments`, which every package's lint runs through [`@cup/config-oxlint`](../config-oxlint/oxlint-base.js), reports a comment in a JavaScript or TypeScript file that its file's baseline entry lacks, in the editor and in `turbo lint`.
-- `pnpm comments:check`, a step of every [validation gate](../validation-gates/README.md), scans every tracked or untracked, unignored file of the languages the [scanner](src/comment-scan.ts) knows (TypeScript and JavaScript, Java, Swift, Gradle, C, CSS, JSON, shell, Terraform, YAML, TOML, SQL and XML), leaving out files marked `linguist-generated` in `.gitattributes`. It fails on a comment the baseline lacks and on a baseline that still lists a deleted comment, so every deletion shrinks the committed baseline.
+- The oxlint rule `cup-comments/no-comments`, which every package's lint runs through [`@cup/config-oxlint`](../config-oxlint/oxlint-base.js), reports a comment in a JavaScript or TypeScript file that its file's baseline entry lacks, in the editor and in `turbo lint`; the configuration turns it off for Drizzle migrations and `*.gen.ts` files.
+- `pnpm comments:check`, a step of every [validation gate](../validation-gates/README.md), scans every tracked or untracked, unignored file that matches one of the file patterns at the top of the [scanner](src/comment-scan.ts), which also lists the exempt files, leaving out files marked `linguist-generated` in `.gitattributes`. It fails on a comment the baseline lacks and on a baseline that still lists a deleted comment, so every deletion shrinks the committed baseline.
 
 A comment a tool reads is not a comment to the ratchet: lint, type-check and formatter directives, `--> statement-breakpoint` in migrations, and JSDoc types in `// @ts-check` JavaScript ([`FUNCTIONAL_COMMENT`](src/comment-scan.ts)).
 

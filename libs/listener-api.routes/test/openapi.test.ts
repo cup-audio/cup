@@ -107,6 +107,21 @@ describe("listener OpenAPI document", () => {
     expect(operationsWithOtherBodies).toStrictEqual([]);
   });
 
+  test("no request body rejects unknown keys", () => {
+    const rejectsUnknownKeys = (schema: unknown): boolean =>
+      typeof schema === "object" &&
+      schema !== null &&
+      Object.entries(schema).some(
+        ([key, value]) =>
+          (key === "additionalProperties" && value === false) || rejectsUnknownKeys(value),
+      );
+    const operationsWithStrictBodies = listOperations().flatMap(({ name, operation }) =>
+      rejectsUnknownKeys(operation.requestBody?.content) ? [name] : [],
+    );
+
+    expect(operationsWithStrictBodies).toStrictEqual([]);
+  });
+
   test("every mutation requires the header that guards browser requests against forgery", () => {
     const mutationsWithoutHeader = listOperations().flatMap(({ name, method, operation }) =>
       MUTATION_METHODS.has(method) &&
