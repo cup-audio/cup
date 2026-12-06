@@ -5,7 +5,7 @@ import path from "node:path";
 import { REQUEST_ONLY_TAG, VISUAL_TAG } from "#test-e2e/browser-project-tags.ts";
 
 const outputRoot = "./playwright-output";
-const dockerConfig = createPlaywrightDockerConfig({ maxWorkers: 8 });
+const dockerConfig = createPlaywrightDockerConfig({ maxWorkers: 4 });
 const VISUAL_TESTS_ONLY = new RegExp(VISUAL_TAG);
 const REQUEST_ONLY_TESTS = new RegExp(REQUEST_ONLY_TAG);
 

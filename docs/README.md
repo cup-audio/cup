@@ -37,7 +37,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Mobile E2E tests](../qa/mobile-e2e/README.md)                                       | Run the debug Android and iOS shells on their own emulator and simulator against a local test Worker                   |
 | [Mobile E2E suite runs](../qa/mobile-e2e/docs/running.md)                            | What the first run sets up, cached passes per platform, and Vitest arguments                                           |
 | [Mobile E2E runtime and debugging](../qa/mobile-e2e/docs/debugging.md)               | The suite's time budget, resetting Cup on iOS, and what a failed test leaves behind                                    |
-| [Mobile E2E isolation](../qa/mobile-e2e/docs/isolation.md)                           | Runs in several checkouts, both platforms in parallel, and leftover devices                                            |
+| [Mobile E2E isolation](../qa/mobile-e2e/docs/isolation.md)                           | Runs in several checkouts, the two platforms' processes, and leftover devices                                          |
 | [Mobile E2E platform behaviour](../qa/mobile-e2e/docs/platform-behaviour.md)         | How Appium, Android and WebKit behave and how the device classes work around them                                      |
 | [Mobile sign-in and shell tests](../qa/mobile-e2e/docs/sign-in-and-shell.md)         | Sign-in, the iOS safe area, external links and native networking                                                       |
 | [Mobile share tests](../qa/mobile-e2e/docs/sharing.md)                               | Share intake on both platforms, sharing from Safari, and the Android back button                                       |

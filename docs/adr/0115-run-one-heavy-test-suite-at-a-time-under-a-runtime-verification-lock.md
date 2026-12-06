@@ -23,6 +23,6 @@ Cup has no CI: every check runs on the operator's Mac ([ADR 0020](0020-validate-
 ## Consequences
 
 - Heavy runs from several agents queue: a run can wait for a whole mobile E2E run, about 10 minutes. Waiting is expected and printed.
-- Running both mobile platform tasks through `turbo run` by hand, outside the root script, makes each task take the lock itself, so the platforms run one after the other instead of in parallel; they cannot deadlock.
+- Running both mobile platform tasks through `turbo run` by hand, outside the root script, makes each task take the lock itself, so the platforms run one after the other, as the root script runs them since [ADR 0117](0117-replay-mobile-e2e-passes-per-platform-and-run-the-platforms-one-after-the-other.md); they cannot deadlock.
 - The lock's variable passes through Turbo unhashed, so a pass recorded under a gate's lock replays for a direct run and the other way round.
 - The lock is per user and per Mac; a second Mac or user runs its own queue.

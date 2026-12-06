@@ -1,6 +1,6 @@
 # Runtime verification lock
 
-This package holds the runtime verification lock: a lock for the whole Mac that a heavy test suite holds while it runs, so at most one heavy suite runs at a time and the others wait. [ADR 0115](../../docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md) records why. The package also holds the directory lock it is built on, which the mobile E2E suite uses for its own setup locks ([isolation](../../qa/mobile-e2e/docs/isolation.md#parallel-platforms)), and the `ps` start time reader both use to tell a live holder from a reused process ID.
+This package holds the runtime verification lock: a lock for the whole Mac that a heavy test suite holds while it runs, so at most one heavy suite runs at a time and the others wait. [ADR 0115](../../docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md) records why. The package also holds the directory lock it is built on, which the mobile E2E suite uses for its own setup locks ([isolation](../../qa/mobile-e2e/docs/isolation.md#separate-platforms)), and the `ps` start time reader both use to tell a live holder from a reused process ID.
 
 ## Usage
 
@@ -23,7 +23,7 @@ Every entry point of a heavy suite takes it, so a direct run waits as a gate doe
 
 The Playwright UI modes (`test:components:ui`, `test:e2e:ui`) do not take it, since they stay open for as long as someone works in them.
 
-A root script takes the lock before it calls Turbo, so the suite's Turbo task sees the token and does not wait for its own run. The two mobile platform tasks of `pnpm test:e2e:mobile` therefore run in parallel under the one lock their root script holds. Run outside a root script, such as `turbo run turbo:e2e:android turbo:e2e:ios` by hand, each platform task takes the lock itself, and the two run one after the other instead of deadlocking.
+A root script takes the lock before it calls Turbo, so the suite's Turbo task sees the token and does not wait for its own run. The two mobile platform tasks of `pnpm test:e2e:mobile` therefore run under the one lock their root script holds, one after the other. Run outside a root script, such as `turbo run turbo:e2e:android turbo:e2e:ios` by hand, each platform task takes the lock itself, so the two also run one after the other instead of deadlocking.
 
 The other packages' unit tests take the lock only as part of `pnpm test` and the gates' Test step. Together they kept 12.3 of 14 cores busy, but for 23 s ([research](https://github.com/cup-audio/cup/tree/research/runtime-verification-contention/docs/research/runtime-verification-contention)), and one package's tests run in seconds while an agent iterates; making each such run queue behind a ten-minute mobile E2E run would cost far more than the overlap it prevents.
 
