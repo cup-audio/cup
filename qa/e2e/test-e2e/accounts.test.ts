@@ -111,6 +111,7 @@ test(
     await page.goto(`${origin}/app/`);
     await expect(page).toHaveURL(/\/app\/audiobooks\//, { timeout: 60_000 });
     expect(resumedRequests).toBe(1);
+    await waitForAudiobook(page);
     await page.goto(`${origin}/app/recent`);
     await expect(page.getByRole("list", { name: "Tracks" }).getByRole("link")).toHaveCount(2);
   },
