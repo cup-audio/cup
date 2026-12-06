@@ -6,7 +6,7 @@ This package drives the debug build of the Android shell on an emulator and of t
 
 - [Running the suite](docs/running.md): what the first run sets up, cached passes and Vitest arguments
 - [Runtime and debugging](docs/debugging.md): the suite's time budget, resetting Cup on iOS and what a failed test leaves behind
-- [Isolation](docs/isolation.md): runs in several checkouts, the two platforms in parallel, and leftover devices
+- [Isolation](docs/isolation.md): runs in several checkouts, the two platforms' processes, and leftover devices
 - [Platform behaviour the suite relies on](docs/platform-behaviour.md): how Appium, Android and WebKit behave and how the device classes work around them
 - [Sign-in and shell tests](docs/sign-in-and-shell.md): sign-in, the iOS safe area, external links and native networking
 - [Share tests](docs/sharing.md): share intake on both platforms, sharing from Safari and the Android back button
@@ -32,17 +32,11 @@ The suite finds the SDK at `ANDROID_HOME`, then `ANDROID_SDK_ROOT`, then Android
 From the repository root:
 
 ```sh
-pnpm run test:e2e:mobile
-```
-
-This runs this package's Turbo tasks `turbo:e2e:android` and `turbo:e2e:ios` at the same time, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name, so the interleaved logs stay readable, lets one platform finish when the other fails, and exits non-zero unless both passed. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as one step, both platforms in parallel, as five consecutive warm parallel runs allowed ([#301](https://github.com/cup-audio/cup/issues/301)). Every run command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) for the whole run, both platforms included, and waits while another heavy suite on the Mac holds it.
-
-To run one platform:
-
-```sh
 pnpm run test:e2e:mobile:android
 pnpm run test:e2e:mobile:ios
 ```
+
+Each runs one of this package's Turbo tasks, `turbo:e2e:android` or `turbo:e2e:ios`, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as two steps, Android, then iOS. There is no script for both platforms: run the one a change affects, and never both at once, because the emulator (12 GB) and the simulator (about 10 GB) together do not fit a 16 GB Mac ([ADR 0116](../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)). Each run command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) for its whole run and waits while another heavy suite on the Mac holds it.
 
 ## How the app reaches the test Worker
 
