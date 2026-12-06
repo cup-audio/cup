@@ -1,6 +1,8 @@
 import {
   expect as baseExpect,
-  test,
+  test as baseTest,
+  type BrowserContext,
+  type BrowserContextOptions,
   type Locator,
   type Page,
   type PageAssertionsToHaveScreenshotOptions,
@@ -8,7 +10,46 @@ import {
 
 export const VISUAL_TAG = "@visual";
 
-export { test };
+type PlaywrightInternalFixtures = {
+  _browserOptions: Record<string, unknown>;
+  _combinedContextOptions: BrowserContextOptions;
+  _contextFactory: () => Promise<{ context: BrowserContext; close: () => Promise<void> }>;
+};
+
+export const test = baseTest.extend<{ context: BrowserContext } & PlaywrightInternalFixtures>({
+  context: async (
+    {
+      browserName,
+      connectOptions,
+      playwright,
+      _browserOptions,
+      _combinedContextOptions,
+      _contextFactory,
+    },
+    use,
+  ) => {
+    const isWebKitThroughPlaywrightServer =
+      browserName === "webkit" && connectOptions !== undefined;
+    if (!isWebKitThroughPlaywrightServer) {
+      const { context, close } = await _contextFactory();
+      await use(context);
+      await close();
+      return;
+    }
+
+    const browserOfThisTest = await playwright.webkit.connect(connectOptions.wsEndpoint, {
+      ...connectOptions,
+      headers: {
+        "x-playwright-launch-options": JSON.stringify(_browserOptions),
+        ...connectOptions.headers,
+      },
+    });
+    const context = await browserOfThisTest.newContext(_combinedContextOptions);
+    await use(context);
+    await context.close();
+    await browserOfThisTest.close();
+  },
+});
 
 export const expect = baseExpect.extend({
   async toHaveScreenshot(
