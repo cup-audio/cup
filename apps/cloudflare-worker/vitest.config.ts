@@ -6,6 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       sequence: { concurrent: true },
+      maxWorkers: 2,
       retry: 0,
       testTimeout: 30_000,
     },
