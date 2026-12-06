@@ -32,17 +32,11 @@ The suite finds the SDK at `ANDROID_HOME`, then `ANDROID_SDK_ROOT`, then Android
 From the repository root:
 
 ```sh
-pnpm run test:e2e:mobile
-```
-
-This runs this package's Turbo tasks `turbo:e2e:android` and `turbo:e2e:ios` one after the other, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name, runs the other platform when one fails, and exits non-zero unless both passed. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as one step. The platforms run one after the other, not in parallel, because the emulator (12 GB) and the simulator (about 10 GB) together do not fit a 16 GB Mac ([ADR 0116](../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)). Every run command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) for the whole run, both platforms included, and waits while another heavy suite on the Mac holds it.
-
-To run one platform:
-
-```sh
 pnpm run test:e2e:mobile:android
 pnpm run test:e2e:mobile:ios
 ```
+
+Each runs one of this package's Turbo tasks, `turbo:e2e:android` or `turbo:e2e:ios`, each one Vitest project, after Turbo has built what they need: the mobile app, the web app it ships and the test Worker. Each platform syncs the production web bundle into its native project, builds the debug app (the APK with Gradle, the simulator app with `xcodebuild`), starts its device and Appium, installs the app and runs its specs one after another. Turbo prefixes every line of output with the task name. The suite runs in the [deploy gate](../../AGENTS.md#validation-gates) as two steps, Android, then iOS. There is no script for both platforms: run the one a change affects, and never both at once, because the emulator (12 GB) and the simulator (about 10 GB) together do not fit a 16 GB Mac ([ADR 0116](../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)). Each run command holds the [runtime verification lock](../../tooling/runtime-verification-lock/README.md) for its whole run and waits while another heavy suite on the Mac holds it.
 
 ## How the app reaches the test Worker
 

@@ -19,11 +19,11 @@ Every entry point of a heavy suite takes it, so a direct run waits as a gate doe
 | Web app component tests | `@cup/web-app`'s `test:components` (and `test:components:update`), and the root `pnpm test`, which runs them with every package's unit tests |
 | App E2E                 | `@cup/e2e`'s `test:e2e` (and `test:e2e:update`), and the root `pnpm test:e2e:app`                                                            |
 | Source-material E2E     | `@cup/prepare-source-material`'s `test:e2e`, and the root `pnpm test:e2e:source-material`                                                    |
-| Mobile E2E              | `@cup/mobile-e2e`'s `test:e2e`, `turbo:e2e:android` and `turbo:e2e:ios`, and the root `pnpm test:e2e:mobile`, `:android` and `:ios`          |
+| Mobile E2E              | `@cup/mobile-e2e`'s `test:e2e`, `turbo:e2e:android` and `turbo:e2e:ios`, and the root `pnpm test:e2e:mobile:android` and `:ios`              |
 
 The Playwright UI modes (`test:components:ui`, `test:e2e:ui`) do not take it, since they stay open for as long as someone works in them.
 
-A root script takes the lock before it calls Turbo, so the suite's Turbo task sees the token and does not wait for its own run. The two mobile platform tasks of `pnpm test:e2e:mobile` therefore run under the one lock their root script holds, one after the other. Run outside a root script, such as `turbo run turbo:e2e:android turbo:e2e:ios` by hand, each platform task takes the lock itself, so the two also run one after the other instead of deadlocking.
+A root script takes the lock before it calls Turbo, so the suite's Turbo task sees the token and does not wait for its own run. Each mobile platform has its own root script and takes the lock for its own run. Run outside a root script, such as `turbo run turbo:e2e:android turbo:e2e:ios` by hand, each platform task takes the lock itself, so the two also run one after the other instead of deadlocking.
 
 The other packages' unit tests take the lock only as part of `pnpm test` and the gates' Test step. Together they kept 12.3 of 14 cores busy, but for 23 s ([research](https://github.com/cup-audio/cup/tree/research/runtime-verification-contention/docs/research/runtime-verification-contention)), and one package's tests run in seconds while an agent iterates; making each such run queue behind a ten-minute mobile E2E run would cost far more than the overlap it prevents.
 

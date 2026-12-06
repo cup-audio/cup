@@ -14,7 +14,7 @@ Measured on 2026-11-12 on an Apple M4 Max with Xcode 27.2 and the iOS 27.2 runti
 | After, iOS alone                            | 10 tests        | 11 tests, 217 s       | not run                 |
 | After, three consecutive parallel runs      | 151 to 170 s    | 245 to 260 s          | 4 min 9 s to 4 min 24 s |
 
-The durations are Vitest's; the parallel rows' last column is the whole `pnpm run test:e2e:mobile`. Vitest reported 191 s of test time for iOS alone after the cuts, down from 291 s before, when the launch test, about 7 s, did not run. Android's "before" is the [uncached deploy gate baseline](https://github.com/cup-audio/cup/issues/296) of the same day. The iOS share test through Safari's Share Sheet takes about 19 seconds. A Mac's first run, which also creates the emulator's snapshot and builds WebDriverAgent, takes several minutes longer.
+The durations are Vitest's; the parallel rows' last column is the whole `pnpm run test:e2e:mobile`, the script that ran both platforms then. Vitest reported 191 s of test time for iOS alone after the cuts, down from 291 s before, when the launch test, about 7 s, did not run. Android's "before" is the [uncached deploy gate baseline](https://github.com/cup-audio/cup/issues/296) of the same day. The iOS share test through Safari's Share Sheet takes about 19 seconds. A Mac's first run, which also creates the emulator's snapshot and builds WebDriverAgent, takes several minutes longer.
 
 The suite no longer fits this budget. On 2026-12-03 ([research](https://github.com/cup-audio/cup/tree/research/runtime-verification-contention/docs/research/runtime-verification-contention)), with the Android 17 emulator and nothing else running, Android alone ran 27 tests in 570 s, iOS alone 14 tests in 306 s, and both in parallel took 10.4 min (Vitest: Android 624 s, iOS 319 s). Most of the growth is the native player's [playback tests](playback.md), added on 2026-11-17: [`test/android/playback.test.ts`](../test/android/playback.test.ts) runs 13 tests in 458 s, the locked listen alone 128 s. The locked listen then stopped waiting 120 seconds for Android's freezer and now makes Settings the previous app first, so that Cup without its service would be frozen about 10 seconds after HOME ([playback tests](playback.md), case 3): in three consecutive Android-only runs later that day, it took 32 s and the file 358 to 363 s. Open: whether to raise the budget or cut the suite again. Since 2026-12-06 the platforms run one after the other, so that the deploy gate fits a 16 GB Mac ([ADR 0116](../../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)): a run takes the sum of both platforms, about 14.6 min with the numbers above.
 
@@ -42,7 +42,7 @@ An artifact the suite could not capture, such as the WebView's DOM when Cup show
 To keep a failed test's Worker persistence directory for inspection, run:
 
 ```sh
-E2E_RETAIN_STATE=1 pnpm run test:e2e:mobile --force
+E2E_RETAIN_STATE=1 pnpm run test:e2e:mobile:android --force
 ```
 
 The test's folder then holds `worker-persistence-directory.txt` with the retained directory's path.

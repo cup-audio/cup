@@ -37,7 +37,6 @@
     "test": "runtime-verification-lock turbo run turbo:test",
     "test:e2e": "pnpm run test:e2e:app && pnpm run test:e2e:source-material",
     "test:e2e:app": "docker pull mcr.microsoft.com/playwright:v1.65.1-noble && runtime-verification-lock turbo run turbo:e2e --filter=@cup/e2e --output-logs=new-only",
-    "test:e2e:mobile": "runtime-verification-lock turbo run turbo:e2e:android turbo:e2e:ios --filter=@cup/mobile-e2e --concurrency=1 --continue=dependencies-successful --output-logs=new-only",
     "test:e2e:mobile:android": "runtime-verification-lock turbo run turbo:e2e:android --filter=@cup/mobile-e2e --output-logs=new-only",
     "test:e2e:mobile:clean": "pnpm --filter '@cup/mobile-e2e' devices:clean",
     "test:e2e:mobile:ios": "runtime-verification-lock turbo run turbo:e2e:ios --filter=@cup/mobile-e2e --output-logs=new-only",

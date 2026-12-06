@@ -137,8 +137,14 @@ const DEPLOY_GATE: Gate = {
   steps: [
     ...MERGE_GATE.steps,
     {
-      name: "Mobile E2E",
-      command: ["pnpm", "run", "test:e2e:mobile"],
+      name: "Mobile E2E Android",
+      command: ["pnpm", "run", "test:e2e:mobile:android"],
+      isReplayMarked: true,
+      isHeavy: true,
+    },
+    {
+      name: "Mobile E2E iOS",
+      command: ["pnpm", "run", "test:e2e:mobile:ios"],
       isReplayMarked: true,
       isHeavy: true,
     },
