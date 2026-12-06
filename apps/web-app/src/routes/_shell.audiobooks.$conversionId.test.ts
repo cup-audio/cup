@@ -178,7 +178,7 @@ test("tapping a link plays nothing and offers to open it in a popover", async ({
   expect((await readNarrationAudio(page)).paused).toBe(true);
 });
 
-test("tapping beside the link popover or scrolling closes it without playback", async ({
+test("tapping beside the link popover or scrolling the link away closes it without playback", async ({
   mount,
   page,
 }) => {
@@ -199,6 +199,8 @@ test("tapping beside the link popover or scrolling closes it without playback", 
   await expect(component.getByRole("button", { name: "Play", exact: true })).toBeVisible();
 
   await link.click();
+  await expect(popover).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event("scroll")));
   await expect(popover).toBeVisible();
   await page.evaluate(() => window.scrollBy({ top: 200 }));
   await expect(popover).toHaveCount(0);

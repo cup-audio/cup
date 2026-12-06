@@ -128,6 +128,7 @@ function createLinkPopover(): LinkPopover {
   popover.append(label, host);
 
   let openLink: HTMLAnchorElement | undefined;
+  let openLinkPosition: { top: number; left: number } | undefined;
 
   const close = ({ shouldRefocusLink }: { shouldRefocusLink: boolean }) => {
     if (!openLink) {
@@ -150,7 +151,15 @@ function createLinkPopover(): LinkPopover {
       close({ shouldRefocusLink: true });
     }
   };
-  const onScroll = () => close({ shouldRefocusLink: false });
+  const onScroll = () => {
+    if (!openLink || !openLinkPosition) {
+      return;
+    }
+    const { top, left } = openLink.getBoundingClientRect();
+    if (top !== openLinkPosition.top || left !== openLinkPosition.left) {
+      close({ shouldRefocusLink: false });
+    }
+  };
 
   backdrop.addEventListener("click", () => close({ shouldRefocusLink: false }));
   popover.addEventListener("click", () => {
@@ -175,6 +184,8 @@ function createLinkPopover(): LinkPopover {
     );
     document.body.append(backdrop, popover);
     placePopover(popover, link);
+    const { top, left } = link.getBoundingClientRect();
+    openLinkPosition = { top, left };
 
     document.addEventListener("keydown", onKeyDown);
     window.addEventListener("scroll", onScroll, { capture: true, passive: true });
