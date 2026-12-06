@@ -9,7 +9,7 @@ const outputRoot = "./playwright-output";
 const isCI = Boolean(process.env["CI"]);
 // oxlint-disable-next-line node/no-process-env -- Playwright publishes the gallery port captured by webServer.wait.stdout to workers through the environment.
 const galleryPort = process.env["CUP_UI_GALLERY_PORT"] ?? "";
-const dockerConfig = createPlaywrightDockerConfig({ isCI, maxWorkers: 8 });
+const dockerConfig = createPlaywrightDockerConfig({ isCI, maxWorkers: 4 });
 const VISUAL_TESTS_ONLY = new RegExp(VISUAL_TAG);
 
 export default defineConfig({
