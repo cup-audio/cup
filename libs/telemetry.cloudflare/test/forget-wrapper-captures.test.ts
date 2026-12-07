@@ -1,5 +1,10 @@
 import { CloudflareClient } from "@sentry/cloudflare";
-import { createStackParser, createTransport, resolvedSyncPromise, type Envelope } from "@sentry/core";
+import {
+  createStackParser,
+  createTransport,
+  resolvedSyncPromise,
+  type Envelope,
+} from "@sentry/core";
 import { expect, test } from "vitest";
 
 import { CupError } from "@cup/errors";
