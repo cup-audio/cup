@@ -10,6 +10,8 @@ Before working on the project, read the [glossary](docs/GLOSSARY.md) and the [wi
 
 ## Environment setup
 
+A new Mac first needs the tools, keys and logins in [Set up a Mac](docs/mac-setup.md).
+
 On a fresh checkout or worktree, initialize the shared tooling submodule before installing dependencies:
 
 ```sh
