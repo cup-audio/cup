@@ -9,8 +9,7 @@ import { ArrowRightIcon } from "#src/app/design-system/icons.js";
 import { textStyles } from "#src/app/design-system/text-styles.js";
 import { composeClassnames } from "#src/app/utils.js";
 import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.js";
-import { accountQuery } from "#src/data-fetching/account.js";
-import { useSignOutMutation } from "#src/data-fetching/sign-out.js";
+import { accountQuery, useSignOutMutation } from "#src/data-fetching/account.js";
 
 const styles = {
   email: css`
@@ -69,42 +68,30 @@ export function AccountSettings({
 
   const challenge = confirmation.challenge?.action === "delete" ? null : confirmation.challenge;
 
-  const SectionHeading = purpose === "settings" ? "h3" : "h2";
+  const scheduledDeletion = data.state !== "active" && (
+    <ScheduledDeletion
+      headingLevel={purpose === "settings" ? "h3" : "h2"}
+      isDeleting={data.state === "deleting"}
+      recoveryDeadlineMs={data.recoveryDeadlineMs}
+      isConfirmationPending={pending}
+      onRestore={() => begin("restore")}
+    />
+  );
 
   return (
     <>
       <p className={composeClassnames(textStyles.paragraph, styles.email)}>{email}</p>
-      {data.state === "active" ? (
-        purpose === "recovery" && <ActiveAccountNotice result={result} />
+      {purpose === "settings" ? (
+        <>
+          {scheduledDeletion}
+          <SettingsRows
+            isAccountActive={data.state === "active"}
+            isConfirmationPending={pending}
+            onDeleteAccount={onDeleteAccount}
+          />
+        </>
       ) : (
-        <section aria-label="Account recovery">
-          <SectionHeading>Deletion scheduled</SectionHeading>
-          <p>Account access is blocked. Signing in alone does not cancel deletion.</p>
-          {data.recoveryDeadlineMs !== null && (
-            <p>
-              Recovery deadline:{" "}
-              {Temporal.Instant.fromEpochMilliseconds(data.recoveryDeadlineMs).toLocaleString()}
-            </p>
-          )}
-          <DSButton
-            disabled={
-              pending ||
-              data.state === "deleting" ||
-              (data.recoveryDeadlineMs !== null &&
-                Temporal.Now.instant().epochMilliseconds >= data.recoveryDeadlineMs)
-            }
-            onClick={() => begin("restore")}
-          >
-            Restore account…
-          </DSButton>
-        </section>
-      )}
-      {purpose === "settings" && (
-        <SettingsRows
-          isAccountActive={data.state === "active"}
-          isConfirmationPending={pending}
-          onDeleteAccount={onDeleteAccount}
-        />
+        scheduledDeletion || <ActiveAccountNotice result={result} />
       )}
       {challenge && (
         <ConfirmAccountChange
@@ -136,11 +123,11 @@ function SettingsRows({
 
   return (
     <ul className={styles.rows}>
-      <SettingsRow disabled={isDisabled} onClick={() => signOut.mutate()}>
+      <SettingsRow disabled={isDisabled} opensStep={false} onClick={() => signOut.mutate()}>
         Sign out
       </SettingsRow>
       {isAccountActive && (
-        <SettingsRow disabled={isDisabled} onClick={onDeleteAccount}>
+        <SettingsRow disabled={isDisabled} opensStep onClick={onDeleteAccount}>
           Delete account
         </SettingsRow>
       )}
@@ -150,10 +137,12 @@ function SettingsRows({
 
 function SettingsRow({
   disabled,
+  opensStep,
   onClick,
   children,
 }: {
   disabled: boolean;
+  opensStep: boolean;
   onClick: (() => void) | undefined;
   children: React.ReactNode;
 }): React.ReactNode {
@@ -166,9 +155,47 @@ function SettingsRow({
         onClick={onClick}
       >
         {children}
-        <ArrowRightIcon />
+        {opensStep && <ArrowRightIcon />}
       </button>
     </li>
+  );
+}
+
+function ScheduledDeletion({
+  headingLevel: Heading,
+  isDeleting,
+  recoveryDeadlineMs,
+  isConfirmationPending,
+  onRestore,
+}: {
+  headingLevel: "h2" | "h3";
+  isDeleting: boolean;
+  recoveryDeadlineMs: number | null;
+  isConfirmationPending: boolean;
+  onRestore: () => void;
+}): React.ReactNode {
+  return (
+    <section aria-label="Account recovery">
+      <Heading>Deletion scheduled</Heading>
+      <p>Account access is blocked. Signing in alone does not cancel deletion.</p>
+      {recoveryDeadlineMs !== null && (
+        <p>
+          Recovery deadline:{" "}
+          {Temporal.Instant.fromEpochMilliseconds(recoveryDeadlineMs).toLocaleString()}
+        </p>
+      )}
+      <DSButton
+        disabled={
+          isConfirmationPending ||
+          isDeleting ||
+          (recoveryDeadlineMs !== null &&
+            Temporal.Now.instant().epochMilliseconds >= recoveryDeadlineMs)
+        }
+        onClick={onRestore}
+      >
+        Restore account…
+      </DSButton>
+    </section>
   );
 }
 

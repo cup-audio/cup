@@ -2,6 +2,11 @@ import { delay, http, HttpResponse } from "msw";
 
 import { accountStory } from "#src/ui-gallery/account-fixtures.jsx";
 
+const confirmedLogout = http.post(
+  "*/__story/auth/v1/logout",
+  () => new HttpResponse(null, { status: 204 }),
+);
+
 export const ActiveAccount = accountStory({ path: "/recent/account" });
 export const LoadingAccount = accountStory({
   path: "/recent/account",
@@ -27,7 +32,7 @@ export const DeletionScheduled = accountStory({
     http.post("/api/account/deletion", () =>
       HttpResponse.json({ state: "deletion_scheduled", recoveryDeadlineMs: 1893456000000 }),
     ),
-    http.post("*/__story/auth/v1/logout", () => new HttpResponse(null, { status: 204 })),
+    confirmedLogout,
   ],
 });
 export const ConfirmDeletionPending = accountStory({
@@ -37,12 +42,12 @@ export const ConfirmDeletionPending = accountStory({
 });
 export const SignOut = accountStory({
   path: "/recent/account",
-  handlers: [http.post("*/__story/auth/v1/logout", () => new HttpResponse(null, { status: 204 }))],
+  handlers: [confirmedLogout],
 });
 export const SignOutWhileDeletionScheduled = accountStory({
   path: "/recent/account",
   state: "deletion_scheduled",
-  handlers: [http.post("*/__story/auth/v1/logout", () => new HttpResponse(null, { status: 204 }))],
+  handlers: [confirmedLogout],
 });
 export const SignOutUnconfirmed = accountStory({
   path: "/recent/account",
