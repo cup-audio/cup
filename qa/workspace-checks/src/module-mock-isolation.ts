@@ -1,30 +1,38 @@
 import ts from "typescript";
+import { configDefaults } from "vitest/config";
 
-export type VitestPackage = {
+export type VitestTestOptions = {
+  isolate?: boolean | undefined;
+  projects?: unknown[] | undefined;
+};
+
+export type WorkspacePackage = {
   name: string;
   directory: string;
   sourceFiles: string[];
   readFile: (relativePath: string) => Promise<string>;
-  vitestConfigFiles: string[];
-  isIsolated: (configFile: string) => Promise<boolean>;
+  readVitestTestOptions: (configFile: string) => Promise<VitestTestOptions>;
 };
 
-const MODULE_MOCK_METHODS = new Set(["mock", "doMock"]);
-const MODULE_MOCK_TEXT = /\bvi\s*\.\s*(?:mock|doMock)\b/;
+const MODULE_MOCK_METHODS = ["mock", "doMock"];
+const POSSIBLE_MODULE_MOCK = new RegExp(
+  String.raw`\bvi\s*\.\s*(?:${MODULE_MOCK_METHODS.join("|")})\b`,
+);
+const VITEST_CONFIG_FILE = /^vitest(?:\.[\w-]+)?\.config\.[cm]?[jt]s$/;
 const LIST_FORMAT = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 export async function findModuleMockIsolationProblems(
-  packages: VitestPackage[],
+  packages: WorkspacePackage[],
 ): Promise<string[]> {
   const problems: string[] = [];
 
-  for (const vitestPackage of packages) {
+  for (const workspacePackage of packages) {
     const methods = new Set<string>();
     const mockingFiles: string[] = [];
-    for (const file of vitestPackage.sourceFiles) {
-      const fileMethods = findModuleMockMethods(file, await vitestPackage.readFile(file));
+    for (const file of workspacePackage.sourceFiles) {
+      const fileMethods = findModuleMockMethods(file, await workspacePackage.readFile(file));
       if (fileMethods.length > 0) {
-        mockingFiles.push(`${vitestPackage.directory}/${file}`);
+        mockingFiles.push(`${workspacePackage.directory}/${file}`);
         fileMethods.forEach((method) => methods.add(method));
       }
     }
@@ -32,10 +40,20 @@ export async function findModuleMockIsolationProblems(
       continue;
     }
 
-    for (const configFile of vitestPackage.vitestConfigFiles) {
-      if (!(await vitestPackage.isIsolated(configFile))) {
+    const mockCalls = `\`${workspacePackage.name}\` calls ${LIST_FORMAT.format([...methods].map((method) => `\`vi.${method}\``))} in ${LIST_FORMAT.format(mockingFiles)}`;
+    const configFiles = workspacePackage.sourceFiles.filter((file) =>
+      VITEST_CONFIG_FILE.test(file),
+    );
+    for (const configFile of configFiles) {
+      const configPath = `${workspacePackage.directory}/${configFile}`;
+      const options = await workspacePackage.readVitestTestOptions(configFile);
+      if (options.projects !== undefined) {
         problems.push(
-          `\`${vitestPackage.name}\` calls ${LIST_FORMAT.format([...methods].map((method) => `\`vi.${method}\``))} in ${LIST_FORMAT.format(mockingFiles)}, but ${vitestPackage.directory}/${configFile} runs test files without isolation; set \`test.isolate: true\` there, because test files that share a worker share loaded modules, so a mock has no effect once another file in the worker loaded the real module.`,
+          `${mockCalls}, but ${configPath} defines \`test.projects\`, whose isolation this check does not read; extend the check to read each project's \`test.isolate\`.`,
+        );
+      } else if (!(options.isolate ?? configDefaults.isolate)) {
+        problems.push(
+          `${mockCalls}, but ${configPath} runs test files without isolation; set \`test.isolate: true\` there.`,
         );
       }
     }
@@ -44,7 +62,7 @@ export async function findModuleMockIsolationProblems(
 }
 
 function findModuleMockMethods(filePath: string, text: string): string[] {
-  if (!MODULE_MOCK_TEXT.test(text)) {
+  if (!POSSIBLE_MODULE_MOCK.test(text)) {
     return [];
   }
 
@@ -55,7 +73,7 @@ function findModuleMockMethods(filePath: string, text: string): string[] {
       ts.isPropertyAccessExpression(node.expression) &&
       ts.isIdentifier(node.expression.expression) &&
       node.expression.expression.text === "vi" &&
-      MODULE_MOCK_METHODS.has(node.expression.name.text)
+      MODULE_MOCK_METHODS.includes(node.expression.name.text)
     ) {
       methods.push(node.expression.name.text);
     }

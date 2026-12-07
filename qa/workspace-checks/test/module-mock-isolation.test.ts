@@ -3,15 +3,17 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 import { expect, test } from "vitest";
-import { configDefaults } from "vitest/config";
 import { z } from "zod";
 
-import { findModuleMockIsolationProblems, type VitestPackage } from "#src/module-mock-isolation.ts";
+import {
+  findModuleMockIsolationProblems,
+  type VitestTestOptions,
+  type WorkspacePackage,
+} from "#src/module-mock-isolation.ts";
 
 import { listWorkspaceProjects, REPOSITORY_ROOT } from "#test/workspace-projects.ts";
 
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
-const VITEST_CONFIG_FILE = /^vitest(?:\.[\w-]+)?\.config\.[cm]?[jt]s$/;
 
 const vitestConfigModuleSchema = z.object({
   default: z.object({
@@ -21,7 +23,7 @@ const vitestConfigModuleSchema = z.object({
   }),
 });
 
-function readVitestPackages(): VitestPackage[] {
+function readWorkspacePackages(): WorkspacePackage[] {
   const projects = listWorkspaceProjects().toSorted(
     (left, right) => right.directory.length - left.directory.length,
   );
@@ -35,18 +37,16 @@ function readVitestPackages(): VitestPackage[] {
     }
   }
 
-  return projects.map(({ name, directory, absolutePath }) => {
-    const sourceFiles = filesByDirectory.get(directory) ?? [];
-    return {
-      name,
-      directory,
-      sourceFiles,
-      readFile: (relativePath) =>
-        fs.promises.readFile(path.join(absolutePath, relativePath), "utf8"),
-      vitestConfigFiles: sourceFiles.filter((file) => VITEST_CONFIG_FILE.test(file)),
-      isIsolated: (configFile) => isIsolated(path.join(absolutePath, configFile)),
-    };
-  });
+  return projects.map(({ name, directory, absolutePath }) => ({
+    name,
+    directory,
+    sourceFiles: filesByDirectory.get(directory) ?? [],
+    readFile: (relativePath) => fs.promises.readFile(path.join(absolutePath, relativePath), "utf8"),
+    readVitestTestOptions: async (configFile) =>
+      vitestConfigModuleSchema.parse(
+        await import(url.pathToFileURL(path.join(absolutePath, configFile)).href),
+      ).default.test ?? {},
+  }));
 }
 
 function listSourceFiles(): string[] {
@@ -65,41 +65,36 @@ function listSourceFiles(): string[] {
     );
 }
 
-async function isIsolated(configPath: string): Promise<boolean> {
-  const { test: options } = vitestConfigModuleSchema.parse(
-    await import(url.pathToFileURL(configPath).href),
-  ).default;
-  if (options?.projects !== undefined) {
-    throw new Error(
-      `${path.relative(REPOSITORY_ROOT, configPath)} defines \`test.projects\`, whose isolation the module mock isolation check does not read; extend the check before mocking modules in this package.`,
-    );
-  }
-  return options?.isolate ?? configDefaults.isolate;
-}
-
-function findPackage(packages: VitestPackage[], name: string): VitestPackage {
-  const vitestPackage = packages.find((candidate) => candidate.name === name);
-  if (vitestPackage === undefined) {
+function findPackage(packages: WorkspacePackage[], name: string): WorkspacePackage {
+  const workspacePackage = packages.find((candidate) => candidate.name === name);
+  if (workspacePackage === undefined) {
     throw new Error(`No workspace package ${name}`);
   }
-  return vitestPackage;
+  return workspacePackage;
 }
 
 test("every workspace package that mocks modules runs its test files isolated", async () => {
-  const packages = readVitestPackages();
+  const packages = readWorkspacePackages();
 
-  expect(packages.map((vitestPackage) => vitestPackage.name)).toContain("@cup/api-server");
+  expect(packages.map((workspacePackage) => workspacePackage.name)).toContain("@cup/api-server");
   expect(await findModuleMockIsolationProblems(packages)).toEqual([]);
 });
 
-test("the check reads the module mocks and the config isolation of real packages", async () => {
-  const packages = readVitestPackages();
+test("the check reads the module mocks and the Vitest config of real packages", async () => {
+  const packages = readWorkspacePackages();
   const apiServer = findPackage(packages, "@cup/api-server");
+  const workspaceChecks = findPackage(packages, "@cup/workspace-checks");
 
-  expect(await apiServer.isIsolated("vitest.config.ts")).toBe(true);
-  expect(await findPackage(packages, "@cup/accounts").isIsolated("vitest.config.ts")).toBe(false);
+  expect(await apiServer.readVitestTestOptions("vitest.config.ts")).toMatchObject({
+    isolate: true,
+  });
+  expect(await workspaceChecks.readVitestTestOptions("vitest.config.ts")).toMatchObject({
+    isolate: false,
+  });
   expect(
-    await findModuleMockIsolationProblems([{ ...apiServer, isIsolated: async () => false }]),
+    await findModuleMockIsolationProblems([
+      { ...apiServer, readVitestTestOptions: async () => ({ isolate: false }) },
+    ]),
   ).toEqual([
     expect.stringMatching(/^`@cup\/api-server` calls `vi\.mock` in libs\/api-server\/test\//),
   ]);
@@ -107,29 +102,29 @@ test("the check reads the module mocks and the config isolation of real packages
 
 function createPackage({
   files,
-  isolatedConfigs,
+  configs,
 }: {
   files: Record<string, string>;
-  isolatedConfigs: Record<string, boolean>;
-}): VitestPackage {
+  configs: Record<string, VitestTestOptions>;
+}): WorkspacePackage {
   return {
     name: "@cup/example",
     directory: "libs/example",
-    sourceFiles: Object.keys(files),
+    sourceFiles: [...Object.keys(files), ...Object.keys(configs)],
     readFile: async (relativePath) => {
-      const content = files[relativePath];
+      const content =
+        files[relativePath] ?? (relativePath in configs ? "export default {};" : undefined);
       if (content === undefined) {
         throw new Error(`No fixture file ${relativePath}`);
       }
       return content;
     },
-    vitestConfigFiles: Object.keys(isolatedConfigs),
-    isIsolated: async (configFile) => {
-      const isolated = isolatedConfigs[configFile];
-      if (isolated === undefined) {
+    readVitestTestOptions: async (configFile) => {
+      const options = configs[configFile];
+      if (options === undefined) {
         throw new Error(`No fixture config ${configFile}`);
       }
-      return isolated;
+      return options;
     },
   };
 }
@@ -143,18 +138,51 @@ const MOCKING_TEST = [
 test("a package that mocks modules under a config without isolation is reported", async () => {
   const project = createPackage({
     files: { "test/capture.test.ts": MOCKING_TEST },
-    isolatedConfigs: { "vitest.config.ts": false },
+    configs: { "vitest.config.ts": { isolate: false } },
   });
 
   expect(await findModuleMockIsolationProblems([project])).toEqual([
-    "`@cup/example` calls `vi.mock` in libs/example/test/capture.test.ts, but libs/example/vitest.config.ts runs test files without isolation; set `test.isolate: true` there, because test files that share a worker share loaded modules, so a mock has no effect once another file in the worker loaded the real module.",
+    "`@cup/example` calls `vi.mock` in libs/example/test/capture.test.ts, but libs/example/vitest.config.ts runs test files without isolation; set `test.isolate: true` there.",
   ]);
 });
 
 test("a package that mocks modules under configs with isolation passes", async () => {
   const project = createPackage({
     files: { "test/capture.test.ts": MOCKING_TEST },
-    isolatedConfigs: { "vitest.config.ts": true, "vitest.evals.config.ts": true },
+    configs: { "vitest.config.ts": { isolate: true }, "vitest.evals.config.ts": { isolate: true } },
+  });
+
+  expect(await findModuleMockIsolationProblems([project])).toEqual([]);
+});
+
+test("a config that leaves isolation unset runs test files isolated, as Vitest does by default", async () => {
+  const project = createPackage({
+    files: { "test/capture.test.ts": MOCKING_TEST },
+    configs: { "vitest.config.ts": {} },
+  });
+
+  expect(await findModuleMockIsolationProblems([project])).toEqual([]);
+});
+
+test("a config with projects is reported, because the check does not read their isolation", async () => {
+  const project = createPackage({
+    files: { "test/capture.test.ts": MOCKING_TEST },
+    configs: { "vitest.config.ts": { isolate: true, projects: [{ test: { name: "unit" } }] } },
+  });
+
+  expect(await findModuleMockIsolationProblems([project])).toEqual([
+    "`@cup/example` calls `vi.mock` in libs/example/test/capture.test.ts, but libs/example/vitest.config.ts defines `test.projects`, whose isolation this check does not read; extend the check to read each project's `test.isolate`.",
+  ]);
+});
+
+test("only Vitest configs at the package root are read as configs", async () => {
+  const project = createPackage({
+    files: {
+      "test/capture.test.ts": MOCKING_TEST,
+      "vite.config.ts": "export default {};",
+      "test/vitest.config.ts": "export default {};",
+    },
+    configs: { "vitest.config.ts": { isolate: true } },
   });
 
   expect(await findModuleMockIsolationProblems([project])).toEqual([]);
@@ -169,7 +197,7 @@ test("a package without module mocks may run test files without isolation", asyn
         'test("captures", () => expect(vi.mocked(capture)).not.toHaveBeenCalled());',
       ].join("\n"),
     },
-    isolatedConfigs: { "vitest.config.ts": false },
+    configs: { "vitest.config.ts": { isolate: false } },
   });
 
   expect(await findModuleMockIsolationProblems([project])).toEqual([]);
@@ -185,7 +213,7 @@ test("a module mock call quoted in a string is not a module mock", async () => {
         'test("reads fixtures", () => expect(fixture + template).toContain("mock"));',
       ].join("\n"),
     },
-    isolatedConfigs: { "vitest.config.ts": false },
+    configs: { "vitest.config.ts": { isolate: false } },
   });
 
   expect(await findModuleMockIsolationProblems([project])).toEqual([]);
@@ -204,10 +232,13 @@ test("each config without isolation is reported with every mocking file", async 
       ].join("\n"),
       "src/retry.ts": "export const retry = () => undefined;",
     },
-    isolatedConfigs: { "vitest.config.ts": true, "vitest.evals.config.ts": false },
+    configs: {
+      "vitest.config.ts": { isolate: true },
+      "vitest.evals.config.ts": { isolate: false },
+    },
   });
 
   expect(await findModuleMockIsolationProblems([project])).toEqual([
-    "`@cup/example` calls `vi.mock` and `vi.doMock` in libs/example/test/setup.ts and libs/example/test/retry.test.mts, but libs/example/vitest.evals.config.ts runs test files without isolation; set `test.isolate: true` there, because test files that share a worker share loaded modules, so a mock has no effect once another file in the worker loaded the real module.",
+    "`@cup/example` calls `vi.mock` and `vi.doMock` in libs/example/test/setup.ts and libs/example/test/retry.test.mts, but libs/example/vitest.evals.config.ts runs test files without isolation; set `test.isolate: true` there.",
   ]);
 });
