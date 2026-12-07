@@ -15,7 +15,7 @@ Each step says what needs it: **develop** (the apps and their tests), **gates** 
 ## Prepare the checkout
 
 1. Sign in to GitHub with `gh auth login`, then run `gh auth setup-git` so that git pushes over HTTPS with the same login, and set `git config --global user.name` and `user.email`.
-2. Clone `cup-audio/cup`, then initialize the submodule, install, and create the env files with the Cloudflare credentials as the [environment setup](../AGENTS.md#environment-setup) describes.
+2. Clone `cup-audio/cup`, then initialize the submodule, install, and create the env files with the Cloudflare credentials as [Set up a checkout](checkout-setup.md) describes.
 
 ## Copy from the operator's Mac
 

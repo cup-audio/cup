@@ -16,7 +16,7 @@ Run the suite from the repository root:
 pnpm test:e2e:source-material
 ```
 
-It holds the [runtime verification lock](../../../../tooling/runtime-verification-lock/README.md) and waits while another heavy suite on the Mac holds it.
+It holds the [runtime verification lock](../../../../tooling/runtime-verification-lock/README.md) and waits while another heavy suite on the Mac holds it. It runs as a cached Turbo task after Turbo has built what it needs, so it replays a pass whose inputs are unchanged; add `--force` to run it fresh ([ADR 0024](../../../../docs/adr/0024-replay-e2e-suite-passes-from-the-turbo-cache-with-a-toolchain-key.md)).
 
 The expected cleaned HTML lives beside the test in one `../<fixture>.html` file per fixture. Update those snapshots only for intentional preparation changes:
 

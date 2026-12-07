@@ -25,7 +25,8 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | Guide                                                                                | Purpose                                                                                                                |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | [Set up a Mac](mac-setup.md)                                                         | Install the tools, copy the keys and sign in, from a new Mac to a passing deploy gate                                  |
-| [Repository setup and validation](../AGENTS.md)                                      | Prepare a checkout and run checks                                                                                      |
+| [Set up a checkout](checkout-setup.md)                                               | Initialize the submodule, install, and create the Cloudflare env files in a new checkout or worktree                   |
+| [Agent instructions](../AGENTS.md)                                                   | Validation gates, the pull request flow, and test-suite rules                                                          |
 | [Coding standards](../CODING_STANDARDS.md)                                           | Judgement calls that reviews enforce                                                                                   |
 | [Local development](local-development.md)                                            | Run the web application against local services, also from a phone over Tailscale                                       |
 | [Web application](../apps/web-app/README.md)                                         | Develop, build, and manually verify the shared UI; run component tests                                                 |
@@ -78,7 +79,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 | [Operator CLI](../apps/operator-cli/README.md)                                       | Manage conversion grants, list accounts and account deletions, read account ledgers, and adjust allowances             |
 | [Terraform infrastructure](../terraform/README.md)                                   | Manage infrastructure state, provider configuration, and manual prerequisites                                          |
 | [Declaration builds](declaration-builds.md)                                          | Understand source and declaration package scopes, compiler settings, and build caching                                 |
-| [Validation gates](../tooling/validation-gates/README.md)                            | How the gate runner composes gates, runs them and prints the summary; the gates themselves are in AGENTS.md            |
+| [Validation gates](../tooling/validation-gates/README.md)                            | Each gate's prerequisites and steps, and how the runner composes gates, runs them and prints the summary               |
 | [Runtime verification lock](../tooling/runtime-verification-lock/README.md)          | Let one heavy test suite at a time run on the Mac, and queue the others                                                |
 | [Toolchain key](../tooling/toolchain-key/README.md)                                  | Write the host toolchain versions an E2E suite runs on, for its cached Turbo task to hash                              |
 | [Brand assets](../tooling/brand-assets/README.md)                                    | Maintain generated application branding                                                                                |
@@ -99,12 +100,13 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 
 Agents maintain these pages by the [wiki schema](agents/domain.md).
 
-| Page                                                      | Purpose                                                             |
-| --------------------------------------------------------- | ------------------------------------------------------------------- |
-| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, health review          |
-| [Documentation search](agents/documentation-search.md)    | Find every page that describes a concept before changing it         |
-| [Issue tracker](agents/issue-tracker.md)                  | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps |
-| [Triage labels](agents/triage-labels.md)                  | Label strings for the canonical triage roles                        |
-| [Cloudflare documentation guidance](agents/cloudflare.md) | Product references and the AI Gateway binding requirement           |
+| Page                                                      | Purpose                                                                            |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, health review                         |
+| [Documentation search](agents/documentation-search.md)    | Find every page that describes a concept before changing it                        |
+| [Issue tracker](agents/issue-tracker.md)                  | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps                |
+| [Triage labels](agents/triage-labels.md)                  | Label strings for the canonical triage roles                                       |
+| [Cloudflare documentation guidance](agents/cloudflare.md) | Product references and the AI Gateway binding requirement                          |
+| [Agent skills](agents/skills.md)                          | Vendor and update third-party agent skills; where the repository's own skills live |
 
 Run `pnpm docs:check` for Markdown, local-link, and [Mermaid diagram](../.patricktree-stack/tooling/mermaid-check/README.md) validation.

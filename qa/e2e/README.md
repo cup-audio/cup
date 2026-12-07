@@ -78,6 +78,8 @@ pnpm run test:e2e:update
 
 Review every changed image under `qa/e2e/snapshots` before accepting it. Screenshot comparisons require an exact pixel match.
 
+`pnpm screenshots:update` from the repository root refreshes these baselines and the [web app component baselines](../../apps/web-app/README.md#component-tests-and-visual-coverage) together, and runs no other check; afterwards, run the [validation gate](../../AGENTS.md#validation-gates) you are at.
+
 ## Debug a test
 
 Build the workspace, then run Playwright's debug mode directly, outside Turbo:

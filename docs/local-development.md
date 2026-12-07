@@ -1,6 +1,6 @@
 # Local development
 
-Use this guide to run the web application against local services. [Repository setup and validation](../AGENTS.md) covers preparing a checkout, and the [system overview](architecture/README.md#development-and-test-view) describes the development boundaries.
+Use this guide to run the web application against local services. [Set up a checkout](checkout-setup.md) covers preparing a checkout, and the [system overview](architecture/README.md#development-and-test-view) describes the development boundaries.
 
 ## Run local services
 
