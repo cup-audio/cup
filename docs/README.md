@@ -24,6 +24,7 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 
 | Guide                                                                                | Purpose                                                                                                                |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| [Set up a Mac](mac-setup.md)                                                         | Install the tools, copy the keys and sign in, from a new Mac to a passing deploy gate                                  |
 | [Repository setup and validation](../AGENTS.md)                                      | Prepare a checkout and run checks                                                                                      |
 | [Coding standards](../CODING_STANDARDS.md)                                           | Judgement calls that reviews enforce                                                                                   |
 | [Local development](local-development.md)                                            | Run the web application against local services, also from a phone over Tailscale                                       |
