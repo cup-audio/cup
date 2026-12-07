@@ -19,7 +19,7 @@ git submodule update --init --recursive
 pnpm install
 ```
 
-If the submodule is missing, the preinstall check initializes it and fails; retry `pnpm install`, because pnpm scanned the workspace before the submodule's packages existed. At session start, Claude Code runs both commands through `.claude/hooks/session-start.sh` unless the checkout already has its dependencies and both env files.
+If the submodule is missing, the preinstall check initializes it and fails; retry `pnpm install`, because pnpm scanned the workspace before the submodule's packages existed. At session start, Claude Code runs both commands through `.claude/hooks/session-start.sh` unless the checkout already has its dependencies and both env files. At every session start, `.claude/hooks/disable-zsh-nomatch.sh` also turns off zsh's NOMATCH option for the Bash tool through `$CLAUDE_ENV_FILE`, so a glob that matches nothing, such as grep's `--include=*.md`, reaches the command unchanged, as in bash, instead of aborting it ([test](tooling/env-setup/test/disable-zsh-nomatch.test.ts)).
 
 Cloudflare credentials are required for application development, including AI calls. The postinstall check fails until `apps/cloudflare-worker/.env.local` and `libs/narration-source-analysis/.env.evals` contain matching `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_KEY` values. In a linked worktree, postinstall creates missing files from the main checkout's `apps/cloudflare-worker/.env.local`. In a main checkout, configure them after the initial installation attempt and retry:
 
