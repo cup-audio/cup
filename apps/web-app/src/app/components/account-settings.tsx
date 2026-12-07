@@ -10,6 +10,7 @@ import { textStyles } from "#src/app/design-system/text-styles.js";
 import { composeClassnames } from "#src/app/utils.js";
 import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.js";
 import { accountQuery } from "#src/data-fetching/account.js";
+import { useSignOutMutation } from "#src/data-fetching/sign-out.js";
 
 const styles = {
   email: css`
@@ -74,23 +75,7 @@ export function AccountSettings({
     <>
       <p className={composeClassnames(textStyles.paragraph, styles.email)}>{email}</p>
       {data.state === "active" ? (
-        purpose === "settings" ? (
-          <ul className={styles.rows}>
-            <li>
-              <button
-                type="button"
-                className={composeClassnames(textStyles.paragraph, styles.row)}
-                disabled={pending}
-                onClick={onDeleteAccount}
-              >
-                Delete account
-                <ArrowRightIcon />
-              </button>
-            </li>
-          </ul>
-        ) : (
-          <ActiveAccountNotice result={result} />
-        )
+        purpose === "recovery" && <ActiveAccountNotice result={result} />
       ) : (
         <section aria-label="Account recovery">
           <SectionHeading>Deletion scheduled</SectionHeading>
@@ -114,6 +99,13 @@ export function AccountSettings({
           </DSButton>
         </section>
       )}
+      {purpose === "settings" && (
+        <SettingsRows
+          isAccountActive={data.state === "active"}
+          isConfirmationPending={pending}
+          onDeleteAccount={onDeleteAccount}
+        />
+      )}
       {challenge && (
         <ConfirmAccountChange
           action={challenge.action}
@@ -127,6 +119,56 @@ export function AccountSettings({
       {error && <p role="alert">{error}</p>}
       {result && purpose === "settings" && <output>{result}</output>}
     </>
+  );
+}
+
+function SettingsRows({
+  isAccountActive,
+  isConfirmationPending,
+  onDeleteAccount,
+}: {
+  isAccountActive: boolean;
+  isConfirmationPending: boolean;
+  onDeleteAccount: (() => void) | undefined;
+}): React.ReactNode {
+  const signOut = useSignOutMutation();
+  const isDisabled = isConfirmationPending || signOut.isPending;
+
+  return (
+    <ul className={styles.rows}>
+      <SettingsRow disabled={isDisabled} onClick={() => signOut.mutate()}>
+        Sign out
+      </SettingsRow>
+      {isAccountActive && (
+        <SettingsRow disabled={isDisabled} onClick={onDeleteAccount}>
+          Delete account
+        </SettingsRow>
+      )}
+    </ul>
+  );
+}
+
+function SettingsRow({
+  disabled,
+  onClick,
+  children,
+}: {
+  disabled: boolean;
+  onClick: (() => void) | undefined;
+  children: React.ReactNode;
+}): React.ReactNode {
+  return (
+    <li>
+      <button
+        type="button"
+        className={composeClassnames(textStyles.paragraph, styles.row)}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {children}
+        <ArrowRightIcon />
+      </button>
+    </li>
   );
 }
 

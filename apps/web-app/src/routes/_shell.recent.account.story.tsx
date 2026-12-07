@@ -35,3 +35,16 @@ export const ConfirmDeletionPending = accountStory({
   confirmation: "delete",
   handlers: [http.post("/api/account/deletion", () => delay("infinite"))],
 });
+export const SignOut = accountStory({
+  path: "/recent/account",
+  handlers: [http.post("*/__story/auth/v1/logout", () => new HttpResponse(null, { status: 204 }))],
+});
+export const SignOutWhileDeletionScheduled = accountStory({
+  path: "/recent/account",
+  state: "deletion_scheduled",
+  handlers: [http.post("*/__story/auth/v1/logout", () => new HttpResponse(null, { status: 204 }))],
+});
+export const SignOutUnconfirmed = accountStory({
+  path: "/recent/account",
+  handlers: [http.post("*/__story/auth/v1/logout", () => HttpResponse.error())],
+});
