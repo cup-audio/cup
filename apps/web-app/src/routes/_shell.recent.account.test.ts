@@ -212,3 +212,49 @@ test("in the browser, the account dialog has no crash reports switch", async ({ 
 
   await expect(dialog.getByRole("switch")).toHaveCount(0);
 });
+
+test("signing out from the account settings opens the landing page signed out", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount("routes/_shell.recent.account/SignOut");
+  const logout = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && new URL(request.url()).pathname.endsWith("/auth/v1/logout"),
+  );
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Sign out" })
+    .click();
+
+  await logout;
+  await expect(component.getByText("Just listen.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("a listener whose account deletion is scheduled can sign out", async ({ mount, page }) => {
+  const component = await mount("routes/_shell.recent.account/SignOutWhileDeletionScheduled");
+  const dialog = page.getByRole("dialog", { name: "Account settings" });
+  await expect(dialog.getByRole("button", { name: "Restore account…" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Sign out" }).click();
+
+  await expect(component.getByText("Just listen.")).toBeVisible();
+});
+
+test("a sign-out the server cannot confirm still signs out and says so", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount("routes/_shell.recent.account/SignOutUnconfirmed");
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Sign out" })
+    .click();
+
+  await expect(component.getByText("Just listen.")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Notifications" })
+      .getByText("Signed out on this device, but the server could not confirm it."),
+  ).toBeVisible();
+});

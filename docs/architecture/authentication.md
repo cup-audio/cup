@@ -98,7 +98,7 @@ The [web app guide](../../apps/web-app/docs/navigation-and-data.md#account-sessi
 
 - A session read never resolves to another account's session: starting a sign-in or sign-out, or replacing the signed-in subject, ends the read's scope.
 - Only one OAuth flow runs at a time, because concurrent flows would overwrite each other's PKCE code verifier. A sign-in interrupted by a sign-out still settles with the provider's outcome, because the provider call cannot be recalled.
-- Sign-out stops and unloads audio, signs out of Supabase locally, clears the stored session and the remembered trial, sets the [account chooser](#google-account-chooser) marker, and ends the platform's own Google sign-in on Android. On iOS, Safari's Google sign-in, which the sheet shares, stays. It completes locally even when Supabase could not confirm server revocation, and reports the failure; if initialization failed, the UI shows the auth error because the stored session could not be cleared.
+- Sign-out, from the account settings' "Sign out" row or after scheduling account deletion, stops and unloads audio, signs out of Supabase locally, clears the stored session and the remembered trial, sets the [account chooser](#google-account-chooser) marker, and ends the platform's own Google sign-in on Android. On iOS, Safari's Google sign-in, which the sheet shares, stays. It completes locally even when Supabase could not confirm server revocation, and reports the failure; if initialization failed, the UI shows the auth error because the stored session could not be cleared.
 - When account auth cannot initialize and no account is signed in, requests that accept either authorization continue with the grant session alone.
 
 ### Session refresh
