@@ -151,7 +151,11 @@ test("masks URLs in the messages of Cup's own errors", () => {
   ]);
 });
 
-test.each(["auto.faas.cloudflare.workflow", "auto.faas.cloudflare.durable_object"])(
+test.each([
+  "auto.faas.cloudflare.workflow",
+  "auto.faas.cloudflare.durable_object",
+  "auto.http.hono.context_error",
+])(
   "drops the capture a wrapper made itself (%s), which Cup's capture rule leaves to Cup",
   (mechanism) => {
     const error = new CupError("Conversion grant is not initialized");
