@@ -31,6 +31,8 @@ export async function buildIosDebugApp(): Promise<string> {
       "generic/platform=iOS Simulator",
       "-derivedDataPath",
       DERIVED_DATA,
+      "-packageAuthorizationProvider",
+      "netrc",
       "-quiet",
       "build",
     ],
