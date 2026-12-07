@@ -12,6 +12,7 @@ export type TelemetryLog = {
 
 export const LOG_EVENTS = {
   "content-limit": "warn",
+  "unsupported-content-type": "warn",
   "narration-language-fallback": "warn",
   "narration-language-unspeakable": "warn",
   "cover-image-unavailable": "warn",

@@ -134,9 +134,21 @@ const pendingAccountConversion = {
   completedAtMs: null,
   outcome: null,
 };
+const unsupportedContentTypeConversionId = "7b2a4d3f-9c5e-4f6a-8b8d-2e3f4a5b6c7d";
+const unsupportedContentTypeConversion = {
+  ...failedAccountConversion,
+  conversionId: unsupportedContentTypeConversionId,
+  sourceUrl: "https://example.com/report.pdf",
+  outcome: {
+    status: "failed",
+    failureCategory: "unsupported-content-type",
+    explanation: "This link points to a PDF, not a web page. Cup can only read web pages.",
+  },
+};
 const accountConversions = new Map<string, object>([
   [accountConversionId, readyAccountConversion],
   [failedConversionId, failedAccountConversion],
+  [unsupportedContentTypeConversionId, unsupportedContentTypeConversion],
   [pendingConversionId, pendingAccountConversion],
 ]);
 const settledSegments = [
@@ -468,6 +480,21 @@ test("a failed audiobook asks the listener to retry the track", async () => {
   ).toMatchObject({
     status: "failed",
     explanation: "Preparation failed. Retry to load this track.",
+    isRetryable: true,
+  });
+});
+
+test("an audiobook whose source URL is not an HTML page explains why and offers no retry", async () => {
+  expect(
+    await parseStrictly(
+      await request(`/api/audiobooks/${unsupportedContentTypeConversionId}`),
+      200,
+      audiobookSchema,
+    ),
+  ).toMatchObject({
+    status: "failed",
+    explanation: "This link points to a PDF, not a web page. Cup can only read web pages.",
+    isRetryable: false,
   });
 });
 

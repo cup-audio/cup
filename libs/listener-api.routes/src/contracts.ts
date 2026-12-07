@@ -157,7 +157,12 @@ function createAudiobookSchema<NarrationDocument extends z.ZodType>(
       status: z.literal("pending"),
       preparationPhase: pendingPreparationPhaseSchema,
     }),
-    z.object({ ...readerBase, status: z.literal("failed"), explanation: z.string() }),
+    z.object({
+      ...readerBase,
+      status: z.literal("failed"),
+      explanation: z.string(),
+      isRetryable: z.boolean(),
+    }),
     z.object({
       ...preparedBase,
       status: z.literal("insufficient-duration"),

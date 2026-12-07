@@ -44,7 +44,11 @@ import {
   createFakeNarrationContentSelector,
   createFakeNarrationLanguageDetector,
 } from "@cup/narration-source-analysis/fake";
-import type { CoverImageLoader, DeclaredLanguage } from "@cup/prepare-source-material";
+import {
+  type CoverImageLoader,
+  type DeclaredLanguage,
+  UnsupportedContentTypeError,
+} from "@cup/prepare-source-material";
 import { createControlledSourceMaterialPreparer } from "@cup/prepare-source-material/fake";
 import { logEvent } from "@cup/telemetry.cloudflare";
 import type { LogEventName } from "@cup/telemetry.core";
@@ -558,6 +562,48 @@ test("a narration over the content limit logs one content-limit warning, also wh
     failureCategory: "content-limit",
   });
   expect(loggedEvents("content-limit")).toHaveLength(1);
+});
+
+test("a source URL that leads to a PDF fails at once as an unsupported content type, without capture", async () => {
+  const { grant, grantId, conversionId } = await createConversion();
+  const step = createReplayingStep();
+  let preparations = 0;
+  const run = () =>
+    runPrepareAudiobookWorkflow({
+      env: environment,
+      event: {
+        workflowName: "provider-failure-test",
+        instanceId: conversionId,
+        payload: { grantId, sourceUrl: SOURCE_URL },
+        timestamp: new globalThis.Date(Temporal.Now.instant().epochMilliseconds),
+      },
+      step,
+      services: {
+        prepareSourceMaterial: async () => {
+          preparations += 1;
+          throw new UnsupportedContentTypeError("application/pdf");
+        },
+        loadCoverImage: async () => {
+          throw new Error("No cover image was declared");
+        },
+        selectNarrationContent: createFakeNarrationContentSelector(),
+        detectNarrationLanguage: createFakeNarrationLanguageDetector({ answer: "en" }),
+      },
+    });
+
+  await expect(run()).rejects.toThrow(UnsupportedContentTypeError);
+  await expect(run()).rejects.toThrow(UnsupportedContentTypeError);
+
+  expect(preparations).toBe(1);
+  const conversion = await grant.getConversion(conversionId);
+  expect(conversion).toMatchObject({
+    status: "failed",
+    failureCategory: "unsupported-content-type",
+    explanation: "This link points to a PDF, not a web page. Cup can only read web pages.",
+  });
+  expect(conversion).not.toHaveProperty("diagnosticReference");
+  expect(captureException).not.toHaveBeenCalled();
+  expect(loggedEvents("unsupported-content-type")).toHaveLength(1);
 });
 
 test.each(["trial", "account"] as const)(

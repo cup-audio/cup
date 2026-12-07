@@ -4680,6 +4680,7 @@
                                   "enum": [
                                     "workflow-start",
                                     "source-preparation",
+                                    "unsupported-content-type",
                                     "content-selection",
                                     "content-limit",
                                     "narration-synthesis",
@@ -4875,6 +4876,7 @@
                                   "enum": [
                                     "workflow-start",
                                     "source-preparation",
+                                    "unsupported-content-type",
                                     "content-selection",
                                     "content-limit",
                                     "narration-synthesis",
@@ -5448,13 +5450,17 @@
                         },
                         "explanation": {
                           "type": "string"
+                        },
+                        "isRetryable": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "originalUrl",
                         "canGenerate",
                         "status",
-                        "explanation"
+                        "explanation",
+                        "isRetryable"
                       ]
                     },
                     {

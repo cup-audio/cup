@@ -6,6 +6,7 @@ import { CupError } from "@cup/errors";
 export const conversionFailureCategories = [
   "workflow-start",
   "source-preparation",
+  "unsupported-content-type",
   "content-selection",
   "content-limit",
   "narration-synthesis",

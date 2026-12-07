@@ -1385,6 +1385,28 @@ test(
   },
 );
 
+test("a source URL that is not an HTML page is explained without a Retry", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount(
+    "routes/_shell.audiobooks.$conversionId/UnsupportedContentTypeConversion",
+  );
+  await expect(
+    component.getByRole("heading", { name: "This track could not be prepared." }),
+  ).toBeVisible();
+  await expect(
+    component.getByText("This link points to a PDF, not a web page. Cup can only read web pages.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(component.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
+
+  await component.getByRole("button", { name: "More", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Open original page" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Retry", exact: true })).toHaveCount(0);
+});
+
 test(
   "a refused retry is reported with a toast and leaves the reader in place",
   { tag: VISUAL_TAG },

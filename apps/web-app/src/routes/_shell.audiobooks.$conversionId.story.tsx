@@ -603,7 +603,23 @@ export const FailedConversion = {
         originalUrl: "https://www.example.com/article",
         canGenerate: true,
         explanation: "Preparation failed. Retry to load this track.",
-      }),
+        isRetryable: true,
+      } satisfies AudiobookResponse),
+    ),
+  ],
+} satisfies Story;
+
+export const UnsupportedContentTypeConversion = {
+  component: () => <GlobalProviders router={router} />,
+  handlers: [
+    http.get("/api/audiobooks/" + CONVERSION_ID, () =>
+      HttpResponse.json({
+        status: "failed",
+        originalUrl: "https://www.example.com/report.pdf",
+        canGenerate: true,
+        explanation: "This link points to a PDF, not a web page. Cup can only read web pages.",
+        isRetryable: false,
+      } satisfies AudiobookResponse),
     ),
   ],
 } satisfies Story;
@@ -619,6 +635,7 @@ const FAILED_AUDIOBOOK = {
   originalUrl: "https://www.example.com/article",
   canGenerate: true,
   explanation: "Preparation failed. Retry to load this track.",
+  isRetryable: true,
 } satisfies Audiobook;
 
 const ACCOUNT_HISTORY = {

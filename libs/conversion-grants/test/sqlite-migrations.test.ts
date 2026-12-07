@@ -336,6 +336,48 @@ test("the stuck-conversion check starts existing conversions' stages at completi
   }
 });
 
+test("allowing the unsupported content type keeps conversions and their audio segments", () => {
+  const database = new sqlite.DatabaseSync(":memory:");
+  try {
+    const { key, earlierKeys } = findMigration("unsupported_content_type");
+    applyMigrations(database, earlierKeys);
+    database.exec(`INSERT INTO conversions
+      (conversion_id, idempotency_key, source_url, created_at_ms, status, last_started_phase, completed_at_ms, title, audiobook_reference_json, failure_category, explanation, stage_started_at_ms)
+      VALUES
+      ('ready', 'key-ready', 'https://example.com/r', 1, 'ready', 'finalization', 2, 'Ready', '{}', NULL, NULL, 2),
+      ('failed', 'key-failed', 'https://example.com/f', 3, 'failed', 'finalization', 4, NULL, NULL, 'source-preparation', 'Stopped.', 4)`);
+    database.exec(`INSERT INTO credit_operations
+      (operation_id, request_id, kind, unit, amount, state, cause)
+      VALUES
+      ('operation', 'request', 'reservation', 'audio-millisecond', 1000, 'reserved', 'segment'),
+      ('unused', 'request-unused', 'reservation', 'audio-millisecond', 1000, 'reserved', 'segment')`);
+    database.exec(`INSERT INTO audio_segments
+      (conversion_id, sequence, narration_text_characters, estimated_milliseconds, state, actual_milliseconds, charged_milliseconds, operation_id)
+      VALUES ('ready', 0, 10, 1000, 'reserved', 0, 0, 'operation')`);
+    const insertUnsupported = `INSERT INTO conversions
+      (conversion_id, idempotency_key, source_url, created_at_ms, status, last_started_phase, completed_at_ms, failure_category, explanation)
+      VALUES ('pdf', 'key-pdf', 'https://example.com/report.pdf', 5, 'failed', 'finalization', 6, 'unsupported-content-type', 'This link points to a PDF.')`;
+    expect(() => database.exec(insertUnsupported)).toThrow("CHECK constraint failed");
+    const conversions = database.prepare("SELECT * FROM conversions ORDER BY created_at_ms").all();
+    const segments = database.prepare("SELECT * FROM audio_segments").all();
+
+    applyMigrations(database, [key]);
+
+    expect(database.prepare("SELECT * FROM conversions ORDER BY created_at_ms").all()).toEqual(
+      conversions,
+    );
+    expect(database.prepare("SELECT * FROM audio_segments").all()).toEqual(segments);
+    database.exec(insertUnsupported);
+    expect(() =>
+      database.exec(`INSERT INTO audio_segments
+        (conversion_id, sequence, narration_text_characters, estimated_milliseconds, state, actual_milliseconds, charged_milliseconds, operation_id)
+        VALUES ('missing', 0, 10, 1000, 'reserved', 0, 0, 'unused')`),
+    ).toThrow("FOREIGN KEY constraint failed");
+  } finally {
+    database.close();
+  }
+});
+
 function findMigration(name: string) {
   const keys = Object.keys(grantMigrations.migrations);
   const index = grantMigrations.journal.entries.findIndex((entry) =>

@@ -570,7 +570,9 @@ const listenerApiHandlers: ListenerApiHandlers<ApiServerEnvironment> = {
         {
           ...base,
           status: "failed",
-          explanation: "Preparation failed. Retry to load this track.",
+          ...(conversion.failure?.failureCategory === "unsupported-content-type"
+            ? { explanation: conversion.failure.explanation, isRetryable: false }
+            : { explanation: "Preparation failed. Retry to load this track.", isRetryable: true }),
         } satisfies AudiobookResponse,
         200,
       );
