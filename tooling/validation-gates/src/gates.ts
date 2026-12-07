@@ -1,3 +1,6 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import process from "node:process";
 import { z } from "zod";
 
@@ -34,6 +37,41 @@ const DOCKER_RUNNING = commandPrerequisite(
   ["docker", "info"],
   "Docker is not running (`docker info` failed); start Docker Desktop.",
 );
+const DOCKER_MEMORY_LIMIT_MIB = 4096;
+const DOCKER_MEMORY_LIMIT: Prerequisite = {
+  name: "Docker memory limit at 4 GB",
+  findProblem: async () => {
+    const result = await runCommand(["docker", "info", "--format", "{{.MemTotal}}"]);
+    if (result.exitCode !== 0) {
+      return undefined;
+    }
+    const memoryMib = Number(result.stdout.trim()) / 1024 / 1024;
+    if (memoryMib > DOCKER_MEMORY_LIMIT_MIB * 0.875 && memoryMib <= DOCKER_MEMORY_LIMIT_MIB) {
+      return undefined;
+    }
+    return `Docker's VM has ${String(Math.round(memoryMib))} MiB of memory; set Docker Desktop's memory limit to 4 GB under Settings > Resources (ADR 0116).`;
+  },
+};
+const DOCKER_DESKTOP_SETTINGS = path.join(
+  os.homedir(),
+  "Library",
+  "Group Containers",
+  "group.com.docker",
+  "settings-store.json",
+);
+const DOCKER_DESKTOP_HOST_NETWORKING = z.object({ HostNetworkingEnabled: z.boolean().optional() });
+const DOCKER_HOST_NETWORKING: Prerequisite = {
+  name: "Docker host networking",
+  findProblem: async () => {
+    const enabled = await fs
+      .readFile(DOCKER_DESKTOP_SETTINGS, "utf8")
+      .then((text) => DOCKER_DESKTOP_HOST_NETWORKING.parse(JSON.parse(text)).HostNetworkingEnabled)
+      .catch(() => undefined);
+    return enabled === true
+      ? undefined
+      : `Docker Desktop's host networking is off or unreadable in ${DOCKER_DESKTOP_SETTINGS}; the Playwright Server runs with \`--network host\`. Turn on host networking under Settings > Resources > Network.`;
+  },
+};
 const UVX_INSTALLED = commandPrerequisite(
   "uvx installed",
   ["uvx", "--version"],
@@ -86,7 +124,14 @@ const MOBILE_TOOLCHAINS_READY = commandPrerequisite(
 
 const REVIEW_GATE: Gate = {
   name: "review",
-  prerequisites: [DOCKER_RUNNING, UVX_INSTALLED, GH_AUTHENTICATED, ANDROID_JVM_TOOLCHAIN_READY],
+  prerequisites: [
+    DOCKER_RUNNING,
+    DOCKER_MEMORY_LIMIT,
+    DOCKER_HOST_NETWORKING,
+    UVX_INSTALLED,
+    GH_AUTHENTICATED,
+    ANDROID_JVM_TOOLCHAIN_READY,
+  ],
   steps: [
     { name: "Env check", command: ["pnpm", "run", "env:check"] },
     { name: "Submodule check", command: ["pnpm", "run", "submodule:check"] },
