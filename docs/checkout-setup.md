@@ -32,4 +32,4 @@ In a linked worktree, postinstall also copies the Android upload keystore from t
 
 ## Worker types
 
-Worker types (`worker-configuration.d.ts`) are generated, not committed: postinstall and the `turbo:cf-typegen` task, which build, lint, and test wait for, write them from each Wrangler config ([declaration builds](declaration-builds.md)). If your editor reports missing Worker types, run `pnpm cf-typegen`.
+Worker types (`worker-configuration.d.ts`) are generated, not committed: postinstall writes them, and so does the task that [declaration builds](declaration-builds.md) describes. If your editor reports missing Worker types, run `pnpm cf-typegen`.

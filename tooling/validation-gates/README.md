@@ -8,9 +8,7 @@ Each gate's prerequisites and steps are data in [`src/gates.ts`](src/gates.ts); 
 
 ## Prerequisites
 
-Every gate needs Docker running, with Docker Desktop's memory limit at 4 GB ([ADR 0116](../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)), plus internet access, `uvx` and GitHub CLI authentication for zizmor, and the Android SDK with Java 21 for the Android app's JVM unit tests, which the Test step runs through Gradle (`pnpm --filter @cup/mobile-app jvm:check` checks both). The deploy gate also needs Android Studio with Java 21 and Xcode for the [mobile E2E suite](../../qa/mobile-e2e/README.md#prerequisites), and refuses to run unless the checkout is on `main`, `HEAD` equals a freshly fetched `origin/main`, and no tracked file has changes; ignored files such as `.env.local` do not count.
-
-A gate checks all its prerequisites before its first step, including the mobile suite's preflight check in the deploy gate, so a missing toolchain fails it before the web steps. Docker's memory limit and internet access are the two it does not check. [Set up a Mac](../../docs/mac-setup.md) installs everything a gate needs.
+Every gate needs Docker running, with Docker Desktop's memory limit at 4 GB ([ADR 0116](../../docs/adr/0116-fit-every-gate-into-a-16-gb-mac-with-a-4-gb-docker-vm.md)) and its host networking on, which the shared Playwright Server's `--network host` needs; a gate checks both, the limit through `docker info` and host networking in Docker Desktop's `settings-store.json`. Every gate also needs internet access, which it does not check, `uvx` and GitHub CLI authentication for zizmor, and the Android SDK with Java 21 for the Android app's JVM unit tests, which the Test step runs through Gradle (`pnpm --filter @cup/mobile-app jvm:check` checks both). The deploy gate also needs Android Studio with Java 21 and Xcode for the [mobile E2E suite](../../qa/mobile-e2e/README.md#prerequisites), and refuses to run unless the checkout is on `main`, `HEAD` equals a freshly fetched `origin/main`, and no tracked file has changes; ignored files such as `.env.local` do not count. [Set up a Mac](../../docs/mac-setup.md) installs everything a gate needs.
 
 ## Step order
 
@@ -53,7 +51,7 @@ The heavy steps, Test, source-material E2E, app E2E and mobile E2E, run under th
 ## What a run does
 
 1. It describes the commit: the short SHA, marked "with uncommitted changes" when tracked files differ from it, since the gate then ran on other code.
-2. It checks every prerequisite at once, before any step starts. The deploy gate's checkout prerequisite fetches `origin` first. Any problem fails the run before its first step.
+2. It checks every prerequisite at once, before any step starts. The deploy gate's checkout prerequisite fetches `origin` first, and its mobile suite preflight check runs here too, so a missing toolchain fails the gate before the web steps. Any problem fails the run before its first step.
 3. It runs the steps in order, each with its output streamed to the terminal, and times each one. The first failing step stops the run, which exits non-zero. A step that runs a cached Turbo task passes when Turbo replays the task. For the E2E suites ([ADR 0024](../../docs/adr/0024-replay-e2e-suite-passes-from-the-turbo-cache-with-a-toolchain-key.md), [ADR 0117](../../docs/adr/0117-replay-mobile-e2e-passes-per-platform-and-run-the-platforms-one-after-the-other.md)), the runner also keeps a copy of the step's streamed output, and when Turbo reports every E2E suite task in it as a `cache hit` (the uncached toolchain-key task and the builds it depends on do not count), the summary's Result reads `passed (replayed)` ([#302](https://github.com/cup-audio/cup/issues/302)). A replayed pass counts as the step's evidence, including the deploy gate's mobile step in the Linear comment that moves an issue to production QA; the summary does not name the run it replays, since Turbo's local cache does not record it, and no gate forces a fresh run. Nor does it run steps at the same time: the deploy gate runs Android and iOS as two steps, so a failed Android stops the gate before iOS.
 4. Pass or fail, it prints a Markdown summary as the last output: the gate, the commit, the result, why the run stopped, and each step's duration, with skipped and not-run steps shown as such. The runner never posts anything itself.
 
@@ -61,7 +59,7 @@ An error in the runner's own git or turbo calls, such as a missing `git` or a fa
 
 ## Add a step or a gate
 
-Add a step to the gate that first needs it in [`src/gates.ts`](src/gates.ts); later gates include it. For a new gate, define it by spreading its predecessor, add its name to `GATE_NAMES` and `GATES`, and add a `gate:<name>` script to the root `package.json`. Update the [validation section of AGENTS.md](../../AGENTS.md#validation-gates) in the same change.
+Add a step to the gate that first needs it in [`src/gates.ts`](src/gates.ts); later gates include it. For a new gate, define it by spreading its predecessor, add its name to `GATE_NAMES` and `GATES`, and add a `gate:<name>` script to the root `package.json`. In the same change, update [Prerequisites](#prerequisites) and [Step order](#step-order) on this page, and the [validation section of AGENTS.md](../../AGENTS.md#validation-gates) when a gate's command or what it adds changes.
 
 ## Validation
 

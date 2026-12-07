@@ -14,7 +14,7 @@ Git hooks run no validation, so deciding when to validate is up to you. Prefer t
 
 ### Validation gates
 
-A validation gate is a root script that runs a fixed list of checks at one moment of the [pull request flow](#pull-request-flow). Each gate runs every check of the gate before it, then its own. The [gate runner](tooling/validation-gates/README.md) holds each gate's [steps](tooling/validation-gates/README.md#step-order) and [prerequisites](tooling/validation-gates/README.md#prerequisites), and checks the prerequisites before the first step.
+A validation gate is a root script that runs a fixed list of checks at one moment of the [pull request flow](#pull-request-flow). Each gate runs every check of the gate before it, then its own. The [gate runner](tooling/validation-gates/README.md) holds each gate's [steps](tooling/validation-gates/README.md#step-order) and [prerequisites](tooling/validation-gates/README.md#prerequisites).
 
 | Gate   | Command            | Adds                                                                                                                                                                |
 | ------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,8 +38,8 @@ The flow is agent discipline: only squash merges are allowed, `main` has no bran
 
 - Tests are never retried: leave Vitest `retry` and Playwright `retries` at their default of 0 in configs and individual tests (an explicit 0 is fine), and fix a flaky test instead of retrying it.
 - Test suites can run concurrently in several checkouts. Each run starts its own servers on ports the operating system assigns and never attaches to a server that is already running, so keep fixed ports and `reuseExistingServer` out of test configuration. The one exception is the [shared Playwright Server container](.patricktree-stack/tooling/config-playwright/README.md#shared-playwright-server-container).
-- Heavy suites, such as the E2E suites and the web app component tests, run one at a time on the Mac under the [runtime verification lock](tooling/runtime-verification-lock/README.md): every entry point of a heavy suite takes it, and so does a gate before a heavy step ([ADR 0115](docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md)). Waiting for the lock is expected, and a waiting run prints which command in which checkout holds it; do not kill a waiting run or take the lock by hand. Because no other heavy suite competes with it, a timeout in a heavy suite is a real failure to diagnose, not a reason to rerun.
-- Tests that exercise Resend use the [Resend stub](qa/resend-stub/README.md), and tests that exercise Sentry the [Sentry stub](qa/sentry-stub/README.md). Only the operator runs the Resend live contract test, since it sends real email; nothing outside production sends to the real Sentry ([on/off rules](docs/architecture/observability.md#nothing-is-sent-outside-production)).
+- Heavy suites, such as the E2E suites and the web app component tests, run one at a time on the Mac under the [runtime verification lock](tooling/runtime-verification-lock/README.md): every entry point of a heavy suite takes it, and so does a gate before a heavy step ([ADR 0115](docs/adr/0115-run-one-heavy-test-suite-at-a-time-under-a-runtime-verification-lock.md)). Waiting for the lock is expected: a waiting run prints which command in which checkout holds it, so let it wait, and leave taking the lock to the scripts. Because no other heavy suite competes with it, a timeout in a heavy suite is a real failure to diagnose, not a reason to rerun.
+- Tests that exercise Resend use the [Resend stub](qa/resend-stub/README.md), and tests that exercise Sentry the [Sentry stub](qa/sentry-stub/README.md). Only the operator runs the Resend live contract test, `pnpm test:resend-live`, since it sends real email; nothing outside production sends to the real Sentry ([on/off rules](docs/architecture/observability.md#nothing-is-sent-outside-production)).
 - Running, updating or debugging an E2E suite: [app E2E](qa/e2e/README.md), [source-material E2E](libs/prepare-source-material/test-e2e/fixtures/README.md), [mobile E2E](qa/mobile-e2e/README.md).
 
 ## Generated files
@@ -48,6 +48,6 @@ When you commit a new kind of generated file, mark its path `linguist-generated=
 
 ## References
 
-- Issues: [issue tracker](docs/agents/issue-tracker.md) (Linear for the backlog, GitHub Issues for specifications, tickets and wayfinder maps) and [triage labels](docs/agents/triage-labels.md).
+- Creating, reading, triaging or moving an issue or spec: [issue tracker](docs/agents/issue-tracker.md) (Linear for the backlog, GitHub Issues for specifications, tickets and wayfinder maps) and [triage labels](docs/agents/triage-labels.md).
 - Adding, updating or editing an agent skill: [Agent skills](docs/agents/skills.md).
 - Editing a package: read its `AGENTS.md` first when it has one, such as [`libs/conversion-grants/AGENTS.md`](libs/conversion-grants/AGENTS.md) for that library's source folders and import directions.
