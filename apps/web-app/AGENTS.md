@@ -3,7 +3,7 @@
 ## Scope
 
 - Applies to `apps/web-app/**`.
-- Follow the root `AGENTS.md` for package manager, validation, testing, and commits.
+- Follow the root `AGENTS.md` for setup, validation, testing, and the pull request flow.
 
 ## Layout
 

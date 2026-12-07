@@ -78,6 +78,8 @@ After intentional visual changes, regenerate the Docker baselines and review the
 pnpm --filter '@cup/web-app' test:components --update-snapshots
 ```
 
+To refresh these and the app E2E baselines in one command, see [Update screenshots](../../qa/e2e/README.md#update-screenshots).
+
 These baselines come from the implementation, so they cannot show that a screen matches its design. The [fidelity check](../../qa/fidelity-check/README.md) compares a story with the design's image.
 
 Each run builds the gallery into `playwright-output/gallery` (`build:gallery`, about 1 s) and serves the build with Vite's preview server on a port the operating system assigns (`webServer` in [`playwright.config.ts`](playwright.config.ts)). It never attaches to a gallery that is already running, so runs in several checkouts do not interfere with each other or with an interactive gallery. The build uses React's development build, so tests still see React's warnings and Strict Mode's double renders. A test that imports a source module into the page by its path, such as `import("/src/platform/share-intake.ts")`, gets the instance the stories use: the build emits every source module under its own path, and the preview server answers the `.ts` path with it ([`ui-gallery/vite.config.ts`](ui-gallery/vite.config.ts)).
