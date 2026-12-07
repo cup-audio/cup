@@ -12,6 +12,7 @@ const TIME_ZONE_ATTRIBUTE = "culture.timezone";
 const DROPPED_MECHANISMS = new Set([
   "auto.faas.cloudflare.workflow",
   "auto.faas.cloudflare.durable_object",
+  "auto.http.hono.context_error",
 ]);
 
 export function isWrapperCapture(mechanismType: string | undefined): boolean {

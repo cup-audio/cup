@@ -25,7 +25,7 @@
 
 - The trace ID middleware runs first, so every error body carries the request's Sentry trace ID, including one that a later middleware throws and `onError` answers. Without Sentry's request wrapper, as in tests that call the app directly, the scope's propagation context still holds a trace ID. Add new middleware after it.
 - Hono's own 4xx, such as its JSON validator's `HTTPException` for a malformed body, is the client's fault: it keeps its status and opens no issue.
-- Hono hands every other error to `onError` instead of rethrowing it, so Sentry's handler wrapper never sees it; `onError` captures it, and a handler that catches an error itself must capture it too.
+- Hono hands every other error to `onError` instead of rethrowing it, so Sentry's handler wrapper never sees it; `onError` captures it, Sentry's Hono instrumentation then sends no second event ([capture rule](../../docs/architecture/observability.md#capture-rule)), and a handler that catches an error itself must capture it too.
 - The operator-mutation log record carries no operator email, since no log record carries an email address.
 - Workers type `cf` as incoming or outgoing request properties, which leaves `country` unknown, so the tunnel handler checks it at runtime.
 
