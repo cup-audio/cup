@@ -25,6 +25,7 @@
     "@cup/test-worker": "workspace:*",
     "@cup/toolchain-key": "workspace:*",
     "appium": "4.0.0",
+    "npm": "11.21.3",
     "webdriverio": "10.2.0"
   },
   "devDependencies": {
