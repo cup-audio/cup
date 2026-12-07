@@ -30,6 +30,14 @@ Each family upgrades as a whole: `@sentry/cloudflare` depends on exactly its own
 
 The [package files test](test/package-files.test.ts) fails when the root `package.json` or any workspace project's `package.json` sets `files`. Cup publishes no package, so the field only drifts from the real layout.
 
+## Module mock isolation check
+
+The shared Vitest configuration runs test files without isolation, so test files that share a worker share loaded modules: a `vi.mock` or `vi.doMock` has no effect in a file once another file in its worker loaded the real module, and the mocks of one file reach modules that another file loads later. Which files share a worker depends on the Mac's core count, so such tests pass on one Mac and fail in a different order on every run on another. The [module mock isolation test](test/module-mock-isolation.test.ts) applies the [rule](src/module-mock-isolation.ts) to every workspace project: when a JavaScript or TypeScript file of a package calls `vi.mock` or `vi.doMock`, each Vitest configuration at the package root (`vitest.config.*` and `vitest.<name>.config.*`) must run test files isolated, whichever files it includes, so that a mock in a setup file counts too.
+
+- The rule parses each file with TypeScript and counts only calls on an identifier named `vi`, so `vi.mocked` and mock calls quoted in strings do not count. The test reads the files Git tracks or would track.
+- The test imports each Vitest configuration of a package that mocks modules and hands the rule its `test` options. An unset `test.isolate` counts as isolated, Vitest's default; a configuration that defines `test.projects` fails the check until the rule learns to read each project's isolation.
+- Isolation cost nothing measurable in the [API server](../../libs/api-server/AGENTS.md) and the [conversion workflows](../../libs/create-audiobook-from-url-workflow/README.md#tests), whose pages record the timings.
+
 ## Workspace configuration
 
 [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml) holds the rest of the repository-wide rules:

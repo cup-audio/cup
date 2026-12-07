@@ -5,6 +5,7 @@ export default mergeConfig(
   baseConfig,
   defineConfig({
     test: {
+      isolate: true,
       testTimeout: 20_000,
       coverage: {
         thresholds: {
