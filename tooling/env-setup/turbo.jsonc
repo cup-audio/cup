@@ -1,4 +1,9 @@
 {
   "$schema": "../../node_modules/turbo/schema.json",
   "extends": ["//", "@patricktree-stack/config-turbo-typescript"],
+  "tasks": {
+    "turbo:test": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/.claude/hooks/disable-zsh-nomatch.sh"],
+    },
+  },
 }

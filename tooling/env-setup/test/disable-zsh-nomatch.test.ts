@@ -7,8 +7,7 @@ import { test } from "vitest";
 import type { TestContext } from "vitest";
 
 const HOOK = path.resolve(import.meta.dirname, "../../../.claude/hooks/disable-zsh-nomatch.sh");
-const SESSION_START = JSON.stringify({ hook_event_name: "SessionStart", source: "startup" });
-const FAILED_COMMANDS = {
+const UNMATCHED_GLOB_COMMANDS = {
   grep: "grep -rn needle docs --include=*.md --include=*.ts",
   ls: "ls android/app/*.jks",
   sed: "sed -n 1,60p knip.json*",
@@ -23,27 +22,27 @@ async function fixture(t: TestContext) {
   const envFile = path.join(root, "session-env.sh");
   await fs.writeFile(envFile, "");
   const options = { cwd: root, encoding: "utf8", env: { PATH: process.env["PATH"] } } as const;
+  const shell =
+    (binary: string, ...flags: string[]) =>
+    async (command: string) => {
+      const sessionEnvironment = (await fs.readFile(envFile, "utf8")).trim();
+      const chain = `${sessionEnvironment}\n: && eval "$1"`;
+      return spawnSync(binary, [...flags, "-c", chain, binary, command], options);
+    };
   return {
     envFile,
     runHook: (env: Record<string, string> = { CLAUDE_ENV_FILE: envFile }) =>
-      spawnSync(HOOK, { ...options, env: { ...options.env, ...env }, input: SESSION_START }),
-    zsh: (command: string) =>
-      spawnSync("zsh", ["-f", "-c", `source ${envFile} && eval "$1"`, "zsh", command], options),
-    bash: (command: string) =>
-      spawnSync(
-        "bash",
-        ["--norc", "--noprofile", "-c", `source ${envFile} && eval "$1"`, "bash", command],
-        options,
-      ),
-    sh: (command: string) =>
-      spawnSync("sh", ["-c", `. ${envFile} && eval "$1"`, "sh", command], options),
+      spawnSync(HOOK, { ...options, env: { ...options.env, ...env } }),
+    zsh: shell("zsh", "-f"),
+    bash: shell("bash", "--norc", "--noprofile"),
+    sh: shell("sh"),
   };
 }
 
 test("without the hook, zsh aborts each command on a glob that matches nothing", async (t) => {
   const { zsh } = await fixture(t);
-  for (const command of Object.values(FAILED_COMMANDS)) {
-    const result = zsh(command);
+  for (const command of Object.values(UNMATCHED_GLOB_COMMANDS)) {
+    const result = await zsh(command);
     assert.notEqual(result.status, 0);
     assert.ok(result.stderr.includes("no matches found"), result.stderr);
   }
@@ -52,7 +51,7 @@ test("without the hook, zsh aborts each command on a glob that matches nothing",
 test("after the hook, grep searches with unquoted --include patterns", async (t) => {
   const { runHook, zsh } = await fixture(t);
   assert.equal(runHook().status, 0);
-  const result = zsh(FAILED_COMMANDS.grep);
+  const result = await zsh(UNMATCHED_GLOB_COMMANDS.grep);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(result.stdout.trim().split("\n").toSorted(), [
     "docs/page.md:1:needle",
@@ -64,10 +63,10 @@ test("after the hook, ls and sed run and report the missing file", async (t) => 
   const { runHook, zsh } = await fixture(t);
   assert.equal(runHook().status, 0);
   for (const [command, missing] of [
-    [FAILED_COMMANDS.ls, "android/app/*.jks"],
-    [FAILED_COMMANDS.sed, "knip.json*"],
+    [UNMATCHED_GLOB_COMMANDS.ls, "android/app/*.jks"],
+    [UNMATCHED_GLOB_COMMANDS.sed, "knip.json*"],
   ] as const) {
-    const result = zsh(command);
+    const result = await zsh(command);
     assert.notEqual(result.status, 0);
     assert.ok(result.stderr.includes(`${missing}: No such file or directory`), result.stderr);
   }
@@ -76,15 +75,18 @@ test("after the hook, ls and sed run and report the missing file", async (t) => 
 test("after the hook, quoted patterns and globs that match behave as before", async (t) => {
   const { runHook, zsh } = await fixture(t);
   assert.equal(runHook().status, 0);
-  assert.equal(zsh("grep -rn needle docs --include='*.md'").stdout, "docs/page.md:1:needle\n");
-  assert.equal(zsh("echo docs/*.md").stdout, "docs/page.md\n");
+  assert.equal(
+    (await zsh("grep -rn needle docs --include='*.md'")).stdout,
+    "docs/page.md:1:needle\n",
+  );
+  assert.equal((await zsh("echo docs/*.md")).stdout, "docs/page.md\n");
 });
 
 test("after the hook, bash and sh still run commands", async (t) => {
   const { runHook, bash, sh } = await fixture(t);
   assert.equal(runHook().status, 0);
   for (const run of [bash, sh]) {
-    const result = run("echo ran");
+    const result = await run("echo ran");
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, "ran\n");
   }
