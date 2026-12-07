@@ -1,6 +1,7 @@
 /* oxlint-disable node/no-process-env -- The script passes the environment on to Gradle and reads the adb device selection. */
 import childProcess from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import timers from "node:timers/promises";
 
@@ -11,6 +12,9 @@ const APP_ID = "audio.cup.app";
 const MAIN_ACTIVITY = `${APP_ID}/.MainActivity`;
 const ANDROID_PROJECT = path.join(MOBILE_APP_ROOT, "android");
 const SECONDS_TO_SURVIVE_LAUNCH = 5;
+const DEBUG_KEYSTORE = path.join(os.homedir(), ".android", "debug.keystore");
+const DEBUG_KEYSTORE_SHA1_WITH_OAUTH_CLIENT =
+  "A3:38:65:6D:37:74:87:30:B2:1F:17:29:F5:F4:27:08:91:BE:4B:90";
 
 const sdkRoot = resolveAndroidSdkRoot();
 const adb = path.join(sdkRoot, "platform-tools", "adb");
@@ -38,6 +42,8 @@ runVisible("./gradlew", ["installDebug", "--console=plain"], {
   cwd: ANDROID_PROJECT,
   env: environment,
 });
+
+warnWhenGoogleSignInCannotWork();
 
 const launchOutput = runCaptured(adb, [
   "-s",
@@ -97,4 +103,30 @@ function selectDevice(): string {
     );
   }
   return only;
+}
+
+function warnWhenGoogleSignInCannotWork(): void {
+  const javaHome = process.env["JAVA_HOME"];
+  const keytool = javaHome === undefined ? "keytool" : path.join(javaHome, "bin", "keytool");
+  const listing = childProcess.spawnSync(
+    keytool,
+    [
+      "-list",
+      "-v",
+      "-keystore",
+      DEBUG_KEYSTORE,
+      "-alias",
+      "androiddebugkey",
+      "-storepass",
+      "android",
+    ],
+    { encoding: "utf8" },
+  );
+  const sha1 = /SHA1:\s*([0-9A-F:]+)/.exec(listing.stdout)?.[1];
+  if (sha1 === DEBUG_KEYSTORE_SHA1_WITH_OAUTH_CLIENT) {
+    return;
+  }
+  console.warn(
+    `Google sign-in will fail in this build: ${DEBUG_KEYSTORE} ${sha1 === undefined ? "could not be read with keytool" : `has the SHA-1 ${sha1}, which has no Android OAuth client`}. Copy the operator's debug keystore to this Mac (docs/mac-setup.md), or add an OAuth client for this certificate (docs/production-configuration.md#android-oauth-clients).`,
+  );
 }
