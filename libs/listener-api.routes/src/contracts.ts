@@ -216,6 +216,7 @@ export const ERROR_CODE = {
   RANGE_NOT_SATISFIABLE: "range-not-satisfiable",
   RATE_LIMITED: "rate-limited",
   REQUEST_TOO_LARGE: "request-too-large",
+  RETRY_NOT_POSSIBLE: "retry-not-possible",
   START_RATE_LIMITED: "start-rate-limited",
   UNSUPPORTED_MEDIA_TYPE: "unsupported-media-type",
 } as const;

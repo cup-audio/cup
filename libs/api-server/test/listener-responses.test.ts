@@ -642,3 +642,19 @@ test("a retried preparation reports only that it started", async () => {
     ),
   ).toEqual({ result: "started" });
 });
+
+test("a retry of a source URL that is not an HTML page is refused with its explanation", async () => {
+  const response = await request(`/api/audiobooks/${unsupportedContentTypeConversionId}/retry`, {
+    method: "POST",
+    headers: browserMutation,
+    body: {},
+  });
+
+  expect(response.status).toBe(409);
+  expect(await response.json()).toMatchObject({
+    error: {
+      code: "retry-not-possible",
+      message: "This link points to a PDF, not a web page. Cup can only read web pages.",
+    },
+  });
+});

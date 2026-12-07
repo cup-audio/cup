@@ -10,11 +10,13 @@ import { CupError } from "@cup/errors";
 
 import type { ApiServerEnvironment } from "#src/api-server-environment.ts";
 
+type ConversionFailure = { failureCategory: ConversionFailureCategory; explanation: string };
+
 export type ConversionReader = {
   artifactPrefix: string;
   getConversion(): Promise<
     | (Pick<GrantConversion, "sourceUrl" | "status" | "lastStartedPhase"> & {
-        failure?: { failureCategory: ConversionFailureCategory; explanation: string };
+        failure?: ConversionFailure;
       })
     | undefined
   >;
@@ -41,20 +43,8 @@ export function resolveConversionReader(
         if (!conversion) {
           return undefined;
         }
-        const { sourceUrl, status, lastStartedPhase, outcome } = conversion;
-        return {
-          sourceUrl,
-          status,
-          lastStartedPhase,
-          ...(outcome?.status === "failed"
-            ? {
-                failure: {
-                  failureCategory: outcome.failureCategory,
-                  explanation: outcome.explanation,
-                },
-              }
-            : {}),
-        };
+        const { outcome } = conversion;
+        return toReaderConversion(conversion, outcome?.status === "failed" ? outcome : undefined);
       },
       getReadyAudiobookReference: async () => {
         if ((await account.inspect()).state !== "active") {
@@ -82,23 +72,36 @@ export function resolveConversionReader(
       if (!conversion) {
         return undefined;
       }
-      const { sourceUrl, status, lastStartedPhase } = conversion;
-      return {
-        sourceUrl,
-        status,
-        lastStartedPhase,
-        ...(conversion.status === "failed"
-          ? {
-              failure: {
-                failureCategory: conversion.failureCategory,
-                explanation: conversion.explanation,
-              },
-            }
-          : {}),
-      };
+      return toReaderConversion(
+        conversion,
+        conversion.status === "failed" ? conversion : undefined,
+      );
     },
     getReadyAudiobookReference: () => grant.getReadyAudiobookReference(conversionId),
     listAudioSegments: () => grant.listAudioSegments(conversionId),
     getAvailableMilliseconds: async () => (await grant.inspect()).duration.availableMilliseconds,
+  };
+}
+
+function toReaderConversion(
+  {
+    sourceUrl,
+    status,
+    lastStartedPhase,
+  }: Pick<GrantConversion, "sourceUrl" | "status" | "lastStartedPhase">,
+  failure: ConversionFailure | undefined,
+) {
+  return {
+    sourceUrl,
+    status,
+    lastStartedPhase,
+    ...(failure === undefined
+      ? {}
+      : {
+          failure: {
+            failureCategory: failure.failureCategory,
+            explanation: failure.explanation,
+          },
+        }),
   };
 }

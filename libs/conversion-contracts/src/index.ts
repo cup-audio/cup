@@ -16,6 +16,9 @@ export const conversionFailureCategories = [
 ] as const;
 export const conversionFailureCategorySchema = z.enum(conversionFailureCategories);
 export type ConversionFailureCategory = z.infer<typeof conversionFailureCategorySchema>;
+export function isRetryableFailureCategory(category: ConversionFailureCategory): boolean {
+  return category !== "unsupported-content-type";
+}
 
 export const ConversionPhase = {
   CONVERSION_START: "conversion-start",
