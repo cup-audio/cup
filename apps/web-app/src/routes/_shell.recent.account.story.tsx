@@ -49,6 +49,11 @@ export const SignOutWhileDeletionScheduled = accountStory({
   state: "deletion_scheduled",
   handlers: [confirmedLogout],
 });
+export const SignOutCannotClearSession = accountStory({
+  path: "/recent/account",
+  sessionRemovalFails: true,
+  handlers: [confirmedLogout],
+});
 export const SignOutUnconfirmed = accountStory({
   path: "/recent/account",
   handlers: [http.post("*/__story/auth/v1/logout", () => HttpResponse.error())],

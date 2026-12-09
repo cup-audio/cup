@@ -9,6 +9,7 @@ import {
 } from "xstate";
 import { z } from "zod";
 
+import { SignOutUnconfirmedError } from "#src/errors.ts";
 import { reportFailure } from "#src/report-failure.ts";
 
 export type Reply<Value> = {
@@ -410,14 +411,7 @@ export const accountSessionMachine = accountSessionSetup.createMachine({
                   if (context.isRevocationConfirmed) {
                     enq(() => resolveAll(replies));
                   } else {
-                    enq(() =>
-                      rejectAll(
-                        replies,
-                        new Error(
-                          "Signed out on this device. Server session revocation could not be confirmed.",
-                        ),
-                      ),
-                    );
+                    enq(() => rejectAll(replies, new SignOutUnconfirmedError()));
                   }
                   return {
                     target: "#accountSession.connected.ready",
