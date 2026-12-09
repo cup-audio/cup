@@ -157,7 +157,12 @@ function createAudiobookSchema<NarrationDocument extends z.ZodType>(
       status: z.literal("pending"),
       preparationPhase: pendingPreparationPhaseSchema,
     }),
-    z.object({ ...readerBase, status: z.literal("failed"), explanation: z.string() }),
+    z.object({
+      ...readerBase,
+      status: z.literal("failed"),
+      explanation: z.string(),
+      isRetryable: z.boolean(),
+    }),
     z.object({
       ...preparedBase,
       status: z.literal("insufficient-duration"),
@@ -211,6 +216,7 @@ export const ERROR_CODE = {
   RANGE_NOT_SATISFIABLE: "range-not-satisfiable",
   RATE_LIMITED: "rate-limited",
   REQUEST_TOO_LARGE: "request-too-large",
+  RETRY_NOT_POSSIBLE: "retry-not-possible",
   START_RATE_LIMITED: "start-rate-limited",
   UNSUPPORTED_MEDIA_TYPE: "unsupported-media-type",
 } as const;

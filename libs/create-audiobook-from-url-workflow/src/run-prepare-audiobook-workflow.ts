@@ -32,10 +32,11 @@ import type {
   NarrationLanguageDetectionRunner,
   SelectionChunkRunner,
 } from "@cup/narration-source-analysis";
-import type {
-  CoverImageDeclaration,
-  SourceMaterialPreparer,
-  CoverImageLoader,
+import {
+  type CoverImageDeclaration,
+  type SourceMaterialPreparer,
+  type CoverImageLoader,
+  UnsupportedContentTypeError,
 } from "@cup/prepare-source-material";
 import { logEvent, setConversionScope } from "@cup/telemetry.cloudflare";
 import { TELEMETRY_ATTRIBUTES } from "@cup/telemetry.core";
@@ -136,7 +137,7 @@ export async function runPrepareAudiobookWorkflow({
 
   const result = await (async () => {
     try {
-      const sourceMaterial = await step.do(
+      const preparedSourceMaterial = await step.do(
         phaseStepName(
           ConversionPhase.SOURCE_MATERIAL_PREPARATION,
           "prepare audiobook source material",
@@ -144,9 +145,21 @@ export async function runPrepareAudiobookWorkflow({
         PREPARE_STEP_CONFIG,
         async () => {
           await execution.phaseStarted(ConversionPhase.SOURCE_MATERIAL_PREPARATION);
-          return services.prepareSourceMaterial(sourceUrl);
+          try {
+            return await services.prepareSourceMaterial(sourceUrl);
+          } catch (error) {
+            if (error instanceof UnsupportedContentTypeError) {
+              return { unsupportedMediaType: error.mediaType };
+            }
+            throw error;
+          }
         },
       );
+      if ("unsupportedMediaType" in preparedSourceMaterial) {
+        failureCategory = "unsupported-content-type";
+        throw new UnsupportedContentTypeError(preparedSourceMaterial.unsupportedMediaType);
+      }
+      const sourceMaterial = preparedSourceMaterial;
 
       await step.do(
         phaseStepName(
@@ -300,6 +313,18 @@ export async function runPrepareAudiobookWorkflow({
         phaseStepName(ConversionPhase.FINALIZATION, "create failed conversion outcome"),
         PROCESSING_STEP_CONFIG,
         async () => {
+          if (error instanceof UnsupportedContentTypeError) {
+            logEvent(
+              "unsupported-content-type",
+              "The source URL leads to something other than an HTML page; the preparation fails.",
+              {
+                attributes: {
+                  [TELEMETRY_ATTRIBUTES.CONVERSION_ID]: conversionId,
+                  "http.response.header.content-type": error.mediaType,
+                },
+              },
+            );
+          }
           if (error instanceof ContentLimitError) {
             logEvent(
               "content-limit",
@@ -314,13 +339,17 @@ export async function runPrepareAudiobookWorkflow({
             );
           }
           await execution.phaseStarted(ConversionPhase.FINALIZATION);
+          const isExpectedFailure =
+            error instanceof ContentLimitError || error instanceof UnsupportedContentTypeError;
           return {
             failureCategory,
             explanation:
               error instanceof ContentLimitError
                 ? "The source content exceeds the narration limit of 40,000 characters or 200 chunks."
-                : "Preparation failed. Retry to load this track.",
-            ...(error instanceof ContentLimitError ? {} : { diagnosticReference: uuid4() }),
+                : error instanceof UnsupportedContentTypeError
+                  ? describeUnsupportedContentType(error.mediaType)
+                  : "Preparation failed. Retry to load this track.",
+            ...(isExpectedFailure ? {} : { diagnosticReference: uuid4() }),
             cleanupState: "pending" as const,
             completedAtMs: Temporal.Now.instant().epochMilliseconds,
           };
@@ -540,6 +569,34 @@ function logMissingCoverImage(conversionId: string, cause: MissingCoverImageCaus
       error: cause.error,
     },
   );
+}
+
+function describeUnsupportedContentType(mediaType: string): string {
+  return `This link points to ${describeMediaType(mediaType)}, not a web page. Cup can only read web pages.`;
+}
+
+function describeMediaType(mediaType: string): string {
+  if (mediaType === "application/pdf") {
+    return "a PDF";
+  }
+  if (mediaType === "text/plain") {
+    return "plain text";
+  }
+  const [type] = mediaType.split("/");
+  switch (type) {
+    case "image": {
+      return "an image";
+    }
+    case "audio": {
+      return "an audio file";
+    }
+    case "video": {
+      return "a video";
+    }
+    default: {
+      return "a file";
+    }
+  }
 }
 
 class ContentLimitError extends CupError {

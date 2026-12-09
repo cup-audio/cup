@@ -9,6 +9,7 @@ export {
   type LoadedSourcePage,
   type SourcePageLoader,
   type PrepareOptions,
+  UnsupportedContentTypeError,
   prepareSourceMaterial,
   prepareLoadedSourcePage,
   loadPublicSourcePage,

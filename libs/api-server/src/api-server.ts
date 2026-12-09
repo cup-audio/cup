@@ -9,7 +9,7 @@ import { Temporal } from "temporal-polyfill";
 
 import type { AccountAllowanceAdjustmentResult } from "@cup/accounts/contracts";
 import { countNarrationTextCharactersBySegment } from "@cup/audiobook-production";
-import { findNarrationTrackDurations } from "@cup/conversion-contracts";
+import { findNarrationTrackDurations, isRetryableFailureCategory } from "@cup/conversion-contracts";
 import {
   clearGrantSessionCookie,
   createGrantSessionCookie,
@@ -570,7 +570,10 @@ const listenerApiHandlers: ListenerApiHandlers<ApiServerEnvironment> = {
         {
           ...base,
           status: "failed",
-          explanation: "Preparation failed. Retry to load this track.",
+          ...(conversion.failure !== undefined &&
+          !isRetryableFailureCategory(conversion.failure.failureCategory)
+            ? { explanation: conversion.failure.explanation, isRetryable: false }
+            : { explanation: "Preparation failed. Retry to load this track.", isRetryable: true }),
         } satisfies AudiobookResponse,
         200,
       );
@@ -676,6 +679,12 @@ const listenerApiHandlers: ListenerApiHandlers<ApiServerEnvironment> = {
           401,
         );
       }
+    }
+    const failure = (
+      await resolveConversionReader(context.env, conversionId, owner).getConversion()
+    )?.failure;
+    if (failure !== undefined && !isRetryableFailureCategory(failure.failureCategory)) {
+      return jsonError(context.get("traceId"), "retry-not-possible", failure.explanation, 409);
     }
     const dispatch = resolveConversionDispatch(context.env, conversionId, owner);
     const audiobook = await loadReadyAudiobookFromEnvironment(context.env, conversionId);

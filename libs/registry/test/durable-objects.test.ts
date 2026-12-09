@@ -1125,6 +1125,8 @@ test("a failed production reset rolls back old tables and can be retried", async
   expect(await grant.listConversions()).toEqual([]);
 });
 
+const DURATION_LEDGER_ADOPTION_INDEX = 3;
+
 test("adopting the duration ledger keeps a deployed grant's balance, segments, and projection", async () => {
   const name = "duration-ledger-adoption";
   const grant = grantStub(name);
@@ -1152,7 +1154,7 @@ test("adopting the duration ledger keeps a deployed grant's balance, segments, a
   await storage.exec("ALTER TABLE conversions DROP COLUMN narration_language");
   await revertDurationLedgerAdoption(storage);
   await storage.exec(
-    "DELETE FROM __drizzle_migrations WHERE created_at IN (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT 3)",
+    `DELETE FROM __drizzle_migrations WHERE created_at IN (SELECT created_at FROM __drizzle_migrations ORDER BY created_at DESC LIMIT ${grantMigrationCount - DURATION_LEDGER_ADOPTION_INDEX})`,
   );
   await grant.migrate();
 

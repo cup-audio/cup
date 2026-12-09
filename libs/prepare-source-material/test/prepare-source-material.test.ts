@@ -8,6 +8,7 @@ import {
   loadPublicSourcePage,
   prepareLoadedSourcePage,
   prepareSourceMaterial,
+  UnsupportedContentTypeError,
 } from "#src/prepare-source-material.ts";
 
 const SOURCE_URL = "https://publisher.example/story";
@@ -101,6 +102,7 @@ test("waits for rendered narration content without requiring an h1", async () =>
   const browser = {
     newPage: () =>
       Promise.resolve({
+        on: () => undefined,
         route: () => Promise.resolve(),
         context: () => ({ addCookies: () => Promise.resolve() }),
         goto: (_url: string, options: { waitUntil: string }) => {
@@ -704,6 +706,7 @@ test.each([
       modes.push(javaScriptEnabled);
       let installedCookies: unknown = [];
       return {
+        on: () => undefined,
         route: async () => {},
         context: () => ({
           addCookies: async (values) => {
@@ -856,6 +859,7 @@ test("keeps the static load's cover image when the rendered load declares none",
 test("reads the metadata descriptions from the loaded page's head and body", async () => {
   const browser = {
     newPage: async () => ({
+      on: () => undefined,
       route: async () => {},
       context: () => ({ addCookies: async () => {} }),
       goto: async () => ({ status: () => 200, url: () => SOURCE_URL }),
@@ -904,6 +908,7 @@ test("reads the metadata descriptions from the loaded page's head and body", asy
 test("reads the cover image declaration from the loaded page's head", async () => {
   const browser = {
     newPage: async () => ({
+      on: () => undefined,
       route: async () => {},
       context: () => ({ addCookies: async () => {} }),
       goto: async () => ({ status: () => 200, url: () => SOURCE_URL }),
@@ -942,6 +947,7 @@ function createDeclaringBrowser({
 }): Browser {
   return {
     newPage: async () => ({
+      on: () => undefined,
       route: async () => {},
       context: () => ({ addCookies: async () => {} }),
       goto: async () => ({ status: () => 200, url: () => SOURCE_URL }),
@@ -1035,6 +1041,7 @@ test("takes the declared language from the source page load it keeps", async () 
 test("reports the URL the source page was finally loaded from after redirects", async () => {
   const browser = {
     newPage: async () => ({
+      on: () => undefined,
       route: async () => {},
       context: () => ({ addCookies: async () => {} }),
       goto: async () => ({
@@ -1084,4 +1091,123 @@ test("carries the fetched URL of the kept load to the source material", async ()
   });
 
   expect(sourceMaterial.fetchedUrl).toBe("https://publisher.example/rendered");
+});
+
+type NavigationResponse = {
+  status(): number;
+  headers(): Record<string, string>;
+  request(): { isNavigationRequest(): boolean };
+  frame(): { parentFrame(): unknown };
+};
+
+function createNavigationBrowser({
+  contentType,
+  status = 200,
+  gotoError,
+  onWaitForFunction = () => {},
+}: {
+  contentType: string | undefined;
+  status?: number;
+  gotoError?: Error;
+  onWaitForFunction?: () => void;
+}): Browser {
+  return {
+    newPage: async () => {
+      const responseListeners: Array<(response: NavigationResponse) => void> = [];
+      return {
+        on: (_event: "response", listener: (response: NavigationResponse) => void) => {
+          responseListeners.push(listener);
+        },
+        route: async () => {},
+        context: () => ({ addCookies: async () => {} }),
+        goto: async () => {
+          for (const listener of responseListeners) {
+            listener({
+              status: () => status,
+              headers: () => (contentType === undefined ? {} : { "content-type": contentType }),
+              request: () => ({ isNavigationRequest: () => true }),
+              frame: () => ({ parentFrame: () => null }),
+            });
+          }
+          if (gotoError !== undefined) {
+            throw gotoError;
+          }
+          return { status: () => status, url: () => SOURCE_URL };
+        },
+        evaluate: async () => {},
+        waitForFunction: async () => {
+          onWaitForFunction();
+        },
+        locator: () => ({
+          innerHTML: async () => "<p>Source content</p>",
+          getAttribute: async () => null,
+        }),
+        title: async () => "Source title",
+        close: async () => {},
+      };
+    },
+  };
+}
+
+test.each([
+  ["application/pdf", "application/pdf"],
+  ["image/png", "image/png"],
+  ["Text/Plain; charset=utf-8", "text/plain"],
+])(
+  "refuses a source URL that responds with %s before waiting for page content",
+  async (contentType, mediaType) => {
+    let contentWaits = 0;
+    const browser = createNavigationBrowser({
+      contentType,
+      onWaitForFunction: () => {
+        contentWaits += 1;
+      },
+    });
+
+    const load = loadPublicSourcePage({ browser, javaScriptEnabled: true, url: SOURCE_URL });
+
+    await expect(load).rejects.toThrow(UnsupportedContentTypeError);
+    await expect(load).rejects.toMatchObject({ mediaType });
+    expect(contentWaits).toBe(0);
+  },
+);
+
+test("refuses a non-HTML source URL whose navigation the browser turned into a download", async () => {
+  const browser = createNavigationBrowser({
+    contentType: "application/pdf",
+    gotoError: new Error("page.goto: Download is starting"),
+  });
+
+  await expect(
+    loadPublicSourcePage({ browser, javaScriptEnabled: false, url: SOURCE_URL }),
+  ).rejects.toMatchObject({ name: "UnsupportedContentTypeError", mediaType: "application/pdf" });
+});
+
+test.each(["text/html; charset=utf-8", "application/xhtml+xml", undefined])(
+  "loads a source page that responds with content type %s",
+  async (contentType) => {
+    const browser = createNavigationBrowser({ contentType });
+
+    await expect(
+      loadPublicSourcePage({ browser, javaScriptEnabled: false, url: SOURCE_URL }),
+    ).resolves.toMatchObject({ bodyHtml: "<p>Source content</p>", responseStatus: 200 });
+  },
+);
+
+test("leaves an HTTP error response to the status check whatever its content type", async () => {
+  const browser = createNavigationBrowser({ contentType: "text/plain", status: 404 });
+
+  await expect(
+    loadPublicSourcePage({ browser, javaScriptEnabled: false, url: SOURCE_URL }),
+  ).resolves.toMatchObject({ responseStatus: 404 });
+});
+
+test("fails preparation with the unsupported content type instead of the load failures", async () => {
+  const preparation = prepareSourceMaterial({
+    browser: createNavigationBrowser({ contentType: "application/pdf" }),
+    url: SOURCE_URL,
+  });
+
+  await expect(preparation).rejects.toThrow(UnsupportedContentTypeError);
+  await expect(preparation).rejects.toMatchObject({ mediaType: "application/pdf" });
 });

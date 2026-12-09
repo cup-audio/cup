@@ -218,12 +218,14 @@ function AudiobookPage({
           >
             {audiobook.explanation}
           </p>
-          <DSButton
-            disabled={retry.isPending || !audiobook.canGenerate}
-            onClick={() => retry.mutate()}
-          >
-            Retry
-          </DSButton>
+          {audiobook.isRetryable && (
+            <DSButton
+              disabled={retry.isPending || !audiobook.canGenerate}
+              onClick={() => retry.mutate()}
+            >
+              Retry
+            </DSButton>
+          )}
         </section>
       </DetailLayout>
     );
@@ -773,7 +775,9 @@ function offersRetry(audiobook: Audiobook): boolean {
     case "synthesizing": {
       return false;
     }
-    case "failed":
+    case "failed": {
+      return audiobook.isRetryable;
+    }
     case "insufficient-duration": {
       return true;
     }

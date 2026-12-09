@@ -67,6 +67,7 @@ const TWITTER_IMAGE_URL_PROPERTIES = ["twitter:image", "twitter:image:src"] as c
 const METADATA_TITLE_PROPERTIES = ["og:title", "twitter:title"] as const;
 const DOCUMENT_TITLE_SEPARATOR_PATTERN = /(\s[|·•»–—-]\s)/u;
 const RENDERED_SOURCE_PAGE_READY_TIMEOUT_MS = 30_000;
+const HTML_MEDIA_TYPES: ReadonlySet<string> = new Set(["text/html", "application/xhtml+xml"]);
 const RENDERED_SOURCE_PAGE_READINESS = {
   minimumBlockCount: 2,
   minimumLongTextLength: 500,
@@ -87,7 +88,14 @@ const NON_PUBLIC_IPV4_RANGES: ReadonlyArray<readonly [number, number]> = [
 ];
 
 type RenderedSourcePageReadinessOptions = typeof RENDERED_SOURCE_PAGE_READINESS;
+type SourcePageResponse = {
+  status(): number;
+  headers(): Record<string, string>;
+  request(): { isNavigationRequest(): boolean };
+  frame(): { parentFrame(): unknown };
+};
 type SourcePage = {
+  on(event: "response", listener: (response: SourcePageResponse) => void): unknown;
   route(pattern: string, handler: (route: InterceptedRoute) => Promise<void>): Promise<unknown>;
   context(): {
     addCookies(cookies: SourcePageCookie[]): Promise<void>;
@@ -139,6 +147,16 @@ export type SourceMaterial = {
 };
 
 export type SourceMaterialPreparer = (url: string) => Promise<SourceMaterial>;
+
+export class UnsupportedContentTypeError extends CupError {
+  readonly mediaType: string;
+
+  constructor(mediaType: string) {
+    super(`Expected the source URL to lead to an HTML page, not ${mediaType}`);
+    this.name = "UnsupportedContentTypeError";
+    this.mediaType = mediaType;
+  }
+}
 
 export type LoadSourcePageOptions = {
   cookies?: SourcePageCookie[];
@@ -198,6 +216,12 @@ export async function prepareSourceMaterial({
   const failures = results.flatMap((result) =>
     result.status === "rejected" ? [result.reason] : [],
   );
+  const unsupportedContentType = failures.find(
+    (failure) => failure instanceof UnsupportedContentTypeError,
+  );
+  if (unsupportedContentType !== undefined) {
+    throw unsupportedContentType;
+  }
   const failureDescriptions = results.map((result, resultIndex) => {
     const loadMode = SOURCE_PAGE_JAVASCRIPT_MODES[resultIndex] ? "rendered" : "static";
     return `${loadMode}: ${result.status === "rejected" ? describeError(result.reason) : "no usable source material"}`;
@@ -400,7 +424,20 @@ export async function loadPublicSourcePage({
     if (cookies.length > 0) {
       await page.context().addCookies(cookies);
     }
-    const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    let navigationResponse: SourcePageResponse | undefined;
+    page.on("response", (candidate) => {
+      if (candidate.request().isNavigationRequest() && candidate.frame().parentFrame() === null) {
+        navigationResponse = candidate;
+      }
+    });
+    let response: Awaited<ReturnType<SourcePage["goto"]>>;
+    try {
+      response = await page.goto(url, { waitUntil: "domcontentloaded" });
+    } catch (error) {
+      assertHtmlNavigationResponse(navigationResponse);
+      throw error;
+    }
+    assertHtmlNavigationResponse(navigationResponse);
 
     if (!response) {
       throw new CupError("Expected source-page navigation to return an HTTP response");
@@ -473,6 +510,18 @@ export async function loadPublicSourcePage({
     };
   } finally {
     await page.close();
+  }
+}
+
+function assertHtmlNavigationResponse(response: SourcePageResponse | undefined): void {
+  if (response === undefined || response.status() < 200 || response.status() >= 300) {
+    return;
+  }
+
+  const mediaType = response.headers()["content-type"]?.split(";")[0]?.trim().toLowerCase();
+
+  if (mediaType !== undefined && mediaType.length > 0 && !HTML_MEDIA_TYPES.has(mediaType)) {
+    throw new UnsupportedContentTypeError(mediaType);
   }
 }
 

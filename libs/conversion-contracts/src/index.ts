@@ -6,6 +6,7 @@ import { CupError } from "@cup/errors";
 export const conversionFailureCategories = [
   "workflow-start",
   "source-preparation",
+  "unsupported-content-type",
   "content-selection",
   "content-limit",
   "narration-synthesis",
@@ -15,6 +16,9 @@ export const conversionFailureCategories = [
 ] as const;
 export const conversionFailureCategorySchema = z.enum(conversionFailureCategories);
 export type ConversionFailureCategory = z.infer<typeof conversionFailureCategorySchema>;
+export function isRetryableFailureCategory(category: ConversionFailureCategory): boolean {
+  return category !== "unsupported-content-type";
+}
 
 export const ConversionPhase = {
   CONVERSION_START: "conversion-start",

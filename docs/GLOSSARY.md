@@ -176,7 +176,7 @@ _Avoid_: grant credential, user session
 
 ## conversion status
 
-The state of a conversion: pending while its narration document is being prepared; synthesizing while audio is generated for any of its segments, during which the text can already be read; ready when every segment has audio or a final failure; failed when preparation could not finish; or insufficient duration when the narration document needs more than the available duration, in which case the document stays readable and synthesis can be requested again.
+The state of a conversion: pending while its narration document is being prepared; synthesizing while audio is generated for any of its segments, during which the text can already be read; ready when every segment has audio or a final failure; failed when preparation could not finish, including when the source URL leads to something other than an HTML page, such as a PDF, which a retry cannot change; or insufficient duration when the narration document needs more than the available duration, in which case the document stays readable and synthesis can be requested again.
 
 _Avoid_: workflow status
 

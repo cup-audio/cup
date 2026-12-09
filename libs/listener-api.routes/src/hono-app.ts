@@ -326,6 +326,7 @@ const retryConversionRoute = createRoute({
     401: errorResponse("Authorization required."),
     403: errorResponse("Blocked."),
     404: errorResponse("Not found."),
+    409: errorResponse("The preparation failed in a way a retry cannot change."),
     500: errorResponse("Unavailable."),
   },
 });

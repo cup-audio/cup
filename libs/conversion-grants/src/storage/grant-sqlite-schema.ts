@@ -53,6 +53,7 @@ const CONVERSION_STATUSES = ["pending", "ready", "failed"] as const;
 const FAILURE_CATEGORIES = [
   "workflow-start",
   "source-preparation",
+  "unsupported-content-type",
   "content-selection",
   "content-limit",
   "narration-synthesis",
@@ -93,7 +94,7 @@ export const conversions = sqliteTable(
     check("conversion_phase", sql`${table.lastStartedPhase} IN (${CONVERSION_PHASE_SQL_LIST})`),
     check(
       "conversion_failure_category",
-      sql`${table.failureCategory} IS NULL OR ${table.failureCategory} IN ('workflow-start', 'source-preparation', 'content-selection', 'content-limit', 'narration-synthesis', 'audiobook-assembly', 'workflow-platform', 'internal')`,
+      sql`${table.failureCategory} IS NULL OR ${table.failureCategory} IN ('workflow-start', 'source-preparation', 'unsupported-content-type', 'content-selection', 'content-limit', 'narration-synthesis', 'audiobook-assembly', 'workflow-platform', 'internal')`,
     ),
     check(
       "conversion_cleanup_state",

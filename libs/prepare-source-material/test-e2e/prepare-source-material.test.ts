@@ -13,6 +13,7 @@ import {
   prepareLoadedSourcePage,
   prepareSourceMaterial,
   loadPublicSourcePage,
+  UnsupportedContentTypeError,
 } from "#src/prepare-source-material.ts";
 
 const test = base.extend(telemetryRequestGuard);
@@ -286,6 +287,31 @@ for (const javaScriptEnabled of [false, true]) {
   });
 }
 
+test("fails a PDF source URL before waiting for page content", async ({
+  browser: playwrightBrowser,
+}) => {
+  let contentWaits = 0;
+  const browser = createSingleSourcePageBrowser(
+    playwrightBrowser,
+    Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"),
+    {
+      contentType: "application/pdf",
+      onWaitForFunction: () => {
+        contentWaits += 1;
+      },
+    },
+  );
+
+  const preparation = prepareSourceMaterial({
+    browser,
+    url: "https://publisher.example/report.pdf",
+  });
+
+  await expect(preparation).rejects.toThrow(UnsupportedContentTypeError);
+  await expect(preparation).rejects.toMatchObject({ mediaType: "application/pdf" });
+  expect(contentWaits).toBe(0);
+});
+
 const COVER_IMAGE_BYTES = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAX+XDSwAAAABJRU5ErkJggg==",
   "base64",
@@ -346,25 +372,32 @@ test("loads a cover image as a browser navigation carrying the source page as re
 
 function createSingleSourcePageBrowser(
   playwrightBrowser: Browser,
-  sourcePageHtml: string,
+  sourcePageBody: string | Buffer,
+  {
+    contentType = "text/html",
+    onWaitForFunction = () => {},
+  }: { contentType?: string; onWaitForFunction?: () => void } = {},
 ): SourceMaterialBrowser {
   return {
     newPage: async (options) => {
       const page = await playwrightBrowser.newPage(options);
 
       return {
+        on: (event, listener) => page.on(event, listener),
         route: (pattern, handler) =>
           page.route(pattern, (route) =>
             handler({
               request: () => route.request(),
               abort: (errorCode) => route.abort(errorCode),
-              continue: () => route.fulfill({ body: sourcePageHtml, contentType: "text/html" }),
+              continue: () => route.fulfill({ body: sourcePageBody, contentType }),
             }),
           ),
         context: () => page.context(),
         goto: (url, gotoOptions) => page.goto(url, gotoOptions),
-        waitForFunction: (pageFunction, argument, waitOptions) =>
-          page.waitForFunction(pageFunction, argument, waitOptions),
+        waitForFunction: (pageFunction, argument, waitOptions) => {
+          onWaitForFunction();
+          return page.waitForFunction(pageFunction, argument, waitOptions);
+        },
         evaluate: (pageFunction, attributeName) => page.evaluate(pageFunction, attributeName),
         locator: (selector) => page.locator(selector),
         title: () => page.title(),
@@ -413,6 +446,7 @@ function createFixtureBrowser(
         serviceWorkers: "block",
       });
       return {
+        on: (event, listener) => page.on(event, listener),
         route: (pattern, handler) =>
           page.route(pattern, (route) =>
             handler({
