@@ -2,10 +2,8 @@ import { delay, http, HttpResponse } from "msw";
 
 import { accountStory } from "#src/ui-gallery/account-fixtures.jsx";
 
-const confirmedLogout = http.post(
-  "*/__story/auth/v1/logout",
-  () => new HttpResponse(null, { status: 204 }),
-);
+const LOGOUT_PATH = "*/__story/auth/v1/logout";
+const confirmedLogout = http.post(LOGOUT_PATH, () => new HttpResponse(null, { status: 204 }));
 
 export const ActiveAccount = accountStory({ path: "/recent/account" });
 export const LoadingAccount = accountStory({
@@ -56,5 +54,5 @@ export const SignOutCannotClearSession = accountStory({
 });
 export const SignOutUnconfirmed = accountStory({
   path: "/recent/account",
-  handlers: [http.post("*/__story/auth/v1/logout", () => HttpResponse.error())],
+  handlers: [http.post(LOGOUT_PATH, () => HttpResponse.error())],
 });
