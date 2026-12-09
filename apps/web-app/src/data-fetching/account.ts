@@ -3,13 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { accountStartResponseSchema } from "@cup/listener-api.routes";
 
-import {
-  authStateSnapshot,
-  isSignedInAs,
-  signIn,
-  signOut,
-  type SignInMethod,
-} from "#src/auth/account-session.js";
+import { isSignedInAs, signIn, signOut, type SignInMethod } from "#src/auth/account-session.js";
 import {
   readPendingAccountConversion,
   storePendingAccountConversion,
@@ -19,7 +13,7 @@ import {
 import { requestApi } from "#src/data-fetching/api-request.js";
 import { queryClient } from "#src/data-fetching/query-client.js";
 import { QUERY_KEYS } from "#src/data-fetching/query-keys.js";
-import { RpcError, SignInCancelledError, UserFacingError } from "#src/errors.js";
+import { RpcError, SignInCancelledError } from "#src/errors.js";
 
 export const accountQuery = (subject: string) =>
   queryOptions({
@@ -55,19 +49,7 @@ export function useSignInMutation() {
 export function useSignOutMutation() {
   return useMutation({
     meta: { errorTitle: "Sign-out did not finish." },
-    mutationFn: async () => {
-      try {
-        await signOut();
-      } catch (error) {
-        if (authStateSnapshot().status !== "signed-out") {
-          throw error;
-        }
-        throw new UserFacingError({
-          title: "Signed out on this device, but the server could not confirm it.",
-          cause: error,
-        });
-      }
-    },
+    mutationFn: signOut,
   });
 }
 

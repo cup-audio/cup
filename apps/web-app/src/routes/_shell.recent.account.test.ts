@@ -241,6 +241,21 @@ test("a listener whose account deletion is scheduled can sign out", async ({ mou
   await expect(component.getByText("Just listen.")).toBeVisible();
 });
 
+test("a sign-out that cannot clear the session from the device says it did not finish", async ({
+  page,
+  mount,
+}) => {
+  await mount("routes/_shell.recent.account/SignOutCannotClearSession");
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Sign out" })
+    .click();
+
+  const notifications = page.getByRole("region", { name: "Notifications" });
+  await expect(notifications.getByText("Sign-out did not finish.")).toBeVisible();
+  await expect(notifications.getByText(/Signed out on this device/)).toHaveCount(0);
+});
+
 test("a sign-out the server cannot confirm still signs out and says so", async ({
   mount,
   page,

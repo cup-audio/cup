@@ -23,6 +23,13 @@ export class UserFacingError extends Error {
   }
 }
 
+export class SignOutUnconfirmedError extends UserFacingError {
+  constructor() {
+    super({ title: "Signed out on this device, but the server could not confirm it." });
+    this.name = "SignOutUnconfirmedError";
+  }
+}
+
 export class SignInCancelledError extends UserFacingError {
   constructor({ cause }: { cause?: unknown } = {}) {
     super({ title: "Google sign-in was cancelled.", cause });

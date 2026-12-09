@@ -21,6 +21,7 @@ export function accountStory({
   userMetadata = { name: "Verena Handler-Kunze" },
   isSignedOut = false,
   isColdStart = false,
+  sessionRemovalFails = false,
   handlers = [],
   play,
 }: {
@@ -32,6 +33,7 @@ export function accountStory({
   userMetadata?: Record<string, unknown>;
   isSignedOut?: boolean;
   isColdStart?: boolean;
+  sessionRemovalFails?: boolean;
   handlers?: RequestHandler[];
   play?: Story["play"];
 }): Story {
@@ -59,6 +61,9 @@ export function accountStory({
           setReady(true);
         }
         await ensureAuthInitialized();
+        if (sessionRemovalFails) {
+          failSessionRemoval();
+        }
         setReady(true);
       };
       void initialize().catch((failure: unknown) => setError(String(failure)));
@@ -122,6 +127,19 @@ export function accountStory({
       ),
     ],
   };
+}
+
+class SessionKeepingStorage extends Storage {
+  override removeItem(key: string) {
+    if (key === ACCOUNT_SESSION_STORAGE_KEY) {
+      throw new DOMException("The storage is unavailable.", "SecurityError");
+    }
+    super.removeItem(key);
+  }
+}
+
+function failSessionRemoval() {
+  Object.setPrototypeOf(window.localStorage, SessionKeepingStorage.prototype);
 }
 
 function storeAccountStorySession(
