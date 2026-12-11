@@ -2,11 +2,16 @@ import { css } from "@linaria/core";
 import { createFileRoute, type ErrorComponentProps } from "@tanstack/react-router";
 import React from "react";
 
+import {
+  ACCOUNT_DIALOG_VARIANTS,
+  AccountDialogPrototype,
+} from "#src/app/components/account-dialog-prototype.js";
 import { AccountLoadError, AccountLoading } from "#src/app/components/account-load-states.js";
 import { AccountSettings } from "#src/app/components/account-settings.js";
 import { CrashReportsSetting } from "#src/app/components/crash-reports-setting.js";
 import { DeleteAccountConfirmation } from "#src/app/components/delete-account-confirmation.js";
 import { PageTitle } from "#src/app/components/page-title.js";
+import { PrototypeSwitcher, usePrototypeVariant } from "#src/app/components/prototype-switcher.js";
 import { DSDialog } from "#src/app/design-system/dialog.js";
 import { useCloseRecentsDialog } from "#src/app/use-close-recents-dialog.js";
 import { useAccountSession } from "#src/auth/hooks.js";
@@ -38,6 +43,8 @@ export const Route = createFileRoute("/_shell/recent/account")({
 function AccountDialog(): React.ReactNode {
   const session = useAccountSession();
   const subject = session?.user.id;
+  const variant = usePrototypeVariant(ACCOUNT_DIALOG_VARIANTS);
+  const close = useCloseRecentsDialog(Route.id);
   const [step, setStep] = React.useState<"settings" | "delete">(() => {
     const pending = readPendingAccountChallenge();
     return pending?.action === "delete" && pending.subject === subject ? "delete" : "settings";
@@ -63,19 +70,39 @@ function AccountDialog(): React.ReactNode {
     );
   }
 
-  return (
-    <AccountDialogFrame>
-      {session && (
-        <AccountSettings
-          key={session.user.id}
-          subject={session.user.id}
-          email={session.user.email}
-          purpose="settings"
+  const switcher = <PrototypeSwitcher variants={ACCOUNT_DIALOG_VARIANTS} current={variant} />;
+  if (session && variant.key !== "A") {
+    return (
+      <>
+        <PageTitle name="Account" />
+        <AccountDialogPrototype
+          key={variant.key}
+          variantKey={variant.key}
+          session={session}
           onDeleteAccount={() => setStep("delete")}
+          onClose={close}
         />
-      )}
-      {hasCrashReportsSwitch() && <CrashReportsSetting />}
-    </AccountDialogFrame>
+        {switcher}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <AccountDialogFrame>
+        {session && (
+          <AccountSettings
+            key={session.user.id}
+            subject={session.user.id}
+            email={session.user.email}
+            purpose="settings"
+            onDeleteAccount={() => setStep("delete")}
+          />
+        )}
+        {hasCrashReportsSwitch() && <CrashReportsSetting />}
+      </AccountDialogFrame>
+      {switcher}
+    </>
   );
 }
 

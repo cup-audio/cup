@@ -56,3 +56,11 @@ export const SignOutUnconfirmed = accountStory({
   path: "/recent/account",
   handlers: [http.post(LOGOUT_PATH, () => HttpResponse.error())],
 });
+
+export const PrototypeB = accountStory({ path: "/recent/account?variant=B" });
+export const PrototypeC = accountStory({ path: "/recent/account?variant=C" });
+export const PrototypeD = accountStory({ path: "/recent/account?variant=D" });
+export const PrototypeBDeletionScheduled = accountStory({
+  path: "/recent/account?variant=B",
+  state: "deletion_scheduled",
+});
