@@ -189,16 +189,18 @@ test("the account dialog stays open while a deletion runs", async ({ mount, page
   await expect(dialog).toBeVisible();
 });
 
-test("the account dialog opens with focus on Close, not on a step that changes the account", async ({
-  mount,
-  page,
-}) => {
-  await mount("routes/_shell.recent.account/ConfirmRecovery");
-  const dialog = page.getByRole("dialog", { name: "Account settings" });
-  await expect(dialog.getByRole("button", { name: "Confirm recovery" })).toBeVisible();
+for (const story of ["ActiveAccount", "ConfirmRecovery", "ConfirmDeletionPending"]) {
+  test(`the account dialog opens with focus on itself, not on a button (${story})`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(`routes/_shell.recent.account/${story}`);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button").first()).toBeVisible();
 
-  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
-});
+    await expect(dialog).toBeFocused();
+  });
+}
 
 test("the account still loading is marked as a loading state", async ({ mount, page }) => {
   await mount("routes/_shell.recent.account/LoadingAccount");

@@ -94,7 +94,6 @@ function AccountDialogFrame({
 }): React.JSX.Element {
   const close = useCloseRecentsDialog(Route.id);
   const isConfirmationPending = useIsAccountConfirmationPending();
-  const closeButtonRef = React.useRef<HTMLButtonElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
 
   return (
@@ -110,12 +109,11 @@ function AccountDialogFrame({
         }}
         initialFocus={() =>
           (focusesFirstField && contentRef.current?.querySelector("input")) ||
-          closeButtonRef.current
+          contentRef.current?.closest<HTMLElement>('[role="dialog"]')
         }
         finalFocus={undefined}
         title={title}
         cancelButtonDisabled={isConfirmationPending}
-        cancelButtonRef={closeButtonRef}
         buttonGroupChildren={buttonGroupChildren}
       >
         <div

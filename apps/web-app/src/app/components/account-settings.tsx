@@ -24,6 +24,18 @@ const styles = {
     margin-block-start: var(--spacing-base);
     list-style: none;
   `,
+  dangerZone: css`
+    display: grid;
+    gap: 4px;
+    padding-block-start: calc(2 * var(--spacing-base));
+    margin-block-start: var(--spacing-base);
+    border-top: 1px solid var(--color-ink-8);
+  `,
+  dangerZoneHeading: css`
+    color: var(--color-error);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  `,
   row: css`
     display: flex;
     gap: var(--spacing-gutter);
@@ -44,6 +56,9 @@ const styles = {
       color: var(--color-ink-40);
       cursor: default;
     }
+  `,
+  danger: css`
+    color: var(--color-error);
   `,
 } as const;
 
@@ -120,27 +135,50 @@ function SettingsRows({
 }): React.ReactNode {
   const signOut = useSignOutMutation();
   const isDisabled = isConfirmationPending || signOut.isPending;
+  const dangerZoneHeadingId = React.useId();
 
   return (
-    <ul className={styles.rows}>
-      <SettingsRow disabled={isDisabled} opensStep={false} onClick={() => signOut.mutate()}>
-        Sign out
-      </SettingsRow>
-      {isAccountActive && (
-        <SettingsRow disabled={isDisabled} opensStep onClick={onDeleteAccount}>
-          Delete account
+    <>
+      <ul className={styles.rows}>
+        <SettingsRow disabled={isDisabled} opensStep={false} onClick={() => signOut.mutate()}>
+          Sign out
         </SettingsRow>
+      </ul>
+      {isAccountActive && (
+        <section aria-labelledby={dangerZoneHeadingId} className={styles.dangerZone}>
+          <h3
+            id={dangerZoneHeadingId}
+            className={composeClassnames(textStyles.label, styles.dangerZoneHeading)}
+          >
+            Danger zone
+          </h3>
+          <ul className={styles.rows}>
+            <SettingsRow
+              className={styles.danger}
+              disabled={isDisabled}
+              opensStep
+              onClick={onDeleteAccount}
+            >
+              Delete account
+            </SettingsRow>
+          </ul>
+          <p className={composeClassnames(textStyles.tagline, styles.email)}>
+            You can recover your account within 7 days.
+          </p>
+        </section>
       )}
-    </ul>
+    </>
   );
 }
 
 function SettingsRow({
+  className,
   disabled,
   opensStep,
   onClick,
   children,
 }: {
+  className?: string;
   disabled: boolean;
   opensStep: boolean;
   onClick: (() => void) | undefined;
@@ -150,7 +188,7 @@ function SettingsRow({
     <li>
       <button
         type="button"
-        className={composeClassnames(textStyles.paragraph, styles.row)}
+        className={composeClassnames(textStyles.paragraph, styles.row, className)}
         disabled={disabled}
         onClick={onClick}
       >
