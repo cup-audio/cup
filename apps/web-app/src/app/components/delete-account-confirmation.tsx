@@ -10,6 +10,8 @@ import { composeClassnames } from "#src/app/utils.js";
 import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.js";
 import { signInCompletesInPlace } from "#src/platform/account-auth.js";
 
+export const RECOVERY_WINDOW_NOTE = "You can recover your account within 7 days.";
+
 const styles = {
   description: css`
     display: grid;
@@ -90,7 +92,7 @@ export function DeleteAccountConfirmation({
   const content = (
     <>
       <div className={composeClassnames(textStyles.paragraph, styles.description)}>
-        <p>You can recover your account within 7 days.</p>
+        <p>{RECOVERY_WINDOW_NOTE}</p>
         {!hasReturnedFromSignIn && <p>Confirm the deletion by typing your email address below</p>}
       </div>
       {!hasReturnedFromSignIn && (

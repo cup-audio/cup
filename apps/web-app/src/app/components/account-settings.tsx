@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { Temporal } from "temporal-polyfill";
 
+import { RECOVERY_WINDOW_NOTE } from "#src/app/components/delete-account-confirmation.js";
 import { DSButton } from "#src/app/design-system/button.js";
 import { ArrowRightIcon } from "#src/app/design-system/icons.js";
 import { textStyles } from "#src/app/design-system/text-styles.js";
@@ -12,7 +13,7 @@ import { useAccountConfirmation } from "#src/data-fetching/account-confirmation.
 import { accountQuery, useSignOutMutation } from "#src/data-fetching/account.js";
 
 const styles = {
-  email: css`
+  secondaryText: css`
     color: var(--color-ink-40);
     overflow-wrap: anywhere;
   `,
@@ -95,7 +96,7 @@ export function AccountSettings({
 
   return (
     <>
-      <p className={composeClassnames(textStyles.paragraph, styles.email)}>{email}</p>
+      <p className={composeClassnames(textStyles.paragraph, styles.secondaryText)}>{email}</p>
       {purpose === "settings" ? (
         <>
           {scheduledDeletion}
@@ -162,8 +163,8 @@ function SettingsRows({
               Delete account
             </SettingsRow>
           </ul>
-          <p className={composeClassnames(textStyles.tagline, styles.email)}>
-            You can recover your account within 7 days.
+          <p className={composeClassnames(textStyles.tagline, styles.secondaryText)}>
+            {RECOVERY_WINDOW_NOTE}
           </p>
         </section>
       )}
