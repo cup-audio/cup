@@ -58,9 +58,25 @@ export const SignOutUnconfirmed = accountStory({
 });
 
 export const PrototypeB = accountStory({ path: "/recent/account?variant=B" });
-export const PrototypeC = accountStory({ path: "/recent/account?variant=C" });
-export const PrototypeD = accountStory({ path: "/recent/account?variant=D" });
 export const PrototypeBDeletionScheduled = accountStory({
   path: "/recent/account?variant=B",
+  state: "deletion_scheduled",
+});
+
+export const PrototypeC = accountStory({ path: "/recent/account?variant=C" });
+export const PrototypeCDeletionScheduled = accountStory({
+  path: "/recent/account?variant=C",
+  state: "deletion_scheduled",
+});
+
+export const PrototypeD = accountStory({ path: "/recent/account?variant=D" });
+export const PrototypeDDeletionScheduled = accountStory({
+  path: "/recent/account?variant=D",
+  state: "deletion_scheduled",
+});
+
+export const PrototypeE = accountStory({ path: "/recent/account?variant=E" });
+export const PrototypeEDeletionScheduled = accountStory({
+  path: "/recent/account?variant=E",
   state: "deletion_scheduled",
 });

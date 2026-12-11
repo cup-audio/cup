@@ -4,6 +4,11 @@ import { Link } from "@tanstack/react-router";
 import React from "react";
 import { Temporal } from "temporal-polyfill";
 
+import {
+  ACCOUNT_DIALOG_VARIANTS,
+  AccountActionsPrototype,
+} from "#src/app/components/account-dialog-prototype.js";
+import { usePrototypeVariant } from "#src/app/components/prototype-switcher.js";
 import { DSButton } from "#src/app/design-system/button.js";
 import { ArrowRightIcon } from "#src/app/design-system/icons.js";
 import { textStyles } from "#src/app/design-system/text-styles.js";
@@ -120,6 +125,19 @@ function SettingsRows({
 }): React.ReactNode {
   const signOut = useSignOutMutation();
   const isDisabled = isConfirmationPending || signOut.isPending;
+  const variant = usePrototypeVariant(ACCOUNT_DIALOG_VARIANTS);
+
+  if (variant.key !== "A") {
+    return (
+      <AccountActionsPrototype
+        variantKey={variant.key}
+        isAccountActive={isAccountActive}
+        isDisabled={isDisabled}
+        onSignOut={() => signOut.mutate()}
+        onDeleteAccount={onDeleteAccount}
+      />
+    );
+  }
 
   return (
     <ul className={styles.rows}>

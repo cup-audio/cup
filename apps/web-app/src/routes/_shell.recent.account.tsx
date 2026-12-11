@@ -4,7 +4,7 @@ import React from "react";
 
 import {
   ACCOUNT_DIALOG_VARIANTS,
-  AccountDialogPrototype,
+  SignOutFooterButton,
 } from "#src/app/components/account-dialog-prototype.js";
 import { AccountLoadError, AccountLoading } from "#src/app/components/account-load-states.js";
 import { AccountSettings } from "#src/app/components/account-settings.js";
@@ -44,7 +44,6 @@ function AccountDialog(): React.ReactNode {
   const session = useAccountSession();
   const subject = session?.user.id;
   const variant = usePrototypeVariant(ACCOUNT_DIALOG_VARIANTS);
-  const close = useCloseRecentsDialog(Route.id);
   const [step, setStep] = React.useState<"settings" | "delete">(() => {
     const pending = readPendingAccountChallenge();
     return pending?.action === "delete" && pending.subject === subject ? "delete" : "settings";
@@ -70,26 +69,11 @@ function AccountDialog(): React.ReactNode {
     );
   }
 
-  const switcher = <PrototypeSwitcher variants={ACCOUNT_DIALOG_VARIANTS} current={variant} />;
-  if (session && variant.key !== "A") {
-    return (
-      <>
-        <PageTitle name="Account" />
-        <AccountDialogPrototype
-          key={variant.key}
-          variantKey={variant.key}
-          session={session}
-          onDeleteAccount={() => setStep("delete")}
-          onClose={close}
-        />
-        {switcher}
-      </>
-    );
-  }
-
   return (
     <>
-      <AccountDialogFrame>
+      <AccountDialogFrame
+        buttonGroupChildren={session && variant.key === "C" && <SignOutFooterButton />}
+      >
         {session && (
           <AccountSettings
             key={session.user.id}
@@ -101,7 +85,7 @@ function AccountDialog(): React.ReactNode {
         )}
         {hasCrashReportsSwitch() && <CrashReportsSetting />}
       </AccountDialogFrame>
-      {switcher}
+      <PrototypeSwitcher variants={ACCOUNT_DIALOG_VARIANTS} current={variant} />
     </>
   );
 }
