@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { accountStartResponseSchema } from "@cup/listener-api.routes";
 
-import { isSignedInAs, signIn, type SignInMethod } from "#src/auth/account-session.js";
+import { isSignedInAs, signIn, signOut, type SignInMethod } from "#src/auth/account-session.js";
 import {
   readPendingAccountConversion,
   storePendingAccountConversion,
@@ -43,6 +43,13 @@ export function useSignInMutation() {
         }
       }
     },
+  });
+}
+
+export function useSignOutMutation() {
+  return useMutation({
+    meta: { errorTitle: "Sign-out did not finish." },
+    mutationFn: signOut,
   });
 }
 

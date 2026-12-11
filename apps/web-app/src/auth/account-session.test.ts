@@ -15,6 +15,7 @@ import {
   type Reply,
 } from "#src/auth/account-session-machine.ts";
 import { ACCOUNT_SESSION_STORAGE_KEY } from "#src/auth/account-session-storage.ts";
+import { SignOutUnconfirmedError } from "#src/errors.ts";
 import { expect, test } from "#src/test-utils/component-test.ts";
 
 test.use({ serviceWorkers: "block" });
@@ -490,9 +491,7 @@ test("sign-out reports a revocation the server did not confirm", async () => {
   });
   await machine.initialize();
 
-  await expect(machine.signOut()).rejects.toThrow(
-    "Signed out on this device. Server session revocation could not be confirmed.",
-  );
+  await expect(machine.signOut()).rejects.toBeInstanceOf(SignOutUnconfirmedError);
   expect(machine.effects).toContain("clearNativeSignIn");
   expect(selectAuthState(machine.actor.getSnapshot())).toEqual({ status: "signed-out" });
 });

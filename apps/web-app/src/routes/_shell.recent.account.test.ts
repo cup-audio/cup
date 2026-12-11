@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { ACCOUNT_CONFIRMATION_STORAGE_KEY } from "#src/data-fetching/account-confirmation-storage.ts";
 import { expect, test, VISUAL_TAG } from "#src/test-utils/component-test.ts";
 
@@ -187,16 +189,18 @@ test("the account dialog stays open while a deletion runs", async ({ mount, page
   await expect(dialog).toBeVisible();
 });
 
-test("the account dialog opens with focus on Close, not on a step that changes the account", async ({
-  mount,
-  page,
-}) => {
-  await mount("routes/_shell.recent.account/ConfirmRecovery");
-  const dialog = page.getByRole("dialog", { name: "Account settings" });
-  await expect(dialog.getByRole("button", { name: "Confirm recovery" })).toBeVisible();
+for (const story of ["ActiveAccount", "ConfirmRecovery", "ConfirmDeletionPending"]) {
+  test(`the account dialog opens with focus on itself, not on a button (${story})`, async ({
+    mount,
+    page,
+  }) => {
+    await mount(`routes/_shell.recent.account/${story}`);
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button").first()).toBeVisible();
 
-  await expect(dialog.getByRole("button", { name: "Close", exact: true })).toBeFocused();
-});
+    await expect(dialog).toBeFocused();
+  });
+}
 
 test("the account still loading is marked as a loading state", async ({ mount, page }) => {
   await mount("routes/_shell.recent.account/LoadingAccount");
@@ -212,3 +216,63 @@ test("in the browser, the account dialog has no crash reports switch", async ({ 
 
   await expect(dialog.getByRole("switch")).toHaveCount(0);
 });
+
+test("signing out from the account settings opens the landing page signed out", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount("routes/_shell.recent.account/SignOut");
+  const logout = page.waitForRequest(
+    (request) =>
+      request.method() === "POST" && new URL(request.url()).pathname.endsWith("/auth/v1/logout"),
+  );
+  await clickSignOut(page);
+
+  await logout;
+  await expect(component.getByText("Just listen.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("a listener whose account deletion is scheduled can sign out", async ({ mount, page }) => {
+  const component = await mount("routes/_shell.recent.account/SignOutWhileDeletionScheduled");
+  const dialog = page.getByRole("dialog", { name: "Account settings" });
+  await expect(dialog.getByRole("button", { name: "Restore account…" })).toBeVisible();
+  await clickSignOut(page);
+
+  await expect(component.getByText("Just listen.")).toBeVisible();
+});
+
+test("a sign-out that cannot clear the stored session leaves for the landing page but says it did not finish", async ({
+  page,
+  mount,
+}) => {
+  const component = await mount("routes/_shell.recent.account/SignOutCannotClearSession");
+  await clickSignOut(page);
+
+  const notifications = page.getByRole("region", { name: "Notifications" });
+  await expect(notifications.getByText("Sign-out did not finish.")).toBeVisible();
+  await expect(notifications.getByText(/Signed out on this device/)).toHaveCount(0);
+  await expect(component.getByText("Just listen.")).toBeVisible();
+});
+
+test("a sign-out the server cannot confirm still signs out and says so", async ({
+  mount,
+  page,
+}) => {
+  const component = await mount("routes/_shell.recent.account/SignOutUnconfirmed");
+  await clickSignOut(page);
+
+  await expect(component.getByText("Just listen.")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Notifications" })
+      .getByText("Signed out on this device, but the server could not confirm it."),
+  ).toBeVisible();
+});
+
+async function clickSignOut(page: Page) {
+  await page
+    .getByRole("dialog", { name: "Account settings" })
+    .getByRole("button", { name: "Sign out" })
+    .click();
+}

@@ -72,6 +72,7 @@ export const DSDialog: React.FC<DSDialogProps> = ({
             padding: var(--spacing-overlay);
 
             overflow: auto;
+            outline: none;
             background: var(--color-surface);
             border: 1px solid var(--color-ink-4);
             border-radius: var(--border-radius-lg);
