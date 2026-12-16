@@ -6,7 +6,7 @@ Publishing writes shared content on GitHub. Before publishing, read every file y
 
 ## Gate runs
 
-Every gate run records its summary and commit in the checkout, and `pnpm gate:publish review` or `pnpm gate:publish merge` publishes the last recorded run to the branch's open pull request as the artifact `review-gate` or `merge-gate`, tied to the commit the gate ran on. Publish right after posting the same summary as a comment, pass or fail wherever the flow asks for the comment. The [gate runner](../../tooling/validation-gates/README.md#publish-a-run) says what it refuses. Publishing under the same name adds a version to the artifact, so earlier runs stay in its history.
+Every gate run records its summary and commit in the checkout, and `pnpm gate:publish review` or `pnpm gate:publish merge` publishes the last recorded run to the branch's open pull request as the artifact `review-gate` or `merge-gate`, tied to the commit the gate ran on. Publish right after posting the same summary as a comment, pass or fail wherever the flow asks for the comment. The [gate runner](../../tooling/validation-gates/README.md#publish-a-run) says what it refuses. Publishing under the same name adds a version to the artifact whenever the summary or commit changed, so earlier runs stay in its history; publishing the same run again adds none (verified 2026-12-16 on [#594](https://github.com/cup-audio/cup/pull/594)).
 
 ## Visual evidence
 
