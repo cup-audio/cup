@@ -26,6 +26,7 @@
     "format:check": "oxfmt --check .",
     "gate:deploy": "node tooling/validation-gates/src/cli.ts deploy",
     "gate:merge": "node tooling/validation-gates/src/cli.ts merge",
+    "gate:publish": "node tooling/validation-gates/src/publish-cli.ts",
     "gate:review": "node tooling/validation-gates/src/cli.ts review",
     "lint": "turbo run turbo:lint",
     "lint:fix": "turbo run turbo:lint:fix",

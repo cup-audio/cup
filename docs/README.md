@@ -100,13 +100,14 @@ Start with the [glossary](GLOSSARY.md) for Cup's vocabulary and the [system over
 
 Agents maintain these pages by the [wiki schema](agents/domain.md).
 
-| Page                                                      | Purpose                                                                            |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Wiki schema](agents/domain.md)                           | Layers, size budget, decisions and evidence, health review                         |
-| [Documentation search](agents/documentation-search.md)    | Find every page that describes a concept before changing it                        |
-| [Issue tracker](agents/issue-tracker.md)                  | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps                |
-| [Triage labels](agents/triage-labels.md)                  | Label strings for the canonical triage roles                                       |
-| [Cloudflare documentation guidance](agents/cloudflare.md) | Product references and the AI Gateway binding requirement                          |
-| [Agent skills](agents/skills.md)                          | Vendor and update third-party agent skills; where the repository's own skills live |
+| Page                                                       | Purpose                                                                            |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [Wiki schema](agents/domain.md)                            | Layers, size budget, decisions and evidence, health review                         |
+| [Documentation search](agents/documentation-search.md)     | Find every page that describes a concept before changing it                        |
+| [Issue tracker](agents/issue-tracker.md)                   | Linear backlog; GitHub Issues for specs, tickets and wayfinder maps                |
+| [Triage labels](agents/triage-labels.md)                   | Label strings for the canonical triage roles                                       |
+| [Cloudflare documentation guidance](agents/cloudflare.md)  | Product references and the AI Gateway binding requirement                          |
+| [Agent skills](agents/skills.md)                           | Vendor and update third-party agent skills; where the repository's own skills live |
+| [Pull request artifacts](agents/pull-request-artifacts.md) | Publish gate runs and visual evidence to a pull request's Artifacts tab            |
 
 Run `pnpm docs:check` for Markdown, local-link, and [Mermaid diagram](../.patricktree-stack/tooling/mermaid-check/README.md) validation.
