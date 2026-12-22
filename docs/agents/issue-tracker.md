@@ -14,6 +14,16 @@ Local `.scratch/` maps are for throwaway work only; anything a later ADR needs t
 - **GitHub**: everything `/wayfinder`, `/to-spec`, `/to-tickets` and `/implement-spec` create, read or close.
 - **Linear**: everything else, including `/triage`, a new feature request, bug, design change or maintenance task, a follow-up noticed in passing, and the findings of the [wiki health review](domain.md#review-the-wikis-health).
 
+## Connect to Linear over MCP
+
+Open the repository root in your client. If Linear is already connected, skip this setup.
+
+- **Codex** (`.codex/config.toml`): Trust the checkout, then run `codex mcp login linear` from the repository root.
+- **Claude Code** (`.mcp.json`): Approve the project server when prompted, then run `/mcp` and select `linear`.
+- **Pi Roam** (`.pi/mcp.json`): In the project's **Settings → mcp.json**, enable **The project's file**. Review the file first: project MCP files can also start local programs.
+
+Sign in with your own Linear account and authorize access to `cup-audio`. To check the connection, ask your assistant to list the five most recent issues for team `CUP`.
+
 ## Linear
 
 Fetch the team's labels, projects, statuses and members when you need them (`list_issue_labels`, `list_projects` and `list_issue_statuses` with team `CUP`; `list_users`); they change, so this file names only the structure they follow, never a status name. Choose from what exists, and ask before creating a label or project, except the triage labels in [triage-labels.md](triage-labels.md).
