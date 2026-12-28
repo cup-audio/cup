@@ -63,6 +63,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "code-style": {
+      "commit": "344acc279c1dceb96d2dba051c1b80b7ec56b93d",
+      "computedHash": "69a8d544478057a5689776f684ce82f6a5a3d4c76878af8718deb0fb30c0ab81",
+      "skillPath": "skills/code-style/SKILL.md",
+      "source": "patricktree/agent-stuff",
+      "sourceType": "github"
+    },
     "codebase-design": {
       "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
@@ -236,6 +243,13 @@
       "computedHash": "51a3ffdded8e68675ab49ea3d14079b73d1d9f7c0a3ba553d290d3ca05e8d415",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "shell-style": {
+      "commit": "344acc279c1dceb96d2dba051c1b80b7ec56b93d",
+      "computedHash": "91af1d6d7e3851be860d336e0a06c74213821f8c062076d231a5e51625d1688d",
+      "skillPath": "skills/shell-style/SKILL.md",
+      "source": "patricktree/agent-stuff",
       "sourceType": "github"
     },
     "tdd": {
