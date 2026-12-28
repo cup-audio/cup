@@ -64,8 +64,8 @@
       "sourceType": "github"
     },
     "code-style": {
-      "commit": "344acc279c1dceb96d2dba051c1b80b7ec56b93d",
-      "computedHash": "69a8d544478057a5689776f684ce82f6a5a3d4c76878af8718deb0fb30c0ab81",
+      "commit": "a34c04f058ff88daba2307ec7850e51124bb9f2d",
+      "computedHash": "9293bcdfdbae64c43a01bf3ac42a1fe16088cf6972660d7aa0e666b0a0d9257c",
       "skillPath": "skills/code-style/SKILL.md",
       "source": "patricktree/agent-stuff",
       "sourceType": "github"

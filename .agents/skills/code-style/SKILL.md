@@ -45,8 +45,7 @@ Separate logical blocks of statements with one blank line inside functions and o
 const params = parseInput(input);
 const { sourceUrl } = params;
 
-if (params.conversionId !== instanceId)
-  throw new Error("Conversion identity mismatch");
+if (params.conversionId !== instanceId) throw new Error("Conversion identity mismatch");
 
 const owner = params.owner;
 const artifactPrefix = createConversionArtifactPrefix(instanceId, owner);
@@ -81,10 +80,9 @@ Comment every **action at a distance**: a line whose reason lives in code elsewh
 ## TypeScript
 
 - Use `type` by default; use `interface` only for declaration merging/augmentation or a TypeScript edge case that needs it.
-- Use explicit prop types, return types, and exported result shapes where they improve clarity.
-- Use `unknown` plus narrowing instead of `any`, and advanced type utilities only when they solve a real problem.
+- Use `unknown` plus narrowing instead of `any`.
+- Use advanced type utilities only when they solve a real problem.
 - Back important external data shapes with runtime validation.
-- Import Node.js built-in modules as default namespace imports and call members through them: `import crypto from 'node:crypto';` with `crypto.createHash(...)`.
 
 ## React
 
