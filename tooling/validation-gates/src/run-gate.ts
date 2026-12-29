@@ -16,18 +16,22 @@ type StepOutcome =
 
 type StepResult = { step: Step; outcome: StepOutcome };
 
-export async function runGate(gate: Gate): Promise<{ isPassed: boolean; summary: string }> {
+export type GateCommit = { sha: string; shortSha: string; hasUncommittedChanges: boolean };
+
+export type GateRun = { isPassed: boolean; summary: string; commit: GateCommit | undefined };
+
+export async function runGate(gate: Gate): Promise<GateRun> {
   const startedAt = performance.now();
   const results: StepResult[] = gate.steps.map((step) => ({
     step,
     outcome: { status: "not run" },
   }));
 
-  let commit: string;
+  let commit: GateCommit | undefined;
   try {
-    commit = await describeCommit();
+    commit = await findCommit();
   } catch (error) {
-    commit = "unknown";
+    commit = undefined;
     const failure = `Stopped before the prerequisites because the commit could not be determined:\n\n${formatError(error)}`;
     return finish({ gate, commit, results, startedAt, failure });
   }
@@ -126,11 +130,11 @@ function finish({
   failure,
 }: {
   gate: Gate;
-  commit: string;
+  commit: GateCommit | undefined;
   results: StepResult[];
   startedAt: number;
   failure: string | undefined;
-}): { isPassed: boolean; summary: string } {
+}): GateRun {
   const rows = results.map(({ step, outcome }) => {
     if (outcome.status === "passed") {
       const result = outcome.isReplayed ? "passed (replayed)" : "passed";
@@ -148,19 +152,28 @@ function finish({
   const summary = [
     `## ${capitalize(gate.name)} gate: ${failure === undefined ? "passed" : "failed"}`,
     "",
-    `Commit ${commit}, ${formatDuration(performance.now() - startedAt)} in total.`,
+    `Commit ${describeCommit(commit)}, ${formatDuration(performance.now() - startedAt)} in total.`,
     "",
     ...(failure === undefined ? [] : [failure, ""]),
     "| Step | Result | Duration |",
     "| --- | --- | --- |",
     ...rows,
   ].join("\n");
-  return { isPassed: failure === undefined, summary };
+  return { isPassed: failure === undefined, summary, commit };
 }
 
-async function describeCommit(): Promise<string> {
-  const sha = `\`${(await runGit(["rev-parse", "--short", "HEAD"])).trim()}\``;
-  return (await findTrackedChanges()) === "" ? sha : `${sha} with uncommitted changes`;
+async function findCommit(): Promise<GateCommit> {
+  const sha = (await runGit(["rev-parse", "HEAD"])).trim();
+  const shortSha = (await runGit(["rev-parse", "--short", sha])).trim();
+  return { sha, shortSha, hasUncommittedChanges: (await findTrackedChanges()) !== "" };
+}
+
+function describeCommit(commit: GateCommit | undefined): string {
+  if (commit === undefined) {
+    return "unknown";
+  }
+  const shortSha = `\`${commit.shortSha}\``;
+  return commit.hasUncommittedChanges ? `${shortSha} with uncommitted changes` : shortSha;
 }
 
 function formatError(error: unknown): string {

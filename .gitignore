@@ -17,6 +17,7 @@ TODO.md
 **/.turbo
 
 /apps/web-app/ui-gallery/mockServiceWorker.js
+/tooling/validation-gates/.runs/
 
 **/.env.local
 **/.env.evals
