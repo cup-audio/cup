@@ -16,6 +16,8 @@ Local `.scratch/` maps are for throwaway work only; anything a later ADR needs t
 
 ## Linear
 
+If your client is not connected, [set up Linear MCP](../checkout-setup.md#connect-to-linear-over-mcp-optional).
+
 Fetch the team's labels, projects, statuses and members when you need them (`list_issue_labels`, `list_projects` and `list_issue_statuses` with team `CUP`; `list_users`); they change, so this file names only the structure they follow, never a status name. Choose from what exists, and ask before creating a label or project, except the triage labels in [triage-labels.md](triage-labels.md).
 
 Each issue is sorted along three dimensions:

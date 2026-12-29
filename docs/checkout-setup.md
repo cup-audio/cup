@@ -33,3 +33,13 @@ In a linked worktree, postinstall also copies the Android upload keystore from t
 ## Worker types
 
 Worker types (`worker-configuration.d.ts`) are generated, not committed: postinstall writes them, and so does the task that [declaration builds](declaration-builds.md) describes. If your editor reports missing Worker types, run `pnpm cf-typegen`.
+
+## Connect to Linear over MCP (optional)
+
+Open the repository root in your client. If Linear is already connected, skip this setup.
+
+- **Codex** (`.codex/config.toml`): Trust the checkout, then run `codex mcp login linear` from the repository root.
+- **Claude Code** (`.mcp.json`): Approve the project server when prompted, then run `/mcp` and select `linear`.
+- **Pi Roam** (`.pi/mcp.json`): In the project's **Settings → mcp.json**, enable **The project's file**. Review the file first: project MCP files can also start local programs.
+
+Sign in with your own Linear account and authorize access to `cup-audio`. To check the connection, ask your assistant to list the five most recent issues for team `CUP`.
